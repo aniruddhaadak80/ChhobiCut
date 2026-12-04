@@ -36,6 +36,8 @@ export interface CaptionVideoOptions {
   /** Draw emoji above keywords (default: only when a colour emoji font is installed). */
   emoji?: boolean
   crf?: number
+  /** Burn a visible AI-disclosure badge with this text (e.g. "AI-edited"). */
+  badge?: string
   onProgress?: (p: { frame: number; frames: number }) => void
 }
 
@@ -137,6 +139,7 @@ export async function captionVideo(opts: CaptionVideoOptions): Promise<CaptionVi
     reframe: { ...DEFAULT_REFRAME, aspect, fit: opts.fit ?? 'fill' },
     language: opts.transcript.language,
     captions: true,
+    badge: opts.badge ? { text: opts.badge } : undefined,
   }
   const frames = frameCount(plan)
 

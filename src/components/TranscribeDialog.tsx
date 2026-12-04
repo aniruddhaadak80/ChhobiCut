@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Cpu, WandSparkles } from 'lucide-react'
 import { MODEL_SIZE_MB, supportedLanguages, type EngineProgress, type ModelSize } from '../engine'
 import { runTranscription } from '../app/actions'
@@ -19,6 +19,19 @@ export function TranscribeDialog() {
   const [error, setError] = useState<string | null>(null)
   const abort = useRef<AbortController | null>(null)
   const busy = progress !== null && progress.stage !== 'done'
+  const preset = useUi((s) => s.transcribeLanguage)
+  // A voice command ("add captions in Bengali") opens the dialog with the language chosen.
+  // Adopt it while rendering (not in an effect), then clear the one-shot store value.
+  const [adopted, setAdopted] = useState<string | undefined>(undefined)
+  if (open && preset && preset !== adopted) {
+    setAdopted(preset)
+    setLanguage(preset)
+  } else if (!preset && adopted !== undefined) {
+    setAdopted(undefined)
+  }
+  useEffect(() => {
+    if (open && preset) setUi({ transcribeLanguage: undefined })
+  }, [open, preset])
 
   const close = () => {
     abort.current?.abort()

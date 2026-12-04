@@ -128,7 +128,7 @@ ChhobiCut is **built on the [OpenCaptions](https://github.com/aniruddhaadak80/Op
 | 🖼️ **B-roll** | Images, GIFs and clips as full screen, picture-in-picture or split screen, with transitions and Ken Burns; **Suggest B-roll** marks slots at key words | ✅ |
 | 🤬 **Auto censor** | Bleep, mute or star swear words in English, Hindi and Bengali (native script and romanised), in audio, captions and subtitle files | ✅ |
 | 📦 **Export** | MP4 with burned-in captions, looping GIF, transparent captions-only WebM overlay, SRT / VTT / ASS / JSON; TikTok / Reels / Shorts presets; rendering in a Web Worker (WebCodecs + Mediabunny, ffmpeg.wasm fallback) | ✅ |
-| 🤖 **Agents** | `chhobicut` CLI and stdio MCP server: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips` | ✅ |
+| 🤖 **Agents** | `chhobicut` CLI and stdio MCP server: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips`, `export_timeline`, `export_chapters`, `import_timeline`, `read_provenance` | ✅ |
 | 🇮🇳 **Languages** | English, বাংলা and हिन्दी UI and landing pages, self-hosted Noto Sans Bengali / Devanagari | ✅ |
 | 📴 **Offline & private** | Installable PWA; projects in IndexedDB; no accounts, analytics, cookies or third-party scripts | ✅ |
 | 📱 **Phones** | Bottom tab bar and draggable bottom sheets for every panel; light, dark or system theme | ✅ |
@@ -136,7 +136,8 @@ ChhobiCut is **built on the [OpenCaptions](https://github.com/aniruddhaadak80/Op
 | 🧩 **Local agent panel** | In-app agent on WebLLM / transformers.js, Ollama or LM Studio (optional bring-your-own-key cloud), proposals you review before they apply | 🚧 |
 | 👁️ **Vision** | Semantic footage search, shot detection, highlights, a local critic that reviews renders | 🚧 |
 | 🎨 **Motion & grade** | HTML / canvas motion templates, kinetic type, named style packs, LUT (.cube) grading and scopes | 🚧 |
-| 🔁 **Interop & trust** | FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates | 🚧 |
+| 🔁 **Interop & trust** | FCPXML 1.10 / Premiere XML / CMX3600 EDL / OTIO export and OTIO / EDL import, chapters, Content Credentials manifest with optional “AI-edited” badge, consent gate for synthetic likeness ([docs/INTEROP.md](docs/INTEROP.md), [docs/RESPONSIBLE_AI.md](docs/RESPONSIBLE_AI.md)) | ✅ |
+| 🗣️ **Voice commands** | Hold **V** or the mic and speak in English, বাংলা or हिन्दी: cut silence, remove fillers, reframe, add captions, undo, export; recognised offline ([docs/VOICE.md](docs/VOICE.md)) | ✅ |
 | ⚡ **Lossless mode** | Lossless trim, merge and remux | 🚧 |
 
 ✅ shipped on `main` · 🚧 being built now (see the [roadmap](#-roadmap)). The 🚧 rows are not available yet; this table is updated as each lands.
@@ -171,7 +172,7 @@ ChhobiCut studied 16 open-source video editing projects (README and licence read
 
 <sub>✅ yes · 🟡 partly · – no or not documented in the project's README · ? not stated · n/a not applicable. "Indic UI" means a Bengali or Hindi app interface; several projects translate their README into বাংলা or हिन्दी, which is not counted. Corrections welcome in an issue.</sub>
 
-**Where others are ahead today, honestly:** a real multi-track NLE with keyframes (OpenCut, FableCut, Timeline Studio, CartCut, OpenChatCut, Palmier Pro), lossless cutting (LosslessCut), generative video, voice and music (HyperFrames, OpenMontage, Palmier Pro, Timeline Studio), HTML motion graphics (HyperFrames, ghost-editor), native desktop apps and live human + agent co-editing (OpenFilm, Scarlet, FableCut), and NLE interchange exports (Pireel, Scarlet). Several of these are exactly what ChhobiCut is building next.
+**Where others are ahead today, honestly:** a real multi-track NLE with keyframes (OpenCut, FableCut, Timeline Studio, CartCut, OpenChatCut, Palmier Pro), lossless cutting (LosslessCut), generative video, voice and music (HyperFrames, OpenMontage, Palmier Pro, Timeline Studio), HTML motion graphics (HyperFrames, ghost-editor), native desktop apps and live human + agent co-editing (OpenFilm, Scarlet, FableCut). Several of these are exactly what ChhobiCut is building next.
 
 **Where ChhobiCut leads:** it is the only one in this list that combines a no-install browser app, AI that needs no key, account or paid agent, an MCP server, and an interface in Bengali and Hindi, under MIT.
 
@@ -186,6 +187,8 @@ ChhobiCut studied 16 open-source video editing projects (README and licence read
 | Account required | 🟢 Never | Yes | Yes | Yes | Yes |
 | Where your video is processed | 🟢 **Your device** | Their cloud | Their cloud | Their cloud | Their cloud |
 | Works offline | 🟢 Yes (PWA) | No | No | Partly | No |
+| Pro NLE timeline export | 🟢 FCPXML · Premiere XML · EDL · OTIO | – | XML (Pro) | Timeline export (paid) | – |
+| Content Credentials (AI disclosure) | 🟢 Manifest + optional badge | – | – | – | – |
 | Open source, self-hostable | 🟢 MIT | No | No | No | No |
 
 <sub>US list prices read on the vendors' own pricing pages on 2026-12-04: <a href="https://www.submagic.co/pricing">submagic.co/pricing</a>, <a href="https://www.opus.pro/pricing">opus.pro/pricing</a>, <a href="https://www.descript.com/pricing">descript.com/pricing</a>, <a href="https://www.captions.ai/pricing">captions.ai/pricing</a>. Prices change and differ by country. Paid tools also do things ChhobiCut doesn't yet (voice dubbing, eye-contact fix, stock libraries, team workspaces).</sub>
@@ -292,7 +295,7 @@ claude mcp add chhobicut -- node /absolute/path/to/ChhobiCut/packages/cli/dist/m
 }
 ```
 
-Tools: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips`. Try: *"Transcribe ~/Videos/talk.mp4, cut the bad takes and fillers, and make a 9:16 version with the Beast style."*
+Tools: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips`, `export_timeline`, `export_chapters`, `import_timeline`, `read_provenance`. Try: *"Transcribe ~/Videos/talk.mp4, cut the bad takes and fillers, and make a 9:16 version with the Beast style."*
 
 **CLI** (needs `ffmpeg` on `PATH`):
 
@@ -300,6 +303,8 @@ Tools: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_sub
 node packages/cli/dist/cli.mjs transcribe talk.mp4 -m small -l bn
 node packages/cli/dist/cli.mjs caption talk.mp4 -t talk.transcript.json -s beast --aspect 9:16 --cut-all -o short.mp4
 node packages/cli/dist/cli.mjs clips talk.mp4 -t talk.transcript.json --min 20 --max 45 --count 3 --json
+node packages/cli/dist/cli.mjs export talk.mp4 -t talk.transcript.json -f fcpxml   # also xmeml, edl, otio, chapters
+node packages/cli/dist/cli.mjs provenance short.mp4   # read its Content Credentials
 ```
 
 Full guides: [docs/MCP.md](docs/MCP.md) and [docs/CLI.md](docs/CLI.md). The package is not on npm yet.
@@ -332,7 +337,7 @@ Being built now (wave 1, each in its own pull request):
 - [ ] 🧩 **Local brain:** in-app agent panel on WebLLM / transformers.js (WebGPU), Ollama, LM Studio, optional OpenRouter key; reviewable proposals; the same tools over MCP
 - [ ] 👁️ **Vision:** semantic footage search (CLIP), shot detection, highlights, local critic of renders, subject-aware reframe that avoids captions
 - [ ] 🎨 **Motion & style:** HTML / canvas motion templates, kinetic type, named style packs, "edit mine like this", LUT grading and scopes
-- [ ] 🔁 **Interop & trust:** FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates, offline voice commands, CLI / MCP parity
+- [x] 🔁 **Interop & trust:** FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates, offline voice commands, CLI / MCP parity
 
 Later: live collaboration (Yjs / WebRTC), Indic dubbing and lip-sync, multicam sync, beat-synced cuts, object removal, a Tauri desktop build, a plugin system and a low-end Android profile. Details in [docs/ROADMAP.md](docs/ROADMAP.md).
 

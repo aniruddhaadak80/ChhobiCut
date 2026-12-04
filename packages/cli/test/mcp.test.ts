@@ -36,9 +36,20 @@ async function call(name: string, args: Record<string, unknown>) {
 }
 
 describe('MCP server', () => {
-  it('exposes the six tools with input schemas', async () => {
+  it('exposes the tools with input schemas', async () => {
     const { tools } = await client.listTools()
-    expect(tools.map((t) => t.name).sort()).toEqual(['caption_video', 'cut_silences', 'export_subtitles', 'find_clips', 'list_styles', 'transcribe'])
+    expect(tools.map((t) => t.name).sort()).toEqual([
+      'caption_video',
+      'cut_silences',
+      'export_chapters',
+      'export_subtitles',
+      'export_timeline',
+      'find_clips',
+      'import_timeline',
+      'list_styles',
+      'read_provenance',
+      'transcribe',
+    ])
     const caption = tools.find((t) => t.name === 'caption_video')!
     expect(caption.inputSchema.required).toEqual(['input'])
     expect(Object.keys(caption.inputSchema.properties ?? {})).toEqual(expect.arrayContaining(['style', 'aspect', 'transcript', 'cut_bad_takes']))

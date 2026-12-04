@@ -2,6 +2,7 @@ import {
   buildCutList,
   decodeToMono16k,
   detectSilences,
+  getEngineInfo,
   invertRanges,
   mergeRanges,
   loadEngine,
@@ -21,6 +22,7 @@ import { loadSavedBrand } from '../state/brand'
 import { createProject, type Project } from '../state/project'
 import { getProject, loadProject, setUi, updateProject } from '../state/store'
 import type { EditorWord } from '../timeline/edit'
+import { recordAiUse, whisperUse } from '../trust/project-tools'
 
 /** Open a dropped / picked video as a new project. */
 export async function openFile(file: File | Blob, name = (file as File).name ?? 'video.mp4'): Promise<Project> {
@@ -96,6 +98,7 @@ export async function runTranscription(
   const t = await transcribeAudio(samples, { language: opts.language || undefined, onProgress, signal })
   onProgress({ stage: 'done', progress: 1 })
   applyTranscript(t, { autoCut: opts.autoCut })
+  recordAiUse(whisperUse(opts.model, getEngineInfo()?.device))
 }
 
 /** Load an .srt / .vtt / .json caption file onto the current video. */
