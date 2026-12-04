@@ -159,9 +159,9 @@ export async function duplicateStoredProject(id: string, newId: string, name: st
   if (thumb) await set(`thumb:${newId}`, thumb, db)
   const music = await get<Blob>(`music:${id}`, db)
   if (music) await saveMusic(newId, music)
-  for (const a of p.broll?.assets ?? []) {
-    const b = await get<Blob>(`asset:${id}:${a.id}`, db)
-    if (b) await saveAsset(newId, a.id, b)
+  for (const assetId of projectAssetIds(p)) {
+    const b = await get<Blob>(`asset:${id}:${assetId}`, db)
+    if (b) await saveAsset(newId, assetId, b)
   }
   await saveProject({ ...structuredClone(p), id: newId, name, createdAt: now, updatedAt: now })
   return newId
@@ -186,7 +186,12 @@ export async function saveThumb(id: string, blob: Blob): Promise<void> {
   }
 }
 
-// ── B-roll media ────────────────────────────────────────────────────
+// ── B-roll media and timeline media bin ─────────────────────────────
+
+/** Ids of every extra media file a project keeps (B-roll assets and the timeline's media bin). */
+export function projectAssetIds(p: Pick<Project, 'broll' | 'timeline'>): string[] {
+  return [...new Set([...(p.broll?.assets ?? []).map((a) => a.id), ...(p.timeline?.media ?? []).map((m) => m.id)])]
+}
 
 export async function saveAsset(projectId: string, assetId: string, blob: Blob): Promise<void> {
   if (!db) return
