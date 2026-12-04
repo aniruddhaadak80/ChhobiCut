@@ -43,7 +43,7 @@ describe('brand', () => {
     expect(items.map((li) => li.dataset.status)).toEqual(['live', 'live', 'live', 'live', 'soon'])
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Five promises')
     expect(within(list).getByText('Agent-native')).toBeInTheDocument()
-    expect(within(list).getAllByText('Available now')).toHaveLength(3)
+    expect(within(list).getAllByText('Available now')).toHaveLength(4)
     // The motion card counts the real style presets instead of a hard-coded number.
     expect(within(list).getByText(/\d+ kinetic caption styles/)).toBeInTheDocument()
     unmount()

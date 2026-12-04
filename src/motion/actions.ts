@@ -1,4 +1,5 @@
 /** Editor actions for the Motion panel: style packs, motion items, grade, LUTs, log detection, reference matching. */
+import { ALL_FORMATS, BlobSource, Input } from 'mediabunny'
 import { audioOf } from '../audio/settings'
 import { resolveOverlays } from '../captions/overlays'
 import { createFrameProvider } from '../export/decode'
@@ -91,19 +92,14 @@ export async function importLut(file: File): Promise<void> {
 const SAMPLE_W = 96
 
 async function mediaDuration(blob: Blob): Promise<number> {
-  const url = URL.createObjectURL(blob)
+  const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS })
   try {
-    const v = document.createElement('video')
-    v.muted = true
-    v.preload = 'metadata'
-    v.src = url
-    await new Promise<void>((res, rej) => {
-      v.onloadedmetadata = () => res()
-      v.onerror = () => rej(new Error('Could not read the video'))
-    })
-    return Number.isFinite(v.duration) ? v.duration : 0
+    const d = await input.computeDuration()
+    return Number.isFinite(d) ? d : 0
+  } catch {
+    throw new Error('Could not read the video')
   } finally {
-    URL.revokeObjectURL(url)
+    input.dispose()
   }
 }
 

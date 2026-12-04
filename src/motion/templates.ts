@@ -643,6 +643,9 @@ export const TEMPLATES: Record<TemplateKind, Draw> = {
   'chart-race': chartRace,
 }
 
+/** Lookup by an own-key Map so a kind read from project data can never reach an inherited Object property. */
+const DRAWERS: ReadonlyMap<string, Draw> = new Map(Object.entries(TEMPLATES))
+
 export function itemActive(item: MotionItem, edited: number): boolean {
   return edited >= item.start && edited < item.start + item.duration
 }
@@ -651,8 +654,8 @@ export function itemActive(item: MotionItem, edited: number): boolean {
 export function drawMotionItems(ctx: Ctx, items: readonly MotionItem[], edited: number, W: number, H: number): void {
   for (const item of items) {
     if (!itemActive(item, edited)) continue
-    const draw = TEMPLATES[item.kind]
-    if (!draw) continue
+    const draw = DRAWERS.get(item.kind)
+    if (typeof draw !== 'function') continue
     ctx.save()
     try {
       draw(ctx, item, edited - item.start, W, H)
