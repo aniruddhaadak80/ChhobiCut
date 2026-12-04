@@ -45,6 +45,10 @@ import { Onboarding } from './Onboarding'
 import { MobileEditor } from './layout/MobileEditor'
 import { Button, IconButton } from './ui'
 import { cx } from '../lib/cx'
+import { TracksTimeline } from '../nle/ui/TracksTimeline'
+import { NlePreview } from '../nle/ui/NlePreview'
+import { LosslessDialog } from '../nle/ui/LosslessDialog'
+import { setNleUi, useNleUi, useSequenceDuration, useUsesNle } from '../nle/state'
 
 type Panel = UiState['panel']
 const PANELS: Panel[] = ['style', 'brand', 'format', 'cuts', 'ai', 'audio', 'broll']
@@ -58,6 +62,8 @@ export function Editor() {
   const importRef = useRef<HTMLInputElement>(null)
   const [importError, setImportError] = useState<string | null>(null)
 
+  const usesNle = useUsesNle()
+  const view = useNleUi((s) => s.view)
   const onImport = () => importRef.current?.click()
   const onTranscribe = () => setUi({ dialog: 'transcribe' })
 
@@ -114,10 +120,11 @@ export function Editor() {
             <div className="absolute left-1/2 top-1/3 size-[60%] -translate-x-1/2 rounded-full bg-sun/10 blur-[120px] dark:bg-ember/10" />
           </div>
           <div className="relative flex min-h-0 flex-1 flex-col p-3 sm:p-6">
-            <Preview skipCuts={skipCuts} />
+            {usesNle ? <NlePreview /> : <Preview skipCuts={skipCuts} />}
           </div>
           <PlayerBar skipCuts={skipCuts} setSkipCuts={setSkipCuts} />
-          <Timeline />
+          <TimelineSwitch />
+          {view === 'tracks' ? <TracksTimeline /> : <Timeline />}
         </main>
 
         {/* Right: transcript (desktop) */}
@@ -147,7 +154,31 @@ export function Editor() {
       <TranscribeDialog />
       <ExportDialog />
       <ShortcutsDialog />
+      <LosslessDialog />
       <Onboarding />
+    </div>
+  )
+}
+
+/** Switch the bottom area between the captions timeline and the multi-track editor. */
+function TimelineSwitch() {
+  const t = useT()
+  const view = useNleUi((s) => s.view)
+  return (
+    <div className="flex items-center gap-1 px-3 pb-1 sm:px-6" role="tablist" aria-label={t('nle.view')}>
+      {(['captions', 'tracks'] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          role="tab"
+          aria-selected={view === v}
+          data-testid={`timeline-view-${v}`}
+          onClick={() => setNleUi({ view: v })}
+          className={cx('rounded-full px-3 py-1 text-xs font-medium transition-colors', view === v ? 'bg-fg text-bg' : 'text-muted hover:bg-raised hover:text-fg')}
+        >
+          {t(v === 'captions' ? 'nle.view.captions' : 'nle.view.tracks')}
+        </button>
+      ))}
     </div>
   )
 }
@@ -286,9 +317,16 @@ function TopBar() {
 
 function PlayerBar({ skipCuts, setSkipCuts }: { skipCuts: boolean; setSkipCuts: (v: boolean) => void }) {
   const t = useT()
-  const playing = useUi((s) => s.playing)
-  const time = useUi((s) => Math.floor(s.time * 10) / 10)
-  const duration = useProject((p) => p.media?.duration ?? 0)
+  const nle = useUsesNle()
+  const nlePlaying = useNleUi((s) => s.playing)
+  const nleTime = useNleUi((s) => Math.floor(s.time * 10) / 10)
+  const seqDuration = useSequenceDuration()
+  const srcPlaying = useUi((s) => s.playing)
+  const srcTime = useUi((s) => Math.floor(s.time * 10) / 10)
+  const srcDuration = useProject((p) => p.media?.duration ?? 0)
+  const playing = nle ? nlePlaying : srcPlaying
+  const time = nle ? nleTime : srcTime
+  const duration = nle ? seqDuration : srcDuration
   const edit = useEdit()
   const [muted, setMuted] = useState(false)
   return (
@@ -313,7 +351,7 @@ function PlayerBar({ skipCuts, setSkipCuts }: { skipCuts: boolean; setSkipCuts: 
         <span className="text-fg">{formatTime(time, true)}</span> / {formatTime(duration)}
       </div>
       <div className="ml-auto flex items-center gap-1">
-        {edit.removed.length > 0 && (
+        {!nle && edit.removed.length > 0 && (
           <button
             type="button"
             onClick={() => setSkipCuts(!skipCuts)}

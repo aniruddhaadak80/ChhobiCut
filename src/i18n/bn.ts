@@ -1,7 +1,9 @@
 import type { Messages } from './en'
+import { nleBn } from './nle'
 
 /** বাংলা (Bengali). Missing keys fall back to English at runtime; src/i18n/i18n.test.ts fails until every key is translated. */
 export const bn: Partial<Messages> = {
+  ...nleBn,
   'app.tagline': 'লোকাল-ফার্স্ট AI ভিডিও এডিটর।',
   'hero.eyebrow': 'ওপেন সোর্স · MIT · লোকাল-ফার্স্ট AI ভিডিও এডিটর',
   'hero.title.1': 'যে AI ভিডিও এডিটর',

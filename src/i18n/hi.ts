@@ -1,7 +1,9 @@
 import type { Messages } from './en'
+import { nleHi } from './nle'
 
 /** हिन्दी (Hindi). Missing keys fall back to English at runtime; src/i18n/i18n.test.ts fails until every key is translated. */
 export const hi: Partial<Messages> = {
+  ...nleHi,
   'app.tagline': 'लोकल-फ़र्स्ट AI वीडियो एडिटर।',
   'hero.eyebrow': 'ओपन सोर्स · MIT · लोकल-फ़र्स्ट AI वीडियो एडिटर',
   'hero.title.1': 'वह AI वीडियो एडिटर',

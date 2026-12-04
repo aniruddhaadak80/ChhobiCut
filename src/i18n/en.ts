@@ -1,5 +1,8 @@
 /** English UI strings. Add a locale by copying this file and registering it in ./index.ts. */
+import { nleEn } from './nle'
+
 export const en = {
+  ...nleEn,
   'app.tagline': 'The local-first AI video editor.',
   'hero.eyebrow': 'Open source · MIT · local-first AI video editor',
   'hero.title.1': 'The AI video editor',
