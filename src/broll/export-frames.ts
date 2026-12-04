@@ -7,7 +7,7 @@ import { clipClock } from './timing'
 import type { Broll, BrollAsset, BrollClip } from './types'
 
 /** Sequential reader for one B-roll video clip: frames at monotonic local times, looping. */
-interface ClipReader {
+export interface ClipReader {
   seek(local: number): Promise<void>
   current(): BrollFrame | null
   dispose(): void
@@ -15,7 +15,7 @@ interface ClipReader {
 
 const MAX_SIDE = 1920
 
-async function createDecodedReader(blob: Blob): Promise<ClipReader | null> {
+export async function createDecodedReader(blob: Blob): Promise<ClipReader | null> {
   if (typeof VideoDecoder === 'undefined' || typeof OffscreenCanvas === 'undefined') return null
   const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS })
   try {
@@ -75,7 +75,7 @@ async function createDecodedReader(blob: Blob): Promise<ClipReader | null> {
   }
 }
 
-async function createElementReader(blob: Blob): Promise<ClipReader> {
+export async function createElementReader(blob: Blob): Promise<ClipReader> {
   const src = await createFrameSource(blob)
   const duration = Math.max(0.04, src.video.duration || 0.04)
   return {

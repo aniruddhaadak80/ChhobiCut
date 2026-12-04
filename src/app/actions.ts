@@ -15,7 +15,7 @@ import {
 import { importTranscript } from '../captions/parse'
 import { computePeaks, probeVideo } from '../lib/media'
 import { getMedia, patchMedia, setMedia } from '../state/media'
-import { flushAutosave, loadAssets, loadStoredProject, saveMedia, saveProject } from '../state/persist'
+import { flushAutosave, loadAssets, loadStoredProject, projectAssetIds, saveMedia, saveProject } from '../state/persist'
 import { clearAssetBlobs, setAssetBlobs } from '../broll/assets'
 import { loadSavedBrand } from '../state/brand'
 import { createProject, type Project } from '../state/project'
@@ -46,7 +46,7 @@ export async function openStored(id: string): Promise<boolean> {
   const stored = await loadStoredProject(id)
   if (!stored || !stored.media) return false
   setMedia({ blob: stored.media, url: URL.createObjectURL(stored.media), samples: null, peaks: null })
-  setAssetBlobs(await loadAssets(stored.project.id, (stored.project.broll?.assets ?? []).map((a) => a.id)))
+  setAssetBlobs(await loadAssets(stored.project.id, projectAssetIds(stored.project)))
   loadProject(stored.project)
   setUi({ time: 0, playing: false, selectedWordId: null, editingWordId: null, dialog: null })
   void analyseAudio(stored.media)

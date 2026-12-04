@@ -47,7 +47,7 @@ export function makeCanvas(width: number, height: number): AnyCanvas {
   return c
 }
 
-async function createSink(job: PipelineJob, ctx: Ctx2D, onProgress: ExportProgressFn): Promise<FrameSink> {
+export async function createSink(job: PipelineJob, ctx: Ctx2D, onProgress: ExportProgressFn): Promise<FrameSink> {
   const { plan } = job
   if (job.format === 'gif') return createGifSink(plan.width, plan.height, plan.fps, ctx as OffscreenCanvasRenderingContext2D)
   if (job.encoder === 'ffmpeg') {

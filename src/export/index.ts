@@ -23,6 +23,7 @@ import { keptDuration } from '../engine/cutlist'
 import { applyCensorAudio, audioEffect, censoredIds, censorOf, censorRanges, maskCaptionWords } from '../censor'
 import { resolveBroll, type Broll } from '../broll/types'
 import { assetBlobsFor } from '../broll/assets'
+import { usesNle } from '../nle/project'
 
 export type { ExportProgress, ExportProgressFn, ExportFormat, EncoderId } from './types'
 export { DEFAULT_EXPORT, DEFAULT_QUALITY, EXPORT_PRESETS, applyPreset, type ExportOptions, type ExportPreset, type ExportPresetId } from './presets'
@@ -153,7 +154,36 @@ function runInWorker(req: ExportWorkerRequest, onProgress: ExportProgressFn, sig
   })
 }
 
+/**
+ * Audio of the transcript edit in edited time: noise removal, censor, splice, SFX, the ducked
+ * music bed and loudness normalisation. Null when the video has no audio.
+ */
+export async function mainEditAudio(p: Project, media: Blob, plan: RenderPlan, onProgress: ExportProgressFn, signal?: AbortSignal): Promise<PipelineJob['audio']> {
+  let audio: PipelineJob['audio'] = null
+  onProgress({ phase: 'audio', progress: 0 })
+  const full = await decodeAudioFull(media)
+  if (full && full.channels.length) {
+    // Voice chain on the source timeline: noise removal first (shared with the preview's cached
+    // pass), then the censor bleep / mute on the cleaned voice (so RNNoise never eats the bleep),
+    // then splice the edit. SFX, the ducked music bed and loudness normalisation follow below.
+    const src = await denoisedSource(full, audioOf(p), mediaKey(media), (x) => onProgress({ phase: 'audio', progress: x * 0.9 }), signal)
+    const cs = censorOf(p)
+    const censored = applyCensorAudio(src.channels, src.sampleRate, censorRanges(p.words, censoredIds(p.words, cs), cs.mode), audioEffect(cs.mode))
+    audio = { channels: spliceAudio(censored, src.sampleRate, plan.kept), sampleRate: src.sampleRate }
+  }
+  audio = await withSfx(audio, p, plan)
+  audio = await finishMix(audio, p, plan.kept, keptDuration(plan.kept))
+  onProgress({ phase: 'audio', progress: 1 })
+  if (signal?.aborted) throw abortError()
+  return audio
+}
+
 export async function exportVideo(p: Project, media: Blob, opts: ExportOptions, onProgress: ExportProgressFn, signal?: AbortSignal): Promise<ExportResult> {
+  // Multi-track timelines render through the NLE compositor (same code as the multi-track preview).
+  if (p.timeline && usesNle(p)) {
+    const { exportSequence } = await import('../nle/export')
+    return exportSequence(p, media, opts, onProgress, signal)
+  }
   onProgress({ phase: 'prepare', progress: 0 })
   const format = opts.format ?? 'mp4'
   const quality = clampQuality(opts.quality)
@@ -163,23 +193,7 @@ export async function exportVideo(p: Project, media: Blob, opts: ExportOptions, 
   if (format === 'gif') encoder = 'webcodecs'
   else if (opts.engine === 'auto') encoder = await detectEncoder(plan.width, plan.height, plan.fps, format)
 
-  let audio: PipelineJob['audio'] = null
-  if (format === 'mp4') {
-    onProgress({ phase: 'audio', progress: 0 })
-    const full = await decodeAudioFull(media)
-    if (full && full.channels.length) {
-      // Voice chain on the source timeline: noise removal first (shared with the preview's cached
-      // pass), then the censor bleep / mute on the cleaned voice (so RNNoise never eats the bleep),
-      // then splice the edit. SFX, the ducked music bed and loudness normalisation follow below.
-      const src = await denoisedSource(full, audioOf(p), mediaKey(media), (x) => onProgress({ phase: 'audio', progress: x * 0.9 }), signal)
-      const cs = censorOf(p)
-      const censored = applyCensorAudio(src.channels, src.sampleRate, censorRanges(p.words, censoredIds(p.words, cs), cs.mode), audioEffect(cs.mode))
-      audio = { channels: spliceAudio(censored, src.sampleRate, plan.kept), sampleRate: src.sampleRate }
-    }
-    audio = await withSfx(audio, p, plan)
-    audio = await finishMix(audio, p, plan.kept, keptDuration(plan.kept))
-    onProgress({ phase: 'audio', progress: 1 })
-  }
+  const audio = format === 'mp4' ? await mainEditAudio(p, media, plan, onProgress, signal) : null
   if (signal?.aborted) throw abortError()
 
   const assets = plan.broll ? assetBlobsFor(plan.broll.assets.map((a) => a.id)) : undefined

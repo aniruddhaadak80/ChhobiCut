@@ -17,6 +17,7 @@ import { downloadBlob, formatBytes, safeFileName } from '../lib/media'
 import { getMedia } from '../state/media'
 import { getProject, setUi, useProject, useUi } from '../state/store'
 import { outputSize } from '../render/frame'
+import { activeSequence, usesNle } from '../nle/project'
 import { pause } from '../app/player'
 import { friendlyErrorKey } from '../app/errors'
 import { cx } from '../lib/cx'
@@ -40,6 +41,8 @@ export function ExportDialog() {
   const name = useProject((p) => p.name)
   const media = useProject((p) => p.media)
   const aspect = useProject((p) => p.reframe.aspect)
+  // A multi-track sequence with its own frame shape exports at that shape.
+  const seqAspect = useProject((p) => (usesNle(p) ? activeSequence(p).aspect : null))
   const hasWords = useProject((p) => p.words.length > 0)
   const [opts, setOpts] = useState<ExportOptions>(DEFAULT_EXPORT)
   const [preset, setPreset] = useState<ExportPresetId | null>(null)
@@ -118,7 +121,7 @@ export function ExportDialog() {
     downloadBlob(new Blob([text], { type: mime }), `${safeFileName(p.name)}.${format}`)
   }
 
-  const size = media ? outputSize(opts.aspect ?? aspect, media.width, media.height, format === 'gif' ? gifShortSide(opts.quality) : opts.resolution) : null
+  const size = media ? outputSize(seqAspect ?? opts.aspect ?? aspect, media.width, media.height, format === 'gif' ? gifShortSide(opts.quality) : opts.resolution) : null
   const formatName = t(FORMAT_LABEL[format])
   const overall = progress
     ? progress.phase === 'prepare'
