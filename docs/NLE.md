@@ -25,6 +25,8 @@ flowchart LR
   S1 & S2 --> E[evaluate.ts] --> C[compose.ts] --> PV[Preview canvas] & EX[MP4 / GIF / WebM export]
 ```
 
+<p align="center"><img src="assets/screenshots/editor-tracks.png" width="90%" alt="Multi-track timeline with a keyframed title, the main edit and its audio, and the clip inspector"/></p>
+
 ## Concepts
 
 | Term | Meaning |
@@ -101,6 +103,8 @@ The file is made for git:
 ```
 
 ## Lossless cut
+
+<p align="center"><img src="assets/screenshots/lossless-cut.png" width="80%" alt="Lossless cut dialog: segment list, keyframe warning with snap, merge and chapter export"/></p>
 
 **Tracks → Lossless cut** (the yellow scissors) opens a LosslessCut-style segment list for the
 project's video or any other file:

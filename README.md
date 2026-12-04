@@ -86,6 +86,10 @@
 <td><img src="docs/assets/screenshots/editor-highlight-light.png" alt="The editor in the light theme"/></td>
 <td><img src="docs/assets/screenshots/command-palette.png" alt="Ctrl+K command palette listing actions and panels"/></td>
 </tr>
+<tr>
+<td><img src="docs/assets/screenshots/editor-tracks.png" alt="Multi-track timeline: a keyframed title on a text track over the main edit and its audio, a 9:16 sequence in the preview and the clip inspector"/></td>
+<td><img src="docs/assets/screenshots/lossless-cut.png" alt="Lossless cut: a segment list with a keyframe warning, snap to keyframe, merge and chapter export"/></td>
+</tr>
 </table>
 
 <p align="center">
