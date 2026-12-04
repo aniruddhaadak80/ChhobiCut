@@ -33,6 +33,7 @@ import { AudioPanel } from '../audio/ui/AudioPanel'
 import { FormatPanel } from './panels/FormatPanel'
 import { StylePanel } from './panels/StylePanel'
 import { BrollPanel } from './panels/BrollPanel'
+import { VisionPanel } from '../vision/ui/VisionPanel'
 import { Preview } from './Preview'
 import { ShortcutsDialog } from './ShortcutsDialog'
 import { Timeline } from './Timeline'
@@ -47,7 +48,7 @@ import { Button, IconButton } from './ui'
 import { cx } from '../lib/cx'
 
 type Panel = UiState['panel']
-const PANELS: Panel[] = ['style', 'brand', 'format', 'cuts', 'ai', 'audio', 'broll']
+const PANELS: Panel[] = ['style', 'brand', 'format', 'cuts', 'ai', 'audio', 'broll', 'vision']
 
 export function Editor() {
   const t = useT()
@@ -74,6 +75,8 @@ export function Editor() {
       <AudioPanel />
     ) : p === 'broll' ? (
       <BrollPanel />
+    ) : p === 'vision' ? (
+      <VisionPanel />
     ) : (
       <AiPanel />
     )
@@ -166,7 +169,7 @@ function PanelTabs({ value, onChange }: { value: Panel; onChange: (p: Panel) => 
           data-testid={`panel-${p}`}
           onClick={() => onChange(p)}
           className={cx(
-            'flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors',
+            'min-w-0 flex-1 truncate rounded-xl px-0.5 py-2 text-[12px] font-medium transition-colors',
             value === p ? 'bg-raised text-fg shadow-sm' : 'text-muted hover:text-fg',
           )}
         >

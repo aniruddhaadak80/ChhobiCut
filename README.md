@@ -263,6 +263,26 @@ Finds swear words in English, Hindi and Bengali and **bleeps**, mutes or stars t
 
 </td>
 </tr>
+<tr>
+<td valign="top">
+
+### 🔎 Search your footage
+Type **"drone shot at sunset"** or **"where I laugh"** and get timestamped thumbnails from every clip in the project. CLIP runs in your browser (WebGPU or WASM); drag a result onto the timeline. [Vision docs](docs/VISION.md)
+
+</td>
+<td valign="top">
+
+### 🎞️ Shots & highlights
+Splits footage into **shots**, finds **black frames**, and ranks **15–90 s highlights** from loudness, key words, motion and visual novelty. Works on silent drone reels too.
+
+</td>
+<td valign="top">
+
+### 🧐 Render critic
+Checks the frames around every cut for **black frames, cut-off words, captions over faces and jump cuts**, with one-click fixes. Optional local **SmolVLM** notes. **Subject-aware reframe** follows faces, products and pets.
+
+</td>
+</tr>
 </table>
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>

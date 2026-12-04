@@ -33,6 +33,8 @@ export interface BrollClip {
   x: number
   y: number
   w: number
+  /** Seconds into a video asset where the clip starts playing (a moment picked by footage search). */
+  srcIn?: number
 }
 
 export interface Broll {

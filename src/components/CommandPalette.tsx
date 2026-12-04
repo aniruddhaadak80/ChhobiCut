@@ -63,7 +63,7 @@ interface Command {
   run: () => void | Promise<void>
 }
 
-const PANELS: UiState['panel'][] = ['style', 'brand', 'format', 'cuts', 'ai', 'audio', 'broll']
+const PANELS: UiState['panel'][] = ['style', 'brand', 'format', 'cuts', 'ai', 'audio', 'broll', 'vision']
 
 /** Open the text-edit transcript view (on phones: close any sheet so the transcript shows). */
 function openTextEdit() {

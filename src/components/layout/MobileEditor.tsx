@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react'
-import { AudioLines, Captions, Crop, Film, Palette, Scissors, Sparkles, Type, X } from 'lucide-react'
+import { AudioLines, Captions, Crop, Eye, Film, Palette, Scissors, Sparkles, Type, X } from 'lucide-react'
 import { useT, type MessageKey } from '../../i18n'
 import { cx } from '../../lib/cx'
 import { setUi, type UiState } from '../../state/store'
@@ -13,6 +13,7 @@ const TABS: { id: Panel; icon: typeof Type }[] = [
   { id: 'ai', icon: Sparkles },
   { id: 'audio', icon: AudioLines },
   { id: 'broll', icon: Film },
+  { id: 'vision', icon: Eye },
 ]
 
 type Snap = 'peek' | 'full'
@@ -143,7 +144,7 @@ export function MobileEditor({ transcript, panelBody }: { transcript: ReactNode;
       )}
 
       <nav
-        className="relative z-40 grid shrink-0 grid-cols-8 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+        className="relative z-40 grid shrink-0 grid-cols-9 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
         aria-label={t('editor.panels')}
         data-tour="panels"
       >

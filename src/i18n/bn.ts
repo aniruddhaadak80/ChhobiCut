@@ -1,7 +1,10 @@
 import type { Messages } from './en'
+import { visionBn } from '../vision/i18n'
 
 /** বাংলা (Bengali). Missing keys fall back to English at runtime; src/i18n/i18n.test.ts fails until every key is translated. */
 export const bn: Partial<Messages> = {
+  // Vision panel (src/vision/i18n.ts).
+  ...visionBn,
   'app.tagline': 'অ্যানিমেটেড ক্যাপশন। চিরকাল ফ্রি।',
   'hero.eyebrow': 'ওপেন সোর্স · MIT · আপনার ব্রাউজারেই চলে',
   'hero.title.1': 'ক্যাপশন যা',

@@ -3,7 +3,7 @@ import type { TimeRange } from '../engine/types'
 import { createFrameSource } from '../export/sources'
 import { activeBroll, type BrollFrame, type BrollFrameSource } from './render'
 import { decodeStill, disposeStill, stillFrameAt, type DecodedStill } from './stills'
-import { clipClock } from './timing'
+import { clipClock, mediaLocal } from './timing'
 import type { Broll, BrollAsset, BrollClip } from './types'
 
 /** Sequential reader for one B-roll video clip: frames at monotonic local times, looping. */
@@ -125,7 +125,7 @@ export async function createExportBroll(broll: Broll | undefined, kept: readonly
       for (const { clip, asset } of activeBroll(broll, t)) {
         if (asset.kind !== 'video') continue
         const r = await reader(clip, asset)
-        if (r) await r.seek(clipClock(clip, t, kept).local)
+        if (r) await r.seek(mediaLocal(clip, clipClock(clip, t, kept).local))
       }
     },
     frame(clip, asset, local) {

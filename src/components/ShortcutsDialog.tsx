@@ -16,7 +16,7 @@ export function ShortcutsDialog() {
     [['X'], t('shortcuts.cut')],
     [[mod, 'Z'], t('shortcuts.undo')],
     [[mod, 'E'], t('shortcuts.export')],
-    [['1', '7'], t('shortcuts.panels')],
+    [['1', '8'], t('shortcuts.panels')],
     [['?'], t('shortcuts.help')],
   ]
   return (

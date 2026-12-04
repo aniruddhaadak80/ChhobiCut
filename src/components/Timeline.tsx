@@ -12,6 +12,8 @@ import { cx } from '../lib/cx'
 import { setUi, useUi } from '../state/store'
 import { moveClip, removeClip } from '../broll/actions'
 import { resolveBroll, type BrollAsset, type BrollClip } from '../broll/types'
+import { DropHint, ShotMarkers } from '../vision/ui/TimelineVision'
+import { useMomentDrop } from '../vision/ui/useMomentDrop'
 
 const HEIGHT = 112
 /** B-roll lane under the caption blocks (only shown when the project has B-roll). */
@@ -153,6 +155,8 @@ export function Timeline() {
   }, [pps, duration])
 
   const scrubbing = useRef(false)
+  const drop = useMomentDrop((clientX, el) => Math.max(0, Math.min(duration, (clientX - el.getBoundingClientRect().left) / pps)))
+
   const toTime = (e: RPointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
     return Math.max(0, Math.min(duration, (e.clientX - r.left) / pps))
@@ -205,6 +209,7 @@ export function Timeline() {
           aria-valuetext={`${formatTime(uiStore.get().time)} / ${formatTime(duration)}`}
           tabIndex={0}
           data-testid="timeline"
+          {...drop.handlers}
           onPointerDown={(e) => {
             if (e.pointerType === 'touch') return onTouchDown(e)
             scrubbing.current = true
@@ -226,6 +231,8 @@ export function Timeline() {
           style={{ width: innerW, height: HEIGHT + lane, touchAction: 'pan-x' }}
         >
           <canvas ref={canvasRef} className="absolute inset-0" style={{ width: innerW, height: HEIGHT }} />
+          <ShotMarkers pps={pps} height={HEIGHT} />
+          <DropHint show={drop.over} />
           {lane > 0 && (
             <div className="absolute inset-x-0" style={{ top: HEIGHT - 4, height: LANE }} data-testid="broll-lane" aria-label={t('broll.lane')} role="group">
               {broll.clips.map((c) => (

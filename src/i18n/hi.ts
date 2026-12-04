@@ -1,7 +1,10 @@
 import type { Messages } from './en'
+import { visionHi } from '../vision/i18n'
 
 /** हिन्दी (Hindi). Missing keys fall back to English at runtime; src/i18n/i18n.test.ts fails until every key is translated. */
 export const hi: Partial<Messages> = {
+  // Vision panel (src/vision/i18n.ts).
+  ...visionHi,
   'app.tagline': 'एनिमेटेड कैप्शन। हमेशा मुफ़्त।',
   'hero.eyebrow': 'ओपन सोर्स · MIT · आपके ब्राउज़र में चलता है',
   'hero.title.1': 'कैप्शन जो',

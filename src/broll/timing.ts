@@ -26,6 +26,11 @@ export function clipClock(c: BrollClip, t: number, kept: readonly TimeRange[]): 
   return { local: Math.max(0, editedAt(t, kept) - a), length: Math.max(0.001, editedAt(c.end, kept) - a) }
 }
 
+/** Time inside a video asset for a clip-local time (adds the clip's in-point). */
+export function mediaLocal(c: Pick<BrollClip, 'srcIn'>, local: number): number {
+  return local + Math.max(0, c.srcIn ?? 0)
+}
+
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
 const easeOut = (x: number) => 1 - Math.pow(1 - clamp01(x), 3)
 

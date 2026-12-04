@@ -2,7 +2,7 @@ import type { BrollFrame, BrollFrameSource } from './render'
 import { createObjectUrl, setMediaSource } from '../lib/object-url'
 import { activeBroll } from './render'
 import { decodeStill, disposeStill, stillFrameAt, type DecodedStill } from './stills'
-import { clipClock } from './timing'
+import { clipClock, mediaLocal } from './timing'
 import type { Broll, BrollAsset } from './types'
 import type { TimeRange } from '../engine/types'
 
@@ -28,7 +28,7 @@ export class PreviewBroll implements BrollFrameSource {
       if (!v) continue
       active.add(asset.id)
       const dur = v.duration || 0
-      const local = clipClock(clip, t, kept).local
+      const local = mediaLocal(clip, clipClock(clip, t, kept).local)
       const target = dur > 0 ? local % dur : local
       if (playing) {
         if (v.paused) void v.play().catch(() => undefined)

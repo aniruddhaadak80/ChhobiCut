@@ -1,5 +1,8 @@
+import { visionEn } from '../vision/i18n'
 /** English UI strings. Add a locale by copying this file and registering it in ./index.ts. */
 export const en = {
+  // Vision panel (src/vision/i18n.ts).
+  ...visionEn,
   'app.tagline': 'Animated captions. Free forever.',
   'hero.eyebrow': 'Open source · MIT · runs in your browser',
   'hero.title.1': 'Captions that',
