@@ -338,9 +338,17 @@ function clock(t: number, ms = true): string {
   return `${pad(h)}:${pad(m)}:${pad(s)}${ms ? `.${pad(Math.round((s % 1) * 1000) % 1000, 3)}` : ''}`
 }
 
+/**
+ * A chapter title as one WebVTT cue-text line: line breaks would end the cue and the
+ * cue-timing arrow is not allowed in cue text, so both are replaced (plain string ops).
+ */
+export function vttCueText(title: string): string {
+  return title.split(/\r\n|\r|\n/).join(' ').split('-->').join('→')
+}
+
 /** WebVTT chapters track (kind="chapters"). */
 export function chaptersToVtt(ch: readonly Chapter[]): string {
-  return `WEBVTT\n\n${ch.map((c, i) => `${i + 1}\n${clock(c.start)} --> ${clock(c.end)}\n${c.title.replace(/-->/g, '→')}\n`).join('\n')}`
+  return `WEBVTT\n\n${ch.map((c, i) => `${i + 1}\n${clock(c.start)} --> ${clock(c.end)}\n${vttCueText(c.title)}\n`).join('\n')}`
 }
 
 /** FFmpeg metadata file (`ffmpeg -i in.mp4 -i chapters.txt -map_metadata 1 -codec copy out.mp4`). */

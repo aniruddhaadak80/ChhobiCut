@@ -1,4 +1,5 @@
 /** Editor actions of the multi-track timeline (media import, text, sequences, project files). */
+import { ALL_FORMATS, BlobSource, Input } from 'mediabunny'
 import { setAssetBlob } from '../broll/assets'
 import { probeVideo, downloadBlob, safeFileName } from '../lib/media'
 import { saveAsset, saveMedia } from '../state/persist'
@@ -20,18 +21,19 @@ export function mediaKindOf(file: { type: string; name: string }): MediaRef['kin
   return null
 }
 
+/**
+ * Audio duration read from the container with Mediabunny (no DOM media element, no object URL,
+ * no full decode, so a long file stays cheap on low-end devices).
+ */
 async function probeAudio(blob: Blob): Promise<number> {
-  const url = URL.createObjectURL(blob)
+  const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS })
   try {
-    return await new Promise<number>((resolve, reject) => {
-      const a = document.createElement('audio')
-      a.preload = 'metadata'
-      a.onloadedmetadata = () => resolve(Number.isFinite(a.duration) ? a.duration : 0)
-      a.onerror = () => reject(new Error('unreadable'))
-      a.src = url
-    })
+    const duration = await input.computeDuration()
+    return Number.isFinite(duration) && duration > 0 ? duration : 0
+  } catch {
+    throw new Error('unreadable')
   } finally {
-    URL.revokeObjectURL(url)
+    input.dispose()
   }
 }
 
