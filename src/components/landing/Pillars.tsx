@@ -18,7 +18,7 @@ const PILLARS: Pillar[] = [
   { key: 'local', icon: Cpu, status: 'live' },
   { key: 'agents', icon: Bot, status: 'live' },
   { key: 'indic', icon: Languages, status: 'live' },
-  { key: 'motion', icon: Shapes, status: 'partial' },
+  { key: 'motion', icon: Shapes, status: 'live' },
   { key: 'lossless', icon: Zap, status: 'soon' },
 ]
 

@@ -10,6 +10,7 @@ import type { SubCue } from '../ai/translate'
 import { reframeAt, type FxPlan } from '../ai/fx'
 import { drawBroll, type BrollFrameSource } from '../broll/render'
 import type { Broll } from '../broll/types'
+import { drawMotionBase, drawMotionGraphics, type MotionPlan } from '../motion/render'
 
 /** Everything needed to render the final video, independent of the UI. */
 export interface RenderPlan {
@@ -36,6 +37,8 @@ export interface RenderPlan {
   fx?: FxPlan
   /** B-roll clips with media (placeholders are dropped), drawn over the video under the captions. */
   broll?: Broll
+  /** Colour grade, cut transitions, finishing look and motion-graphics templates. */
+  motion?: MotionPlan
 }
 
 export function planDuration(plan: RenderPlan): number {
@@ -70,7 +73,10 @@ export function composeFrame(
   broll?: BrollFrameSource | null,
 ): void {
   if (plan.transparent) ctx.clearRect(0, 0, plan.width, plan.height)
-  else drawMainVideo(ctx, plan, video, srcW, srcH, sourceTime, broll)
+  else {
+    drawMainVideo(ctx, plan, video, srcW, srcH, sourceTime, broll)
+    if (plan.motion) drawMotionBase(ctx, plan.motion, editedTime(plan, sourceTime), plan.width, plan.height, plan.fps)
+  }
   if (plan.captions) {
     const total = planDuration(plan)
     const edited = sourceToEditedTime(sourceTime, plan.kept) ?? 0
@@ -126,6 +132,11 @@ export function drawCaptionLayers(
       height: plan.height,
     })
   }
+  if (plan.motion) drawMotionGraphics(ctx, plan.motion, editedTime(plan, sourceTime), plan.width, plan.height)
+}
+
+function editedTime(plan: RenderPlan, sourceTime: number): number {
+  return sourceToEditedTime(sourceTime, plan.kept) ?? 0
 }
 
 /**

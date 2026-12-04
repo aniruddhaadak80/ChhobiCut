@@ -1,5 +1,6 @@
 import type { Messages } from './en'
 import { nleHi } from './nle'
+import { motionHi } from '../motion/i18n/hi'
 
 /** हिन्दी (Hindi). Missing keys fall back to English at runtime; src/i18n/i18n.test.ts fails until every key is translated. */
 export const hi: Partial<Messages> = {
@@ -404,7 +405,7 @@ export const hi: Partial<Messages> = {
   'pillars.lossless': 'जहाँ हो सके, लॉसलेस',
   'pillars.lossless.d': 'बिना री-एनकोड किए ट्रिम, जोड़ और रीमक्स, ताकि लंबी रिकॉर्डिंग का रफ़ कट तुरंत हो और पूरी क्वालिटी बनी रहे।',
   'pillars.motion': 'मोशन ग्राफ़िक्स',
-  'pillars.motion.d': '{count} काइनेटिक कैप्शन स्टाइल, टाइटल कार्ड, प्रोग्रेस बार, ऑटो-ज़ूम और केन बर्न्स आज ही; कीफ़्रेम और मोशन टेम्पलेट आ रहे हैं।',
+  'pillars.motion.d': '{count} काइनेटिक कैप्शन स्टाइल, मोशन ग्राफ़िक्स टेम्पलेट, 14 वन-क्लिक स्टाइल पैक, स्कोप के साथ LUT कलर ग्रेडिंग, ऑटो-ज़ूम और केन बर्न्स; कीफ़्रेम आ रहे हैं।',
   'compare.kicker': 'तुलना',
   'compare.lede': 'वही कैप्शन, कट और रीफ़्रेम। न अपलोड, न अकाउंट, न वॉटरमार्क, न बिल।',
   'compare.from': '{price}/माह से',
@@ -712,4 +713,5 @@ export const hi: Partial<Messages> = {
   'palette.brollAdd': 'बी-रोल मीडिया जोड़ें (तस्वीर, GIF, वीडियो)…',
   'palette.brollSuggest': 'अहम शब्दों पर बी-रोल सुझाएँ',
   'palette.censor': 'अपशब्द फ़िल्टर चालू/बंद (गालियों पर बीप)',
+  ...motionHi,
 }

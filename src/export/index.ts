@@ -24,6 +24,8 @@ import { applyCensorAudio, audioEffect, censoredIds, censorOf, censorRanges, mas
 import { resolveBroll, type Broll } from '../broll/types'
 import { assetBlobsFor } from '../broll/assets'
 import { usesNle } from '../nle/project'
+import { buildMotionPlan, motionFamilies } from '../motion/render'
+import { motionOf } from '../motion/types'
 
 export type { ExportProgress, ExportProgressFn, ExportFormat, EncoderId } from './types'
 export { DEFAULT_EXPORT, DEFAULT_QUALITY, EXPORT_PRESETS, applyPreset, type ExportOptions, type ExportPreset, type ExportPresetId } from './presets'
@@ -61,12 +63,14 @@ export function buildPlan(p: Project, opts: ExportOptions): RenderPlan {
   const format = opts.format ?? 'mp4'
   const aspect = opts.aspect ?? p.reframe.aspect
   const short = format === 'gif' ? gifShortSide(opts.quality) : opts.resolution
+  const planKept = kept.length ? kept : [{ start: 0, end: p.media.duration }]
+  const motion = buildMotionPlan(motionOf(p), planKept)
   const { width, height } = outputSize(aspect, p.media.width, p.media.height, short)
   return {
     width,
     height,
     fps: format === 'gif' ? GIF_FPS : opts.fps,
-    kept: kept.length ? kept : [{ start: 0, end: p.media.duration }],
+    kept: planKept,
     pages,
     style,
     brand: p.brand,
@@ -79,6 +83,8 @@ export function buildPlan(p: Project, opts: ExportOptions): RenderPlan {
     overlays: hasOverlays(p.overlays) ? resolveOverlays(p.overlays) : undefined,
     fx: format === 'webm-overlay' ? undefined : fx,
     broll: format === 'webm-overlay' ? undefined : planBroll(p),
+    // A transparent overlay keeps the motion graphics but has no video to grade.
+    motion: motion && format === 'webm-overlay' ? (motion.items.length ? { ...motion, grade: null, look: null, cuts: [] } : undefined) : motion,
   }
 }
 
@@ -203,7 +209,8 @@ export async function exportVideo(p: Project, media: Blob, opts: ExportOptions, 
 
   // ffmpeg.wasm spawns its own worker, so its frame loop stays on the main thread.
   if (encoder === 'webcodecs' && opts.worker !== false && workerSupported()) {
-    const fonts = plan.captions ? collectFontSpecs([plan.brand.fontFamily ?? plan.style.font.family, ...FALLBACK_FAMILIES]) : []
+    const families = [...(plan.captions ? [plan.brand.fontFamily ?? plan.style.font.family] : []), ...motionFamilies(plan.motion)]
+    const fonts = families.length ? collectFontSpecs([...new Set([...families, ...FALLBACK_FAMILIES])]) : []
     try {
       result = await runInWorker({ job, media, fonts }, onProgress, signal)
       inWorker = true
@@ -219,6 +226,8 @@ export async function exportVideo(p: Project, media: Blob, opts: ExportOptions, 
       const family = plan.brand.fontFamily ?? plan.style.font.family
       await document.fonts.load(fontString(family, plan.style.font.weight, 48, plan.style.font.italic)).catch(() => undefined)
     }
+    if (typeof document !== 'undefined' && document.fonts)
+      for (const it of plan.motion?.items ?? []) await document.fonts.load(fontString(it.font.family, it.font.weight, 48, it.font.italic)).catch(() => undefined)
     result = await runPipeline(job, media, onProgress, signal)
   }
   return {

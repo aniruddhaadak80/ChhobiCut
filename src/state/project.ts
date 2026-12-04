@@ -7,6 +7,7 @@ import { DEFAULT_BRAND, type BrandKit, type WordMeta } from '../captions/types'
 import type { Overlays } from '../captions/overlays'
 import type { Broll } from '../broll/types'
 import type { CensorSettings } from '../censor'
+import type { MotionSettings } from '../motion/types'
 import { DEFAULT_REFRAME, type Reframe } from '../render/frame'
 import type { EditorWord } from '../timeline/edit'
 import type { Timeline } from '../nle/schema'
@@ -56,6 +57,8 @@ export interface Project {
   censor?: CensorSettings
   /** Multi-track timeline: media bin and sequences (absent = the main edit alone). See src/nle. */
   timeline?: Timeline
+  /** Motion graphics, style pack, colour grade and finishing look (Motion panel). */
+  motion?: MotionSettings
 }
 
 export const DEFAULT_CUTS: CutSettings = { silences: true, fillers: true, minGapSec: 0.5, padSec: 0.1 }

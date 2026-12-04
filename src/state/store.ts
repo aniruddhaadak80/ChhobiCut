@@ -111,7 +111,7 @@ export interface UiState {
   playing: boolean
   selectedWordId: string | null
   editingWordId: string | null
-  panel: 'style' | 'brand' | 'format' | 'cuts' | 'audio' | 'broll' | 'ai'
+  panel: 'style' | 'brand' | 'format' | 'cuts' | 'audio' | 'broll' | 'ai' | 'motion'
   /** Selected B-roll clip (timeline lane, panel and preview handles). */
   brollId: string | null
   dialog: null | 'transcribe' | 'export' | 'shortcuts'

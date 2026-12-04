@@ -40,7 +40,7 @@ describe('brand', () => {
     const list = screen.getByTestId('pillars')
     const items = within(list).getAllByRole('listitem')
     expect(items).toHaveLength(5)
-    expect(items.map((li) => li.dataset.status)).toEqual(['live', 'live', 'live', 'partial', 'soon'])
+    expect(items.map((li) => li.dataset.status)).toEqual(['live', 'live', 'live', 'live', 'soon'])
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Five promises')
     expect(within(list).getByText('Agent-native')).toBeInTheDocument()
     expect(within(list).getAllByText('Available now')).toHaveLength(3)
