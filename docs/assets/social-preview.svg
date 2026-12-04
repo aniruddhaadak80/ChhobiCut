@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="st">
+  <title id="st">ChhobiCut social preview</title>
+  <defs>
+    <linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B0B12"/><stop offset="1" stop-color="#1A1028"/>
+    </linearGradient>
+    <linearGradient id="sbrand" x1="0" x2="1">
+      <stop offset="0" stop-color="#FACC15"/><stop offset="0.5" stop-color="#F97316"/><stop offset="1" stop-color="#EC4899"/>
+    </linearGradient>
+    <linearGradient id="sscreen" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#312E81"/><stop offset="0.55" stop-color="#7C2D72"/><stop offset="1" stop-color="#1E1B2E"/>
+    </linearGradient>
+    <radialGradient id="sglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#EC4899" stop-opacity="0.35"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="sclip"><rect x="952" y="92" width="236" height="420" rx="28"/></clipPath>
+    <style>text{font-family:'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue','DejaVu Sans',Arial,sans-serif}</style>
+  </defs>
+  <rect width="1280" height="640" fill="url(#sbg)"/>
+  <circle cx="1070" cy="310" r="320" fill="url(#sglow)"/>
+
+  <g transform="translate(80 80) scale(0.3)">
+    <rect x="8" y="8" width="240" height="240" rx="56" fill="#0B0B12"/>
+    <rect x="8" y="8" width="240" height="240" rx="56" fill="none" stroke="url(#sbrand)" stroke-width="8"/>
+    <path d="M100 62 L176 104 L100 146 Z" fill="url(#sbrand)"/>
+    <rect x="52" y="168" width="64" height="22" rx="11" fill="#FACC15"/>
+    <rect x="124" y="168" width="80" height="22" rx="11" fill="#F5F5F4"/>
+    <rect x="84" y="200" width="88" height="18" rx="9" fill="#F5F5F4" opacity="0.55"/>
+  </g>
+  <text x="170" y="128" font-size="24" font-weight="700" fill="#A8A29E" letter-spacing="3">FREE · OPEN SOURCE · MIT</text>
+
+  <text x="80" y="250" font-size="92" font-weight="900" fill="#FFFFFF" letter-spacing="-2">Open<tspan fill="url(#sbrand)">Captions</tspan></text>
+  <text x="82" y="318" font-size="30" font-weight="700" fill="#E7E5E4">Animated captions for Shorts, Reels &amp; TikTok.</text>
+  <text x="82" y="364" font-size="30" font-weight="700" fill="#FACC15">100% in your browser. $0. No watermark.</text>
+
+  <g font-size="22" font-weight="700" fill="#D6D3D1">
+    <text x="82" y="440">✓ Word-by-word styles    ✓ Auto-cut silences</text>
+    <text x="82" y="480">✓ 9:16 · 1:1 · 16:9    ✓ 90+ languages, on-device</text>
+  </g>
+  <text x="82" y="572" font-size="22" font-weight="600" fill="#78716C">github.com/aniruddhaadak80/ChhobiCut</text>
+
+  <rect x="940" y="80" width="260" height="444" rx="38" fill="#050507" stroke="#3F3F46" stroke-width="2"/>
+  <g clip-path="url(#sclip)">
+    <rect x="952" y="92" width="236" height="420" fill="url(#sscreen)"/>
+    <circle cx="1070" cy="225" r="50" fill="#0B0B12" opacity="0.55"/>
+    <path d="M985 430 Q1070 285 1155 430 L1155 520 L985 520 Z" fill="#0B0B12" opacity="0.55"/>
+    <g text-anchor="middle" font-size="26" font-weight="900">
+      <text x="1070" y="350" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round">STOP</text>
+      <text x="1070" y="350" fill="#FFFFFF">STOP</text>
+      <text x="1070" y="388" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round">PAYING</text>
+      <text x="1070" y="388" fill="#FACC15">PAYING</text>
+    </g>
+  </g>
+  <rect x="1032" y="98" width="76" height="8" rx="4" fill="#050507"/>
+</svg>

@@ -1,0 +1,51 @@
+name: 🎨 Caption style request
+description: Ask for a new animated caption style or template
+title: 'style: '
+labels: [style, enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Seen a caption look you love? Describe it here. A link or screenshot of a **public** video is the most helpful thing you can add.
+        Want to build it yourself? Styles are a great first PR — see [CONTRIBUTING.md](https://github.com/aniruddhaadak80/ChhobiCut/blob/main/CONTRIBUTING.md).
+  - type: input
+    id: name
+    attributes:
+      label: Style name
+      placeholder: e.g. "Bubble pop", "MrBeast yellow", "Podcast lower-third"
+    validations:
+      required: true
+  - type: textarea
+    id: look
+    attributes:
+      label: What does it look like?
+      description: Font, colours, outline/shadow, how the active word is highlighted, how words enter and leave.
+      placeholder: |
+        - Heavy rounded font, all caps, white with thick black outline
+        - Active word turns green and scales up 1.2x with a bounce
+        - 2–3 words per line, centred in the lower third
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference
+      description: Links to public videos or screenshots. Please don't upload private footage.
+  - type: dropdown
+    id: niche
+    attributes:
+      label: Best for
+      multiple: true
+      options: [Podcast, Gaming, Fitness, Education, Motivational, Vlog, Comedy, News, Music, Other]
+  - type: dropdown
+    id: scripts
+    attributes:
+      label: Must it support non-Latin scripts?
+      multiple: true
+      options: [Bengali, Devanagari (Hindi/Marathi), Arabic, Tamil/Telugu, CJK, Latin only is fine]
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to build this style myself.

@@ -1,0 +1,19 @@
+import type { Device, EngineProgress } from '../engine/types'
+import type { TranslationModel } from './translate'
+
+export interface ChatMessage {
+  role: 'system' | 'user' | 'assistant'
+  content: string
+}
+
+/** Main thread -> AI worker. */
+export type AiRequest =
+  | { id: number; type: 'translate'; model: TranslationModel; texts: string[] }
+  | { id: number; type: 'generate'; device: Device; messages: ChatMessage[]; maxNewTokens: number }
+  | { id: number; type: 'unload' }
+
+/** AI worker -> main thread. */
+export type AiResponse =
+  | { id: number; type: 'progress'; progress: EngineProgress }
+  | { id: number; type: 'ok'; result: string[] | string | { device: Device } | null }
+  | { id: number; type: 'error'; message: string }

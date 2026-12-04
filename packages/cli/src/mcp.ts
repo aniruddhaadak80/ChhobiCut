@@ -1,0 +1,265 @@
+/**
+ * MCP server (stdio): lets AI agents (Claude Desktop, Cursor, Claude Code, …) caption,
+ * cut and export videos fully on the local machine.
+ */
+import { writeFile } from 'node:fs/promises'
+import { basename, dirname, extname, join, resolve } from 'node:path'
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { z } from 'zod'
+import { toJSON } from '../../../src/engine/exporters'
+import type { ModelSize, Transcript } from '../../../src/engine/types'
+import type { WhisperRunner } from '../../../src/engine/pipeline'
+import { STYLE_CATEGORIES } from '../../../src/captions/presets'
+import { findClips } from './clips'
+import { cutMedia, editedTranscript, planCuts } from './cuts'
+import { probe } from './media'
+import { ASPECT_IDS, captionVideo } from './render'
+import { listStyles } from './styles'
+import { exportSubtitles, SUBTITLE_FORMATS } from './subtitles'
+import { createNodeRunner, defaultCacheDir, loadTranscript, transcribeFile } from './transcript'
+import { VERSION } from './version'
+
+export interface ServerOptions {
+  /** Whisper backend factory (tests inject a fake). Runners are cached per model for the server's life. */
+  runnerFactory?: (model: ModelSize) => Promise<WhisperRunner>
+  /** Base directory for relative paths (default process.cwd()). */
+  cwd?: string
+}
+
+type Json = Record<string, unknown>
+const ok = (data: Json) => ({ content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }], structuredContent: data })
+const fail = (e: unknown) => ({ isError: true, content: [{ type: 'text' as const, text: e instanceof Error ? e.message : String(e) }] })
+
+/** `talk.mp4` + `.captioned.mp4` → `talk.captioned.mp4` next to the input. */
+export function siblingPath(input: string, suffix: string): string {
+  return join(dirname(input), basename(input, extname(input)) + suffix)
+}
+
+export function createServer(opts: ServerOptions = {}): McpServer {
+  const cwd = opts.cwd ?? process.cwd()
+  const abs = (p: string) => resolve(cwd, p)
+  const runners = new Map<ModelSize, Promise<WhisperRunner>>()
+  const factory = opts.runnerFactory ?? ((m: ModelSize) => createNodeRunner(m, defaultCacheDir()))
+  const runnerFor = (m: ModelSize) => {
+    if (!runners.has(m)) runners.set(m, factory(m).catch((e) => (runners.delete(m), Promise.reject(e))))
+    return runners.get(m)!
+  }
+
+  const model = z.enum(['tiny', 'base', 'small']).optional().describe('Whisper model size (default base; tiny is fastest, small most accurate)')
+  const language = z.string().optional().describe('Whisper language code, e.g. "en", "hi", "bn". Auto-detected when omitted')
+  const transcriptArg = z
+    .string()
+    .optional()
+    .describe('Path to a transcript from `transcribe` (ChhobiCut .json, or .srt/.vtt). Skips re-running Whisper')
+
+  async function transcriptFor(input: string | undefined, transcript: string | undefined, m?: ModelSize, lang?: string): Promise<Transcript> {
+    if (transcript) return loadTranscript(abs(transcript), input ? (await probe(abs(input))).duration : 0)
+    if (!input) throw new Error('Give `input` (a media file) or `transcript` (a transcript file)')
+    return transcribeFile(abs(input), { runner: await runnerFor(m ?? 'base'), language: lang })
+  }
+
+  const server = new McpServer({ name: 'chhobicut', version: VERSION })
+
+  server.registerTool(
+    'transcribe',
+    {
+      title: 'Transcribe media',
+      description:
+        'Transcribe a local video/audio file with on-device Whisper (word timestamps, filler marking). Saves an ChhobiCut JSON transcript (default: <input>.transcript.json) that the other tools accept as `transcript`.',
+      inputSchema: {
+        input: z.string().describe('Path to the video or audio file'),
+        model,
+        language,
+        output: z.string().optional().describe('Where to save the transcript JSON'),
+      },
+    },
+    async ({ input, model: m, language: lang, output }) => {
+      try {
+        const t = await transcriptFor(input, undefined, m, lang)
+        const out = abs(output ?? siblingPath(input, '.transcript.json'))
+        await writeFile(out, toJSON(t))
+        const text = t.words.map((w) => w.text.trim()).join(' ')
+        return ok({ transcript: out, language: t.language, durationSec: t.durationSec, words: t.words.length, fillers: t.words.filter((w) => w.isFiller).length, text })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
+    'list_styles',
+    {
+      title: 'List caption styles',
+      description: 'List the built-in animated caption styles (ids for caption_video / export_subtitles).',
+      inputSchema: {
+        query: z.string().optional().describe('Filter by words in name, tagline, tags, font or animation, e.g. "neon" or "karaoke"'),
+        category: z.enum(STYLE_CATEGORIES as unknown as [string, ...string[]]).optional(),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ query, category }) => {
+      const styles = listStyles({ query, category: category as never })
+      return ok({ count: styles.length, styles })
+    },
+  )
+
+  const cutFlags = {
+    cut_silences: z.boolean().optional().describe('Remove pauses between words'),
+    cut_fillers: z.boolean().optional().describe('Remove filler words (um, uh, "you know"…)'),
+    cut_bad_takes: z.boolean().optional().describe('Remove abandoned sentence attempts, keeping the last take'),
+  }
+
+  server.registerTool(
+    'caption_video',
+    {
+      title: 'Burn animated captions',
+      description:
+        'Render a video with animated, styled captions burned in (same renderer as the ChhobiCut web app). Optionally reframe (9:16, 1:1…) and cut silences/fillers/bad takes in the same pass. Writes an MP4.',
+      inputSchema: {
+        input: z.string().describe('Path to the source video'),
+        output: z.string().optional().describe('Output MP4 path (default <input>.captioned.mp4)'),
+        transcript: transcriptArg,
+        style: z.string().optional().describe('Style id from list_styles (default hormozi)'),
+        aspect: z.enum(ASPECT_IDS as unknown as [string, ...string[]]).optional().describe('Output aspect ratio (default original)'),
+        fit: z.enum(['fill', 'blur']).optional().describe('fill = crop to cover, blur = fit over a blurred copy'),
+        resolution: z.number().int().min(144).max(2160).optional().describe('Shorter output side in px (default source, max 1080)'),
+        position_y: z.number().min(0).max(1).optional().describe('Vertical caption position, 0 top … 1 bottom (default 0.7)'),
+        ...cutFlags,
+        model,
+        language,
+      },
+    },
+    async (a) => {
+      try {
+        const t = await transcriptFor(a.input, a.transcript, a.model, a.language)
+        const anyCut = a.cut_silences || a.cut_fillers || a.cut_bad_takes
+        const res = await captionVideo({
+          input: abs(a.input),
+          output: abs(a.output ?? siblingPath(a.input, '.captioned.mp4')),
+          transcript: t,
+          style: a.style,
+          aspect: a.aspect as never,
+          fit: a.fit,
+          resolution: a.resolution,
+          brand: a.position_y != null ? { positionY: a.position_y } : undefined,
+          cuts: anyCut ? { silences: !!a.cut_silences, fillers: !!a.cut_fillers, badTakes: !!a.cut_bad_takes } : null,
+        })
+        return ok({ ...res })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
+    'cut_silences',
+    {
+      title: 'Cut silences, fillers and bad takes',
+      description:
+        'Tighten a talking-head video: remove pauses, filler words and abandoned takes (keeping the last attempt). Writes the trimmed media plus a transcript re-timed to the edit. Set dry_run to only get the plan.',
+      inputSchema: {
+        input: z.string().describe('Path to the source video or audio'),
+        output: z.string().optional().describe('Output path (default <input>.cut.mp4)'),
+        transcript: transcriptArg,
+        silences: z.boolean().optional().describe('Remove pauses (default true)'),
+        fillers: z.boolean().optional().describe('Remove fillers (default true)'),
+        bad_takes: z.boolean().optional().describe('Remove bad takes (default true)'),
+        min_gap_sec: z.number().min(0.1).max(10).optional().describe('Shortest pause to remove (default 0.5)'),
+        pad_sec: z.number().min(0).max(1).optional().describe('Breathing room kept around cuts (default 0.1)'),
+        dry_run: z.boolean().optional().describe('Only return the cut plan, do not render'),
+        model,
+        language,
+      },
+    },
+    async (a) => {
+      try {
+        const t = await transcriptFor(a.input, a.transcript, a.model, a.language)
+        const plan = planCuts(t, { silences: a.silences, fillers: a.fillers, badTakes: a.bad_takes, minGapSec: a.min_gap_sec, padSec: a.pad_sec })
+        const result: Json = { stats: plan.stats, kept: plan.kept, badTakes: plan.badTakes.map(({ start, end, text }) => ({ start, end, text })) }
+        if (!a.dry_run) {
+          const out = abs(a.output ?? siblingPath(a.input, `.cut${extname(a.input) || '.mp4'}`))
+          await cutMedia(abs(a.input), out, plan.kept)
+          const tOut = siblingPath(out, '.transcript.json')
+          await writeFile(tOut, toJSON(editedTranscript(t, plan)))
+          Object.assign(result, { output: out, transcript: tOut })
+        }
+        return ok(result)
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
+    'export_subtitles',
+    {
+      title: 'Export subtitles',
+      description: 'Export captions as SRT, WebVTT, ASS (karaoke, styled) or ChhobiCut JSON, with lines laid out like a caption style. Returns the file content and writes it when `output` is given.',
+      inputSchema: {
+        format: z.enum(SUBTITLE_FORMATS as unknown as [string, ...string[]]).describe('srt | vtt | ass | json'),
+        transcript: transcriptArg,
+        input: z.string().optional().describe('Media file to transcribe when no transcript is given'),
+        output: z.string().optional().describe('Where to write the subtitle file'),
+        style: z.string().optional().describe('Style id for line breaks and ASS colours (default hormozi)'),
+        word_timestamps: z.boolean().optional().describe('VTT only: inline per-word timestamps'),
+        ...cutFlags,
+        model,
+        language,
+      },
+      annotations: { readOnlyHint: false },
+    },
+    async (a) => {
+      try {
+        let t = await transcriptFor(a.input, a.transcript, a.model, a.language)
+        if (a.cut_silences || a.cut_fillers || a.cut_bad_takes) {
+          const plan = planCuts(t, { silences: !!a.cut_silences, fillers: !!a.cut_fillers, badTakes: !!a.cut_bad_takes })
+          t = editedTranscript(t, plan)
+        }
+        const content = exportSubtitles(t, a.format as never, { style: a.style, wordTimestamps: a.word_timestamps })
+        if (a.output) await writeFile(abs(a.output), content)
+        return ok({ format: a.format, output: a.output ? abs(a.output) : null, content })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
+    'find_clips',
+    {
+      title: 'Find viral clips',
+      description: 'Score the transcript for short-form clips (hook, completeness, keywords, pace, delivery energy) and return the best moments with start/end times and reasons.',
+      inputSchema: {
+        transcript: transcriptArg,
+        input: z.string().optional().describe('Media file (transcribed when no transcript is given; its audio adds an energy score)'),
+        min_sec: z.number().min(1).optional().describe('Shortest clip (default 15)'),
+        max_sec: z.number().max(600).optional().describe('Longest clip (default 60)'),
+        max_clips: z.number().int().min(1).max(20).optional().describe('How many clips (default 5)'),
+        model,
+        language,
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async (a) => {
+      try {
+        const t = await transcriptFor(a.input, a.transcript, a.model, a.language)
+        const clips = await findClips(t, { minSec: a.min_sec, maxSec: a.max_sec, maxClips: a.max_clips, media: a.input ? abs(a.input) : undefined })
+        return ok({ count: clips.length, clips })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  return server
+}
+
+/** Run the server over stdio (what MCP clients launch). Logs go to stderr; stdout is the protocol. */
+export async function startStdioServer(opts: ServerOptions = {}): Promise<McpServer> {
+  // stdout carries the protocol: keep library chatter (transformers.js, onnxruntime) on stderr.
+  console.log = console.info = console.debug = console.error
+  const server = createServer(opts)
+  await server.connect(new StdioServerTransport())
+  return server
+}

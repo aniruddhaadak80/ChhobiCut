@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "generator": "ChhobiCut",
+  "transcript": {
+    "language": "en",
+    "durationSec": 4,
+    "words": [
+      {
+        "id": "w0",
+        "text": "So",
+        "start": 0.2,
+        "end": 0.4
+      },
+      {
+        "id": "w1",
+        "text": "today",
+        "start": 0.4,
+        "end": 0.7
+      },
+      {
+        "id": "w2",
+        "text": "I",
+        "start": 0.72,
+        "end": 0.8
+      },
+      {
+        "id": "w3",
+        "text": "want",
+        "start": 0.82,
+        "end": 1.0
+      },
+      {
+        "id": "w4",
+        "text": "to",
+        "start": 1.02,
+        "end": 1.1
+      },
+      {
+        "id": "w5",
+        "text": "So",
+        "start": 1.7,
+        "end": 1.9
+      },
+      {
+        "id": "w6",
+        "text": "today",
+        "start": 1.92,
+        "end": 2.2
+      },
+      {
+        "id": "w7",
+        "text": "um",
+        "start": 2.25,
+        "end": 2.5,
+        "isFiller": true
+      },
+      {
+        "id": "w8",
+        "text": "I",
+        "start": 2.55,
+        "end": 2.62
+      },
+      {
+        "id": "w9",
+        "text": "want",
+        "start": 2.64,
+        "end": 2.8
+      },
+      {
+        "id": "w10",
+        "text": "to",
+        "start": 2.82,
+        "end": 2.9
+      },
+      {
+        "id": "w11",
+        "text": "show",
+        "start": 2.92,
+        "end": 3.1
+      },
+      {
+        "id": "w12",
+        "text": "you",
+        "start": 3.12,
+        "end": 3.25
+      },
+      {
+        "id": "w13",
+        "text": "this.",
+        "start": 3.27,
+        "end": 3.6
+      }
+    ]
+  }
+}

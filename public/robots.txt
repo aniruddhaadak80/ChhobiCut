@@ -1,0 +1,5 @@
+# ChhobiCut runs entirely in the browser; every page is public.
+User-agent: *
+Allow: /
+
+Sitemap: https://aniruddhaadak80.github.io/ChhobiCut/sitemap.xml

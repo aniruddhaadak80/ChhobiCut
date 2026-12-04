@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Questions and ideas
+    url: https://github.com/aniruddhaadak80/ChhobiCut/discussions
+    about: Ask how to do something or share what you made.
+  - name: 🗺️ Roadmap
+    url: https://github.com/aniruddhaadak80/ChhobiCut/blob/main/docs/ROADMAP.md
+    about: See what's planned before opening a feature request.
+  - name: 🔐 Report a security vulnerability
+    url: https://github.com/aniruddhaadak80/ChhobiCut/security/advisories/new
+    about: Please report security issues privately.

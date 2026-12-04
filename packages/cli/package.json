@@ -1,0 +1,45 @@
+{
+  "name": "chhobicut",
+  "version": "0.1.0",
+  "description": "Local animated captions for video from the terminal and AI agents: Whisper transcription, styled caption burn-in, silence/filler/bad-take cutting, SRT/VTT/ASS export and an MCP server. No upload, no account.",
+  "license": "MIT",
+  "author": "Aniruddha Adak (https://github.com/aniruddhaadak80)",
+  "homepage": "https://github.com/aniruddhaadak80/ChhobiCut/blob/main/docs/CLI.md",
+  "repository": { "type": "git", "url": "git+https://github.com/aniruddhaadak80/ChhobiCut.git", "directory": "packages/cli" },
+  "keywords": ["captions", "subtitles", "whisper", "mcp", "ffmpeg", "cli", "video", "shorts", "srt"],
+  "type": "module",
+  "bin": {
+    "chhobicut": "dist/cli.mjs",
+    "chhobicut-mcp": "dist/mcp.mjs"
+  },
+  "exports": { ".": "./dist/index.mjs" },
+  "files": ["dist", "README.md"],
+  "engines": { "node": ">=20.18" },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource/anton": "^5.3.0",
+    "@fontsource/archivo-black": "^5.3.0",
+    "@fontsource/bangers": "^5.3.0",
+    "@fontsource/bebas-neue": "^5.3.0",
+    "@fontsource/caveat": "^5.3.0",
+    "@fontsource/dm-serif-display": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/luckiest-guy": "^5.3.0",
+    "@fontsource/montserrat": "^5.3.0",
+    "@fontsource/noto-sans-bengali": "^5.3.0",
+    "@fontsource/noto-sans-devanagari": "^5.3.0",
+    "@fontsource/permanent-marker": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/canvas": "^1.2.1",
+    "zod": "^4.0.0"
+  },
+  "private": true
+}

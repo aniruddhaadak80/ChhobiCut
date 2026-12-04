@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-labelledby="ct cd">
+  <title id="ct">Monthly price comparison: ChhobiCut vs Submagic, OpusClip and Descript</title>
+  <desc id="cd">List prices billed monthly, checked 2026-12-03 in USD. OpusClip Pro 29 dollars, Descript 24 dollars, Submagic 19 dollars, OpusClip Starter 15 dollars, ChhobiCut 0 dollars and unlimited.</desc>
+  <defs>
+    <linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B0B12"/><stop offset="1" stop-color="#14101F"/>
+    </linearGradient>
+    <linearGradient id="win" x1="0" x2="1">
+      <stop offset="0" stop-color="#FACC15"/><stop offset="0.5" stop-color="#F97316"/><stop offset="1" stop-color="#EC4899"/>
+    </linearGradient>
+    <style>
+      text{font-family:'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue','DejaVu Sans',Arial,sans-serif}
+      .b{transform-box:fill-box;transform-origin:left center;animation:grow 1.4s cubic-bezier(.2,.8,.2,1) both}
+      .b2{animation-delay:.15s}.b3{animation-delay:.3s}.b4{animation-delay:.45s}
+      @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+      .pulse{animation:pulse 2s ease-in-out infinite}
+      @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+      @media (prefers-reduced-motion: reduce){.b,.pulse{animation:none}}
+    </style>
+  </defs>
+  <rect width="1200" height="520" rx="24" fill="url(#cbg)"/>
+  <text x="60" y="72" font-size="34" font-weight="900" fill="#FFFFFF">What a year of captions costs</text>
+  <text x="60" y="106" font-size="18" font-weight="500" fill="#A8A29E">Monthly list price, billed monthly (USD, checked 2026-12-03). Bar = price per month.</text>
+
+  <!-- axis scale: 1 USD = 22px, origin x=330 -->
+  <g stroke="#FFFFFF" stroke-opacity="0.07">
+    <line x1="330" y1="140" x2="330" y2="440"/><line x1="440" y1="140" x2="440" y2="440"/>
+    <line x1="550" y1="140" x2="550" y2="440"/><line x1="660" y1="140" x2="660" y2="440"/>
+    <line x1="770" y1="140" x2="770" y2="440"/><line x1="880" y1="140" x2="880" y2="440"/>
+    <line x1="990" y1="140" x2="990" y2="440"/>
+  </g>
+  <g font-size="14" fill="#78716C" text-anchor="middle">
+    <text x="330" y="462">$0</text><text x="440" y="462">$5</text><text x="550" y="462">$10</text>
+    <text x="660" y="462">$15</text><text x="770" y="462">$20</text><text x="880" y="462">$25</text><text x="990" y="462">$30</text>
+  </g>
+
+  <g font-size="20" font-weight="700" fill="#E7E5E4" text-anchor="end">
+    <text x="310" y="172">OpusClip Pro</text>
+    <text x="310" y="232">Descript</text>
+    <text x="310" y="292">Submagic</text>
+    <text x="310" y="352">OpusClip Starter</text>
+    <text x="310" y="412" fill="#FACC15">ChhobiCut</text>
+  </g>
+
+  <rect class="b" x="330" y="148" width="638" height="34" rx="8" fill="#52525B"/>
+  <rect class="b b2" x="330" y="208" width="528" height="34" rx="8" fill="#52525B"/>
+  <rect class="b b3" x="330" y="268" width="418" height="34" rx="8" fill="#52525B"/>
+  <rect class="b b4" x="330" y="328" width="330" height="34" rx="8" fill="#52525B"/>
+  <rect x="330" y="388" width="10" height="34" rx="5" fill="url(#win)"/>
+
+  <g font-size="18" font-weight="800" fill="#FFFFFF">
+    <text x="982" y="172">$29/mo · $348/yr</text>
+    <text x="872" y="232">$24/mo · $288/yr</text>
+    <text x="762" y="292">$19/mo · $228/yr</text>
+    <text x="674" y="352">$15/mo · $180/yr</text>
+  </g>
+  <g class="pulse">
+    <rect x="356" y="386" width="430" height="38" rx="19" fill="#FACC15" fill-opacity="0.14" stroke="url(#win)" stroke-width="2"/>
+    <text x="571" y="411" text-anchor="middle" font-size="18" font-weight="900" fill="#FDE68A">$0 forever · unlimited · no watermark</text>
+  </g>
+
+  <text x="60" y="488" font-size="14" fill="#78716C">Annual billing lowers some plans (Submagic $12/mo, Descript $16/mo). Submagic's entry plan includes 15 videos up to 2 min.</text>
+  <text x="60" y="508" font-size="14" fill="#78716C">Sources: submagic.co/pricing · opus.pro/pricing · descript.com/pricing</text>
+</svg>

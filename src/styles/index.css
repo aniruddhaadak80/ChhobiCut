@@ -1,0 +1,281 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens.
+ *
+ * Every colour that carries text is chosen to pass WCAG AA (4.5:1) on the surfaces it sits
+ * on, in both themes, so components never need per-use overrides:
+ *   muted  ≥ 5.5:1 on bg / surface / raised
+ *   faint  ≥ 4.5:1 on bg / surface (decorative hints, timestamps)
+ *   cut    ≥ 4.5:1 as text on bg and on its own 10% tint
+ * Brand colours (sun / ember / rose) are for fills and accents, never small text on light.
+ */
+@theme {
+  --font-sans: 'Geist Variable', 'Noto Sans Bengali', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Geist Variable', 'Noto Sans Bengali', 'Noto Sans Devanagari', ui-sans-serif, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --color-sun: #facc15;
+  --color-ember: #f97316;
+  --color-rose: #ec4899;
+  --color-ink: #0b0b12;
+
+  --color-bg: var(--oc-bg);
+  --color-surface: var(--oc-surface);
+  --color-raised: var(--oc-raised);
+  --color-line: var(--oc-line);
+  --color-line-strong: var(--oc-line-strong);
+  --color-fg: var(--oc-fg);
+  --color-muted: var(--oc-muted);
+  --color-faint: var(--oc-faint);
+  --color-accent: var(--oc-accent);
+  --color-accent-fg: var(--oc-accent-fg);
+  --color-cut: var(--oc-cut);
+  --color-ok: var(--oc-ok);
+  --color-overlay: var(--oc-overlay);
+
+  --radius-card: 1.5rem;
+  --radius-panel: 1.25rem;
+
+  --shadow-pop: 0 24px 60px -20px rgb(0 0 0 / 0.45), 0 0 0 1px var(--oc-line);
+  --shadow-glow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 30px -6px rgb(250 204 21 / 0.55);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-rise: rise 0.6s var(--ease-out) both;
+  --animate-fade: fade 0.2s ease-out both;
+  --animate-pop: pop 0.22s var(--ease-out) both;
+  --animate-sheet: sheet 0.32s var(--ease-out) both;
+  --animate-toast: toast 0.34s var(--ease-spring) both;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-skeleton: skeleton 1.4s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+}
+
+:root {
+  --oc-bg: #fafaf7;
+  --oc-surface: #ffffff;
+  --oc-raised: #f3f2ee;
+  --oc-line: rgb(20 20 28 / 0.1);
+  --oc-line-strong: rgb(20 20 28 / 0.2);
+  --oc-fg: #14141c;
+  --oc-muted: #55555f; /* 7.0:1 on bg, 6.5:1 on raised */
+  --oc-faint: #6b6b76; /* 5.0:1 on bg, 4.7:1 on raised (was #8a8a95, 3.4:1) */
+  --oc-accent: #14141c;
+  --oc-accent-fg: #facc15;
+  --oc-cut: #be123c; /* 6.0:1 on bg, 5.1:1 on its own 10% tint (was #f43f5e, 3.4:1) */
+  --oc-ok: #047857;
+  --oc-overlay: rgb(250 250 247 / 0.72);
+  color-scheme: light;
+}
+
+.dark {
+  --oc-bg: #0b0b12;
+  --oc-surface: #12121b;
+  --oc-raised: #1b1b27;
+  --oc-line: rgb(255 255 255 / 0.08);
+  --oc-line-strong: rgb(255 255 255 / 0.18);
+  --oc-fg: #f5f5f4;
+  --oc-muted: #a9a9b4; /* 8.4:1 on bg, 7.3:1 on raised */
+  --oc-faint: #8c8c99; /* 5.9:1 on bg (was #6b6b78, 3.6:1) */
+  --oc-accent: #facc15;
+  --oc-accent-fg: #0b0b12;
+  --oc-cut: #fb7185; /* 7.3:1 on bg */
+  --oc-ok: #34d399;
+  --oc-overlay: rgb(11 11 18 / 0.72);
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background: #facc15;
+    color: #0b0b12;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sun);
+    outline-offset: 2px;
+  }
+  input[type='range'] {
+    accent-color: var(--color-sun);
+  }
+  /* Theme switches cross-fade instead of flashing. */
+  .oc-theme-switching,
+  .oc-theme-switching * {
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease !important;
+  }
+}
+
+@layer components {
+  .oc-gradient-text {
+    background: linear-gradient(100deg, #facc15 0%, #f97316 45%, #ec4899 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .oc-gradient-border {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--oc-surface), var(--oc-surface)) padding-box,
+      linear-gradient(120deg, #facc15, #f97316, #ec4899) border-box;
+  }
+  .oc-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .oc-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--oc-line) transparent;
+  }
+  .oc-checker {
+    background-color: #000;
+  }
+  /* Card that lifts slightly on hover (pointer devices only). */
+  .oc-lift {
+    transition:
+      transform 0.25s var(--ease-out),
+      box-shadow 0.25s var(--ease-out),
+      border-color 0.25s ease;
+  }
+  @media (hover: hover) {
+    .oc-lift:hover {
+      transform: translateY(-3px);
+      border-color: var(--oc-line-strong);
+      box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.5);
+    }
+  }
+  .oc-skeleton {
+    background: linear-gradient(90deg, var(--oc-raised) 25%, color-mix(in oklab, var(--oc-raised), var(--oc-fg) 7%) 50%, var(--oc-raised) 75%);
+    background-size: 200% 100%;
+    animation: var(--animate-skeleton);
+  }
+  /* <details> accordion with an animated chevron. */
+  .oc-faq summary {
+    list-style: none;
+  }
+  .oc-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .oc-faq[open] .oc-faq-chevron {
+    transform: rotate(45deg);
+  }
+  .oc-faq[open] .oc-faq-body {
+    animation: var(--animate-fade);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--r, 0deg));
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes toast {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes skeleton {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

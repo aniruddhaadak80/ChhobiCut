@@ -1,0 +1,77 @@
+name: 🐛 Bug report
+description: Something broke or the captions are out of sync
+title: 'bug: '
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **do not attach private footage**. A short public sample or a description is enough.
+        Security issue? Use [private reporting](https://github.com/aniruddhaadak80/ChhobiCut/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Drop a 45 s MP4 (1080x1920)
+        2. Transcribe with "base"
+        3. Export 9:16 MP4
+        4. Captions drift ~0.5 s by the end
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Transcription / languages
+        - Caption styles / overlays / brand kits
+        - Silence & filler cutting
+        - Edit by text / inline editing
+        - Reframing / face tracking / auto-zoom
+        - AI (clips, translation, hook titles, emphasis)
+        - Sound effects / audio
+        - MP4 / GIF / overlay export
+        - SRT / VTT / ASS / JSON export
+        - Projects dashboard / saving
+        - Mobile layout
+        - Interface language (English / বাংলা / हिन्दी)
+        - PWA / offline / install
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131 on Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Transcription backend
+      options: [WebGPU, WASM, Not sure]
+  - type: dropdown
+    id: model
+    attributes:
+      label: Model size
+      options: [tiny, base, small, Not sure]
+  - type: input
+    id: clip
+    attributes:
+      label: Clip details
+      placeholder: 2 min, 1920x1080, H.264, English
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output
+      description: Open DevTools (F12) → Console and paste any errors.
+      render: text

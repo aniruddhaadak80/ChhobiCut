@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 600" width="1280" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">ChhobiCut: viral word-by-word captions, free and in your browser</title>
+  <desc id="desc">A phone shows a vertical video with animated captions lighting up word by word, beside the ChhobiCut name, tagline and feature chips.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B0B12"/>
+      <stop offset="1" stop-color="#14101F"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FACC15"/>
+      <stop offset="0.5" stop-color="#F97316"/>
+      <stop offset="1" stop-color="#EC4899"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#312E81"/>
+      <stop offset="0.55" stop-color="#7C2D72"/>
+      <stop offset="1" stop-color="#1E1B2E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#EC4899" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#EC4899" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FACC15" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FACC15" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="phoneclip"><rect x="902" y="70" width="246" height="440" rx="30"/></clipPath>
+    <style>
+      text{font-family:'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue','DejaVu Sans',Arial,sans-serif}
+      .w{fill:#FFFFFF;transform-box:fill-box;transform-origin:center;animation:hl 4.2s infinite}
+      .w1{animation-delay:0s}.w2{animation-delay:.6s}.w3{animation-delay:1.2s}
+      .w4{animation-delay:1.8s}.w5{animation-delay:2.4s}.w6{animation-delay:3s}
+      @keyframes hl{0%{fill:#FFFFFF;transform:scale(1)}3%{fill:#FACC15;transform:scale(1.18)}12%{fill:#FACC15;transform:scale(1.08)}15%{fill:#FFFFFF;transform:scale(1)}100%{fill:#FFFFFF;transform:scale(1)}}
+      .float{animation:float 6s ease-in-out infinite}
+      @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+      .bar{transform-box:fill-box;transform-origin:center bottom;animation:eq 1.2s ease-in-out infinite}
+      @keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+      .cut{animation:cut 4.2s ease-in-out infinite}
+      @keyframes cut{0%,40%{opacity:1}55%,90%{opacity:.08}100%{opacity:1}}
+      .play{animation:play 4.2s linear infinite}
+      @keyframes play{from{transform:translateX(0)}to{transform:translateX(214px)}}
+      .blink{animation:blink 1.4s ease-in-out infinite}
+      @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+      @media (prefers-reduced-motion: reduce){.w,.float,.bar,.cut,.play,.blink{animation:none}}
+    </style>
+  </defs>
+
+  <rect width="1280" height="600" rx="28" fill="url(#bg)"/>
+  <circle cx="1030" cy="300" r="300" fill="url(#glow)"/>
+  <circle cx="160" cy="80" r="260" fill="url(#glow2)"/>
+
+  <!-- grid dots -->
+  <g fill="#FFFFFF" opacity="0.05" transform="translate(1100 -480)">
+    <circle cx="80" cy="520" r="2"/><circle cx="110" cy="520" r="2"/><circle cx="140" cy="520" r="2"/><circle cx="170" cy="520" r="2"/>
+    <circle cx="80" cy="550" r="2"/><circle cx="110" cy="550" r="2"/><circle cx="140" cy="550" r="2"/><circle cx="170" cy="550" r="2"/>
+  </g>
+
+  <!-- logo mark -->
+  <g transform="translate(80 92) scale(0.27)">
+    <rect x="8" y="8" width="240" height="240" rx="56" fill="#0B0B12"/>
+    <rect x="8" y="8" width="240" height="240" rx="56" fill="none" stroke="url(#brand)" stroke-width="8"/>
+    <path d="M100 62 L176 104 L100 146 Z" fill="url(#brand)"/>
+    <rect x="52" y="168" width="64" height="22" rx="11" fill="#FACC15"/>
+    <rect x="124" y="168" width="80" height="22" rx="11" fill="#F5F5F4"/>
+    <rect x="84" y="200" width="88" height="18" rx="9" fill="#F5F5F4" opacity="0.55"/>
+  </g>
+  <text x="160" y="136" font-size="22" font-weight="700" fill="#A8A29E" letter-spacing="3">OPEN SOURCE · MIT</text>
+
+  <text x="80" y="232" font-size="78" font-weight="900" fill="#FFFFFF" letter-spacing="-2">Open<tspan fill="url(#brand)">Captions</tspan></text>
+  <text x="82" y="290" font-size="28" font-weight="600" fill="#E7E5E4">Viral word-by-word captions for Shorts,</text>
+  <text x="82" y="330" font-size="28" font-weight="600" fill="#E7E5E4">Reels and TikTok. <tspan fill="#FACC15">Free. In your browser.</tspan></text>
+
+  <!-- chips -->
+  <g font-size="17" font-weight="700">
+    <rect x="82" y="372" width="148" height="40" rx="20" fill="#FACC15" fill-opacity="0.12" stroke="#FACC15" stroke-opacity="0.6"/>
+    <text x="156" y="398" text-anchor="middle" fill="#FDE68A">12+ styles</text>
+    <rect x="242" y="372" width="196" height="40" rx="20" fill="#22D3EE" fill-opacity="0.12" stroke="#22D3EE" stroke-opacity="0.6"/>
+    <text x="340" y="398" text-anchor="middle" fill="#A5F3FC">Auto-cut silences</text>
+    <rect x="450" y="372" width="196" height="40" rx="20" fill="#EC4899" fill-opacity="0.12" stroke="#EC4899" stroke-opacity="0.6"/>
+    <text x="548" y="398" text-anchor="middle" fill="#FBCFE8">9:16 · 1:1 · 16:9</text>
+    <rect x="82" y="424" width="214" height="40" rx="20" fill="#10B981" fill-opacity="0.12" stroke="#10B981" stroke-opacity="0.6"/>
+    <text x="189" y="450" text-anchor="middle" fill="#A7F3D0">90+ languages</text>
+    <rect x="308" y="424" width="176" height="40" rx="20" fill="#A78BFA" fill-opacity="0.12" stroke="#A78BFA" stroke-opacity="0.6"/>
+    <text x="396" y="450" text-anchor="middle" fill="#DDD6FE">0 uploads</text>
+    <rect x="496" y="424" width="176" height="40" rx="20" fill="#F97316" fill-opacity="0.12" stroke="#F97316" stroke-opacity="0.6"/>
+    <text x="584" y="450" text-anchor="middle" fill="#FED7AA">No watermark</text>
+  </g>
+
+  <text x="82" y="528" font-size="20" font-weight="600" fill="#78716C">$0 · unlimited · no sign-up · on-device Whisper (WebGPU)</text>
+
+  <!-- phone -->
+  <g class="float">
+    <rect x="890" y="58" width="270" height="464" rx="40" fill="#050507" stroke="#3F3F46" stroke-width="2"/>
+    <g clip-path="url(#phoneclip)">
+      <rect x="902" y="70" width="246" height="440" fill="url(#screen)"/>
+      <!-- subject silhouette -->
+      <circle cx="1025" cy="210" r="52" fill="#0B0B12" opacity="0.55"/>
+      <path d="M935 420 Q1025 270 1115 420 L1115 520 L935 520 Z" fill="#0B0B12" opacity="0.55"/>
+      <!-- status row -->
+      <circle cx="928" cy="98" r="6" fill="#EF4444" class="blink"/>
+      <text x="942" y="104" font-size="15" font-weight="800" fill="#FFFFFF">REC · 9:16</text>
+      <!-- captions: stroke layer + animated fill layer -->
+      <g text-anchor="middle" font-size="24" font-weight="900">
+        <text x="958" y="330" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round">THIS</text>
+        <text x="1018" y="330" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round">IS</text>
+        <text x="1080" y="330" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round">HOW</text>
+        <text x="952" y="368" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round">YOU</text>
+        <text x="1010" y="368" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round">GO</text>
+        <text x="1082" y="368" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round">VIRAL</text>
+        <text class="w w1" x="958" y="330">THIS</text>
+        <text class="w w2" x="1018" y="330">IS</text>
+        <text class="w w3" x="1080" y="330" fill="#FACC15">HOW</text>
+        <text class="w w4" x="952" y="368">YOU</text>
+        <text class="w w5" x="1010" y="368">GO</text>
+        <text class="w w6" x="1082" y="368">VIRAL</text>
+      </g>
+      <!-- timeline -->
+      <rect x="918" y="440" width="214" height="44" rx="10" fill="#000" fill-opacity="0.55"/>
+      <g fill="#FACC15">
+        <rect class="bar" x="926" y="450" width="6" height="24" rx="3" style="animation-delay:0s"/>
+        <rect class="bar" x="936" y="450" width="6" height="24" rx="3" style="animation-delay:.2s"/>
+        <rect class="bar" x="946" y="450" width="6" height="24" rx="3" style="animation-delay:.4s"/>
+        <rect class="bar" x="956" y="450" width="6" height="24" rx="3" style="animation-delay:.1s"/>
+        <rect class="bar" x="966" y="450" width="6" height="24" rx="3" style="animation-delay:.3s"/>
+      </g>
+      <g class="cut" fill="#EF4444">
+        <rect x="978" y="460" width="40" height="4" rx="2"/>
+        <text x="998" y="480" font-size="10" font-weight="800" text-anchor="middle" fill="#FCA5A5">silence</text>
+      </g>
+      <g fill="#22D3EE">
+        <rect class="bar" x="1024" y="450" width="6" height="24" rx="3" style="animation-delay:.5s"/>
+        <rect class="bar" x="1034" y="450" width="6" height="24" rx="3" style="animation-delay:.15s"/>
+        <rect class="bar" x="1044" y="450" width="6" height="24" rx="3" style="animation-delay:.35s"/>
+        <rect class="bar" x="1054" y="450" width="6" height="24" rx="3" style="animation-delay:.25s"/>
+      </g>
+      <g class="cut" fill="#EF4444">
+        <rect x="1066" y="460" width="20" height="4" rx="2"/>
+        <text x="1076" y="480" font-size="10" font-weight="800" text-anchor="middle" fill="#FCA5A5">um</text>
+      </g>
+      <g fill="#EC4899">
+        <rect class="bar" x="1092" y="450" width="6" height="24" rx="3" style="animation-delay:.45s"/>
+        <rect class="bar" x="1102" y="450" width="6" height="24" rx="3" style="animation-delay:.05s"/>
+        <rect class="bar" x="1112" y="450" width="6" height="24" rx="3" style="animation-delay:.3s"/>
+      </g>
+      <rect class="play" x="918" y="440" width="2" height="44" fill="#FFFFFF"/>
+    </g>
+    <rect x="990" y="76" width="70" height="8" rx="4" fill="#050507"/>
+  </g>
+
+  <!-- side badges -->
+  <g font-size="15" font-weight="800">
+    <rect x="760" y="150" width="112" height="36" rx="18" fill="#0B0B12" stroke="#FACC15"/>
+    <text x="816" y="174" text-anchor="middle" fill="#FACC15">MP4 + SRT</text>
+    <rect x="772" y="300" width="100" height="36" rx="18" fill="#0B0B12" stroke="#22D3EE"/>
+    <text x="822" y="324" text-anchor="middle" fill="#22D3EE">VTT · ASS</text>
+    <rect x="754" y="440" width="118" height="36" rx="18" fill="#0B0B12" stroke="#10B981"/>
+    <text x="813" y="464" text-anchor="middle" fill="#10B981">Works offline</text>
+  </g>
+</svg>
