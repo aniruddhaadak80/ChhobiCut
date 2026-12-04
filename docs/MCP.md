@@ -80,6 +80,19 @@ All tools return JSON text (and `structuredContent`). Failures come back as tool
 | `export_subtitles` | `format` (srt/vtt/ass/json), `transcript?` or `input?`, `output?`, `style?`, `word_timestamps?`, `cut_*?` | The subtitle file content, also written to `output` when given |
 | `find_clips` | `transcript?` or `input?`, `min_sec?`, `max_sec?`, `max_clips?` | Ranked clips with start/end, score, hook line and reason |
 
+### Edit tools (shared with the in-app agent)
+
+The same typed tool registry the web app's chat agent uses is exposed for project files
+(`<input>.chhobicut.json`, created from the transcript on first use; the video is never changed).
+Details and the full argument list: [AGENT.md](./AGENT.md).
+
+| Tool | Arguments | Result |
+| --- | --- | --- |
+| `edit_tools` | – | Every edit tool with its role (editor / captioner / sound / colorist) and parameter schema |
+| `edit_<tool>` | `project?` or `input?`, `transcript?`, the tool's own arguments, `dry_run?` | Applies one tool (e.g. `edit_cut_silences`, `edit_trim_to_length`, `edit_reframe`, `edit_add_music`) and returns a note plus the before → after changes |
+| `plan_edit` | `request`, `project?` or `input?`, `transcript?`, `apply?` | Plain-language request (English, Bengali, Hindi) → planned calls with before/after; `apply` saves them |
+| `render_project` | `project`, `input`, `output?`, `resolution?` | Renders the edited project (cuts, style, emphasis, framing) to MP4 (default `<input>.edited.mp4`) |
+
 Whisper is loaded once per model and kept for the life of the server, so repeated calls are fast.
 Pass `transcript` (the path `transcribe` returned) to skip transcription entirely.
 
@@ -89,5 +102,8 @@ Pass `transcript` (the path `transcribe` returned) to skip transcription entirel
 - "List the neon caption styles, then burn the one you like best into `demo.mov`."
 - "Find the three best 30–45 second clips in `podcast.mp4` and tell me why each one works."
 
-A typical agent flow: `transcribe` → `cut_silences` (`dry_run` first to show the plan) →
+- "Plan an edit of `talk.mp4`: remove the ums, make it a 30 second vertical short with neon captions. Show me the before/after, then render it."
+
+A project-based flow: `plan_edit` (or individual `edit_*` tools with `dry_run` first) →
+`render_project`. A file-based flow: `transcribe` → `cut_silences` (`dry_run` first to show the plan) →
 `caption_video` with the returned `transcript` → `export_subtitles`.

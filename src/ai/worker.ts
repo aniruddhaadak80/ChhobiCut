@@ -7,7 +7,7 @@ import { env, pipeline } from '@huggingface/transformers'
 import ortWasmMjs from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url'
 import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url'
 import type { Device, EngineProgress } from '../engine/types'
-import { LLM_ID, llmDtype, TRANSLATION_DTYPE } from './models'
+import { isBrowserLlm, LLM_ID, llmDtype, TRANSLATION_DTYPE } from './models'
 import { isIdRequest, isRecord, isStringArray } from '../lib/worker-message'
 import type { AiRequest, AiResponse, ChatMessage } from './protocol'
 import type { TranslationModel } from './translate'
@@ -29,7 +29,7 @@ type Generator = Disposable &
   ((messages: ChatMessage[], opts?: Record<string, unknown>) => Promise<{ generated_text: string | ChatMessage[] }[]>)
 
 let translator: { key: string; pipe: Translator } | null = null
-let generator: { device: Device; pipe: Generator } | null = null
+let generator: { device: Device; model: string; pipe: Generator } | null = null
 let queue: Promise<unknown> = Promise.resolve()
 
 function progress(id: number, stage: string) {
@@ -64,17 +64,17 @@ async function getTranslator(model: TranslationModel, id: number): Promise<Trans
   return pipe
 }
 
-async function getGenerator(device: Device, id: number): Promise<{ device: Device; pipe: Generator }> {
+async function getGenerator(device: Device, id: number, model = LLM_ID): Promise<{ device: Device; model: string; pipe: Generator }> {
   const want: Device = device === 'webgpu' && (await hasWebGPU()) ? 'webgpu' : 'wasm'
-  if (generator?.device === want) return generator
+  if (generator?.device === want && generator.model === model) return generator
   await generator?.pipe.dispose().catch(() => undefined)
   generator = null
-  const pipe = (await pipeline('text-generation', LLM_ID, {
+  const pipe = (await pipeline('text-generation', model, {
     device: want,
     dtype: llmDtype(want) as never,
     progress_callback: progress(id, 'download') as never,
   })) as unknown as Generator
-  generator = { device: want, pipe }
+  generator = { device: want, model, pipe }
   return generator
 }
 
@@ -93,7 +93,7 @@ async function translate(req: Extract<AiRequest, { type: 'translate' }>): Promis
 }
 
 async function generate(req: Extract<AiRequest, { type: 'generate' }>): Promise<string> {
-  const { pipe } = await getGenerator(req.device, req.id)
+  const { pipe } = await getGenerator(req.device, req.id, req.model ?? LLM_ID)
   ctx.postMessage({ id: req.id, type: 'progress', progress: { stage: 'generate', progress: 0 } })
   const res = await pipe(req.messages, { max_new_tokens: req.maxNewTokens, do_sample: false })
   const g = res[0]?.generated_text
@@ -139,7 +139,8 @@ function isAiRequest(v: unknown): v is AiRequest {
     (v.device === 'webgpu' || v.device === 'wasm') &&
     isChatMessages(v.messages) &&
     typeof v.maxNewTokens === 'number' &&
-    Number.isFinite(v.maxNewTokens)
+    Number.isFinite(v.maxNewTokens) &&
+    (v.model === undefined || isBrowserLlm(v.model))
   )
 }
 

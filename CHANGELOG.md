@@ -23,6 +23,13 @@ ChhobiCut was seeded from the [OpenCaptions](https://github.com/aniruddhaadak80/
 * **nle:** Lossless cut: cut, merge and remux segments without re-encoding (Mediabunny packet copy, MP4 / MOV / MKV / WebM), keyframe-aware with a warning and snap-to-keyframe, segment list with chapter names, chapters export as WebVTT, FFmpeg metadata and YouTube timestamps
 * **nle:** public, pure timeline API (`src/nle/ops.ts`, `applyOp` / serialisable op log, standalone undo history) for the agent and MCP layers, documented in docs/NLE.md
 
+* **agent:** chat-to-edit agent (Agent button in the editor): describe an edit in English, Bengali or Hindi and get proposals in a **Needs review** queue with before → after (length, cuts, style, frame, music, zoom…, mini cut timelines), keep / reject / keep all, and per-proposal revert; each keep is one undo step (docs/AGENT.md)
+* **agent:** local-first providers with auto-detection: in-browser LLM (transformers.js, WebGPU with WASM fallback; SmolLM2 360M, Qwen2.5 0.5B / 1.5B, Qwen3 0.6B; opt-in download with progress, cached), Ollama (`localhost:11434`), LM Studio or any OpenAI-compatible local server, and optional BYOK OpenRouter / OpenAI / Gemini (off by default, keys stored only in this browser)
+* **agent:** agent swarm: a Director plans, Editor / Captioner / Sound / Colorist specialists call their own tools, each role assignable its own model (or rules); any failing model falls back to the rule planner for that role only
+* **agent:** typed tool registry of 17 editor actions built on the existing engine (cut silences, remove fillers / bad takes, trim to length, caption style, highlights, emoji, position, censor, music, audio cleanup, SFX, reframe, auto-zoom, caption colours) with schema validation of every model output
+* **agent:** works with zero keys and zero models: rule planner for English, Bengali, Hindi and Hinglish (durations, negation, music moods, colours)
+* **mcp:** the agent's tool registry over MCP for Claude Code, Codex, Gemini CLI and others: `edit_tools`, `edit_<tool>` (17), `plan_edit` and `render_project` on `<video>.chhobicut.json` project files
+
 ### Bug Fixes
 
 * **copy:** "an ChhobiCut" grammar left by the rename, in the brand-kit error, the JSON import error and the CLI / MCP transcript descriptions
