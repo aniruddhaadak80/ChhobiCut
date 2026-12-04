@@ -1,8 +1,14 @@
-<!-- ChhobiCut README: animated artwork lives in docs/assets/*.svg -->
+<!-- ChhobiCut README: artwork lives in docs/assets/*.svg (regenerate PNGs with npm run icons / npm run og) -->
 <p align="center">
   <a href="https://aniruddhaadak80.github.io/ChhobiCut/">
-    <img src="docs/assets/hero.svg" width="100%" alt="ChhobiCut: viral word-by-word captions for Shorts, Reels and TikTok, free and in your browser"/>
+    <img src="docs/assets/hero.svg" width="100%" alt="ChhobiCut (ছবিকাট): the local-first AI video editor. An editor window where an on-device agent cuts silences on a multi-track timeline while captions light up word by word."/>
   </a>
+</p>
+
+<h3 align="center">ChhobiCut (ছবিকাট) · the local-first AI video editor</h3>
+
+<p align="center">
+  <i>“Chhobi” (ছবি) is Bengali for <b>picture</b>. ChhobiCut cuts pictures, and keeps them on your device.</i>
 </p>
 
 <p align="center">
@@ -14,378 +20,232 @@
   <a href="https://github.com/aniruddhaadak80/ChhobiCut/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/aniruddhaadak80/ChhobiCut/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=FACC15&labelColor=0B0B12" alt="CI status"/></a>
   <a href="https://github.com/aniruddhaadak80/ChhobiCut/actions/workflows/deploy-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/aniruddhaadak80/ChhobiCut/deploy-pages.yml?branch=main&style=flat-square&label=pages&logo=github&logoColor=F97316&labelColor=0B0B12" alt="Pages deploy"/></a>
   <a href="https://github.com/aniruddhaadak80/ChhobiCut/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/aniruddhaadak80/ChhobiCut/codeql.yml?branch=main&style=flat-square&label=CodeQL&logo=github&logoColor=22D3EE&labelColor=0B0B12" alt="CodeQL"/></a>
-  <a href="https://github.com/aniruddhaadak80/ChhobiCut/releases/latest"><img src="https://img.shields.io/github/v/release/aniruddhaadak80/ChhobiCut?style=flat-square&color=FACC15&labelColor=0B0B12&include_prereleases" alt="Latest release"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FACC15?style=flat-square&labelColor=0B0B12" alt="MIT license"/></a>
   <br/>
-  <img src="https://img.shields.io/badge/price-$0_forever-10B981?style=flat-square&labelColor=0B0B12" alt="$0 forever"/>
+  <img src="https://img.shields.io/badge/AI-on_your_device-10B981?style=flat-square&labelColor=0B0B12" alt="AI on your device"/>
   <img src="https://img.shields.io/badge/uploads-0_bytes-10B981?style=flat-square&labelColor=0B0B12" alt="0 bytes uploaded"/>
-  <img src="https://img.shields.io/badge/watermark-none-EC4899?style=flat-square&labelColor=0B0B12" alt="No watermark"/>
+  <img src="https://img.shields.io/badge/API_keys-none_needed-10B981?style=flat-square&labelColor=0B0B12" alt="No API keys needed"/>
+  <img src="https://img.shields.io/badge/MCP-server_included-EC4899?style=flat-square&labelColor=0B0B12" alt="MCP server included"/>
+  <img src="https://img.shields.io/badge/UI-English_·_বাংলা_·_हिन्दी-F97316?style=flat-square&labelColor=0B0B12" alt="English, Bengali and Hindi interface"/>
   <img src="https://img.shields.io/badge/Whisper-WebGPU_·_WASM-22D3EE?style=flat-square&logo=webgpu&logoColor=22D3EE&labelColor=0B0B12" alt="Whisper on WebGPU with WASM fallback"/>
   <img src="https://img.shields.io/badge/PWA-offline_ready-10B981?style=flat-square&logo=pwa&logoColor=10B981&labelColor=0B0B12" alt="PWA, works offline"/>
-  <img src="https://img.shields.io/badge/React-19-22D3EE?style=flat-square&logo=react&logoColor=22D3EE&labelColor=0B0B12" alt="React 19"/>
-  <img src="https://img.shields.io/badge/TypeScript-strict-38BDF8?style=flat-square&logo=typescript&logoColor=38BDF8&labelColor=0B0B12" alt="TypeScript"/>
-  <img src="https://img.shields.io/badge/Vite-8-F97316?style=flat-square&logo=vite&logoColor=F97316&labelColor=0B0B12" alt="Vite 8"/>
   <br/>
   <a href="https://github.com/aniruddhaadak80/ChhobiCut/stargazers"><img src="https://img.shields.io/github/stars/aniruddhaadak80/ChhobiCut?style=flat-square&logo=github&color=FACC15&labelColor=0B0B12" alt="GitHub stars"/></a>
-  <a href="https://github.com/aniruddhaadak80/ChhobiCut/network/members"><img src="https://img.shields.io/github/forks/aniruddhaadak80/ChhobiCut?style=flat-square&logo=github&color=F97316&labelColor=0B0B12" alt="Forks"/></a>
   <a href="https://github.com/aniruddhaadak80/ChhobiCut/issues"><img src="https://img.shields.io/github/issues/aniruddhaadak80/ChhobiCut?style=flat-square&color=22D3EE&labelColor=0B0B12" alt="Open issues"/></a>
   <a href="https://github.com/aniruddhaadak80/ChhobiCut/commits/main"><img src="https://img.shields.io/github/last-commit/aniruddhaadak80/ChhobiCut?style=flat-square&color=10B981&labelColor=0B0B12" alt="Last commit"/></a>
-  <a href="https://github.com/aniruddhaadak80/ChhobiCut/labels/good%20first%20issue"><img src="https://img.shields.io/github/issues/aniruddhaadak80/ChhobiCut/good%20first%20issue?style=flat-square&label=good%20first%20issues&color=7057FF&labelColor=0B0B12" alt="Good first issues"/></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-EC4899?style=flat-square&labelColor=0B0B12" alt="PRs welcome"/></a>
-  <a href="https://github.com/sponsors/aniruddhaadak80"><img src="https://img.shields.io/badge/sponsor-♥-EC4899?style=flat-square&logo=githubsponsors&logoColor=EC4899&labelColor=0B0B12" alt="Sponsor"/></a>
 </p>
 
 <p align="center">
-  <b>A free, open-source alternative to Submagic and OpusClip.</b><br/>
-  37 animated caption styles, edit the video by editing its text, auto-cut silences and filler words, AI auto-zoom and face-tracking reframe to 9:16, overlays and brand kits, and export an MP4 with burned-in captions.<br/>
-  Everything runs <b>inside your browser tab</b>. No uploads. No sign-up. No watermark. No monthly bill.
+  <b>A free, open-source video editor where the AI runs on your own GPU.</b><br/>
+  Captions in 90+ languages, edit the video by editing its text, cut silences, fillers and bad takes, face-tracking reframe,<br/>
+  AI clips, pro audio, B-roll and MP4 export, in a browser tab, plus a CLI and an MCP server so AI agents can edit too.<br/>
+  <b>No uploads. No API keys. No sign-up. No watermark.</b>
 </p>
 
 <p align="center">
-  <a href="https://aniruddhaadak80.github.io/ChhobiCut/">
-    <img src="docs/assets/demo.gif" width="92%" alt="Animated walkthrough: opening a sample clip, switching between the Hormozi, Beast, Neon and Highlight caption styles, auto-cutting silences, reframing to 9:16 and opening the TikTok / Reels / Shorts export"/>
-  </a>
-  <br/><sub>Recorded from the real app with <code>node scripts/demo-gif.mjs</code>. Nothing in this clip touched a server.</sub>
-</p>
-
-<p align="center">
-  <a href="#-demo">Demo</a> ·
+  <a href="#-why-chhobicut">Why</a> ·
   <a href="#-features">Features</a> ·
-  <a href="#-chhobicut-vs-paid-tools">Comparison</a> ·
-  <a href="#-how-it-works">How it works</a> ·
+  <a href="#-how-it-compares">Comparison</a> ·
+  <a href="#-architecture">Architecture</a> ·
   <a href="#-quick-start">Quick start</a> ·
-  <a href="#%EF%B8%8F-self-hosting">Self-hosting</a> ·
+  <a href="#-ai-agents-mcp-and-cli">MCP &amp; CLI</a> ·
+  <a href="#-roadmap">Roadmap</a> ·
   <a href="#-contributing">Contributing</a>
 </p>
-
-<details>
-<summary><b>📑 Table of contents</b></summary>
-<br/>
-
-- [🎬 Demo](#-demo)
-- [✨ Features](#-features)
-- [🆚 ChhobiCut vs. paid tools](#-chhobicut-vs-paid-tools)
-- [🧭 Your first video in 60 seconds](#-your-first-video-in-60-seconds)
-- [🏗️ How it works](#%EF%B8%8F-how-it-works)
-- [📚 Guides](#-guides)
-- [🌍 Languages and models](#-languages-and-models)
-- [🖥️ Browser support](#%EF%B8%8F-browser-support)
-- [📲 Install as an app](#-install-as-an-app)
-- [🚀 Quick start (development)](#-quick-start)
-- [☁️ Self-hosting](#%EF%B8%8F-self-hosting)
-- [🗂️ Project structure](#%EF%B8%8F-project-structure)
-- [🛠️ Tech stack](#%EF%B8%8F-tech-stack)
-- [🔐 Privacy and security](#-privacy-and-security)
-- [🗺️ Roadmap](#%EF%B8%8F-roadmap)
-- [🤝 Contributing](#-contributing)
-- [❓ FAQ](#-faq)
-- [👤 Built by](#-built-by)
-- [📚 Citing](#-citing)
-- [📄 License](#-license)
-
-</details>
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 ## 🎬 Demo
 
 <p align="center">
-  <img src="docs/assets/screenshots/caption-demo.gif" width="88%" alt="Dropping a talking-head clip into ChhobiCut, picking a caption style and exporting a vertical MP4"/>
+  <a href="https://aniruddhaadak80.github.io/ChhobiCut/">
+    <img src="docs/assets/demo.gif" width="92%" alt="Animated walkthrough: opening a sample clip, switching caption styles, auto-cutting silences, reframing to 9:16 and opening the export dialog"/>
+  </a>
+  <br/><sub>Recorded from the real app with <code>node scripts/demo-gif.mjs</code>. Nothing in this clip touched a server.</sub>
 </p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/assets/screenshots/editor-dark.png" alt="The editor: video preview with live captions, transcript on the side"/></td>
-<td width="50%"><img src="docs/assets/screenshots/styles-gallery.png" alt="Caption style picker with animated presets"/></td>
+<td width="50%"><img src="docs/assets/screenshots/landing-dark.png" alt="ChhobiCut landing page in the dark theme: the AI video editor that never uploads"/></td>
+<td width="50%"><img src="docs/assets/screenshots/landing-light.png" alt="ChhobiCut landing page in the light theme"/></td>
+</tr>
+<tr>
+<td><img src="docs/assets/screenshots/editor-dark.png" alt="The editor: video preview with live captions, transcript on the side"/></td>
+<td><img src="docs/assets/screenshots/editor-textedit.png" alt="Text edit view: edit the video by editing the transcript, with one-click cleanup and find and replace"/></td>
 </tr>
 <tr>
 <td><img src="docs/assets/screenshots/editor-cuts.png" alt="Timeline with silences and filler words marked for removal"/></td>
-<td><img src="docs/assets/screenshots/export-dialog.png" alt="Export panel: TikTok, Reels and Shorts presets, quality slider, MP4, GIF or transparent caption overlay, plus SRT, VTT, ASS and JSON"/></td>
+<td><img src="docs/assets/screenshots/editor-ai.png" alt="On-device AI panel: clip finder, caption translation, smart emphasis and emoji"/></td>
 </tr>
 <tr>
-<td><img src="docs/assets/screenshots/editor-ai.png" alt="On-device AI panel: viral clip finder, caption translation, smart emphasis and emoji"/></td>
 <td><img src="docs/assets/screenshots/editor-reframe.png" alt="Reframing to 1:1 with the neon caption style"/></td>
+<td><img src="docs/assets/screenshots/export-dialog.png" alt="Export panel: TikTok, Reels and Shorts presets, MP4, GIF or transparent overlay, plus SRT, VTT, ASS and JSON"/></td>
 </tr>
 <tr>
-<td><img src="docs/assets/screenshots/editor-textedit.png" alt="Text edit view: edit the video by editing the transcript, with one-click cleanup and find and replace"/></td>
-<td><img src="docs/assets/screenshots/editor-overlays.png" alt="Overlays: emoji stickers, progress bar and title card over the captions"/></td>
-</tr>
-<tr>
+<td><img src="docs/assets/screenshots/editor-highlight-light.png" alt="The editor in the light theme"/></td>
 <td><img src="docs/assets/screenshots/command-palette.png" alt="Ctrl+K command palette listing actions and panels"/></td>
-<td><img src="docs/assets/screenshots/dashboard.png" alt="Projects dashboard with thumbnails and search"/></td>
 </tr>
 </table>
 
-<p align="center"><b><a href="https://aniruddhaadak80.github.io/ChhobiCut/">▶ Try it now, nothing to install</a></b></p>
+<p align="center">
+  <img src="docs/assets/screenshots/mobile-landing.png" width="28%" alt="ChhobiCut landing page on a phone"/>
+  &nbsp;&nbsp;
+  <img src="docs/assets/screenshots/mobile-editor.png" width="28%" alt="ChhobiCut editor on a phone with the bottom tab bar"/>
+</p>
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
+
+## 💡 Why ChhobiCut
+
+Most AI video editors are a thin client for somebody else's GPU: your footage goes up, credits come down. The open-source wave of 2026 fixed the licence but usually not the cloud: many need a paid coding agent, an API key or a desktop install before the first cut.
+
+ChhobiCut makes five promises, and is honest about where each one stands today:
+
+| Promise | What it means | Status |
+|---|---|:-:|
+| 🧠 **Local AI, zero API keys** | Whisper, translation, clip scoring and face tracking run in the browser on WebGPU or WebAssembly. Models download once, are cached by the service worker and then work offline. | ✅ Available |
+| 🤖 **Agent-native** | A `chhobicut` CLI and a stdio **MCP server** give Claude, Cursor or any MCP client the same engine: transcribe, cut, caption, find clips, export. On your machine. | ✅ Available |
+| 🇮🇳 **Indic-first** | The whole UI in English, বাংলা and हिन्दी, Noto fonts bundled for correct conjuncts, filler / censor / keyword rules for Bengali, Hindi, Hinglish and Banglish. | ✅ Available |
+| ✨ **Motion graphics** | 37 kinetic caption styles, title cards, progress bars, auto-zoom punch-ins, Ken Burns. Keyframes and HTML motion templates are next. | 🟡 Partly |
+| ⚡ **Lossless when it can be** | Trim, merge and remux without re-encoding, for instant rough cuts of long recordings at full quality. | 🚧 In development |
+
+ChhobiCut is **built on the [OpenCaptions](https://github.com/aniruddhaadak80/OpenCaptions) engine** (same author, MIT), which supplies the captioning, timing, rendering and export core. ChhobiCut grows it into a full editor.
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 ## ✨ Features
 
-<table>
-<tr>
-<td width="33%" valign="top">
+| Area | What you get | Status |
+|---|---|:-:|
+| 💬 **Captions** | Word-by-word captions from on-device Whisper (90+ languages, auto-detect), **37 animated styles** in a searchable gallery, per-word colour and size, drag anywhere, custom fonts, shareable **brand kits** | ✅ |
+| 📝 **Edit by text** | Select words and press Delete to cut them from the video; one-click **Clean up** of fillers, stutters, pauses and **bad takes**; find & replace; split / merge lines; speaker labels; J/K/L shuttle | ✅ |
+| ✂️ **Smart cuts** | Silence and filler detection from word timings, reviewed on the timeline before export | ✅ |
+| 📐 **Reframe** | 9:16, 1:1, 4:5, 16:9 or original; **face-tracking auto-reframe** (MediaPipe BlazeFace, on-device) with a smoothed crop path; **auto-zoom** punch-ins on key words | ✅ |
+| 🎯 **AI clips** | Finds the strongest 15–60 s moments by hook, completeness, keywords, vocal energy and pace, with a virality breakdown, hook titles, hashtags and batch export | ✅ |
+| 🌐 **Translation** | On-device caption translation (Opus-MT / NLLB) as a dual-line subtitle or a replacement | ✅ |
+| 🎙️ **Pro audio** | RNNoise noise removal, loudness normalisation to −14 / −16 LUFS with a true-peak limiter, a music bed that ducks under speech, auto sound effects on cuts and zooms | ✅ |
+| 🖼️ **B-roll** | Images, GIFs and clips as full screen, picture-in-picture or split screen, with transitions and Ken Burns; **Suggest B-roll** marks slots at key words | ✅ |
+| 🤬 **Auto censor** | Bleep, mute or star swear words in English, Hindi and Bengali (native script and romanised), in audio, captions and subtitle files | ✅ |
+| 📦 **Export** | MP4 with burned-in captions, looping GIF, transparent captions-only WebM overlay, SRT / VTT / ASS / JSON; TikTok / Reels / Shorts presets; rendering in a Web Worker (WebCodecs + Mediabunny, ffmpeg.wasm fallback) | ✅ |
+| 🤖 **Agents** | `chhobicut` CLI and stdio MCP server: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips` | ✅ |
+| 🇮🇳 **Languages** | English, বাংলা and हिन्दी UI and landing pages, self-hosted Noto Sans Bengali / Devanagari | ✅ |
+| 📴 **Offline & private** | Installable PWA; projects in IndexedDB; no accounts, analytics, cookies or third-party scripts | ✅ |
+| 📱 **Phones** | Bottom tab bar and draggable bottom sheets for every panel; light, dark or system theme | ✅ |
+| 🎞️ **Multi-track timeline** | Video / audio tracks, layers, keyframes, transitions, 16:9 and 9:16 sequences from one project, diffable JSON project file | 🚧 |
+| 🧩 **Local agent panel** | In-app agent on WebLLM / transformers.js, Ollama or LM Studio (optional bring-your-own-key cloud), proposals you review before they apply | 🚧 |
+| 👁️ **Vision** | Semantic footage search, shot detection, highlights, a local critic that reviews renders | 🚧 |
+| 🎨 **Motion & grade** | HTML / canvas motion templates, kinetic type, named style packs, LUT (.cube) grading and scopes | 🚧 |
+| 🔁 **Interop & trust** | FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates | 🚧 |
+| ⚡ **Lossless mode** | Lossless trim, merge and remux | 🚧 |
 
-### 💬 Word-by-word captions
-**37 animated styles** built for short-form video, in a searchable gallery with favourites: 3D, gradient, neon glow, karaoke box, highlighter, lower-third, typewriter, stamp, wave and more. Tweak font, size, colours and words per line, colour or resize single words, and drag captions anywhere on the video.
-
-</td>
-<td width="33%" valign="top">
-
-### ✂️ Auto-cut silences
-Dead air and filler words ("um", "uh", "like") are detected from the word timings and cut in one click. Review every cut on the timeline before you export.
-
-</td>
-<td width="33%" valign="top">
-
-### 📐 Reframe
-Turn a landscape recording into **9:16** for Shorts, Reels and TikTok, **1:1** for feeds, or keep **16:9** for YouTube. Position the crop where the action is.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### ✏️ Inline editing
-Fix a misheard word by clicking it. Timing stays attached to each word, so edits never drift out of sync.
-
-</td>
-<td valign="top">
-
-### 📦 Export anything
-One-click presets for **TikTok / Reels / Shorts** (1080×1920 at 30 or 60 fps), **Square** and **Landscape**, with a quality slider. Export an **MP4** with burned-in captions, a looping **GIF**, or a **transparent captions-only WebM overlay** to layer in Premiere, Resolve or CapCut, plus **SRT**, **VTT**, **ASS** and **JSON** subtitle files. Rendering runs in a background worker.
-
-</td>
-<td valign="top">
-
-### 🌍 90+ languages
-On-device **Whisper** transcribes and auto-detects the language. Runs on your GPU through **WebGPU**, with a **WASM** fallback for every other browser.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 🔒 No uploads
-Your video is read, transcribed, edited and encoded on your own device. There is no server to send it to.
-
-</td>
-<td valign="top">
-
-### 📴 Works offline
-Install it as a **PWA**. After the first run the app and the speech model are cached, so it keeps working on a plane.
-
-</td>
-<td valign="top">
-
-### ♾️ Free, for real
-No account, no credits, no watermark, no length cap besides your device's memory. MIT licensed, so you can fork it, self-host it or ship it inside your own product.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 🎯 AI Clips
-Finds the strongest **15–60 s moments** in a long video by hook, complete thought, keywords, vocal energy and pace, with a virality score for each. Trim to a clip or open it as a new project. All on-device.
-
-</td>
-<td valign="top">
-
-### 🌐 Translation & hook titles
-Translate captions on-device (Opus-MT / NLLB) as a **dual-line** subtitle under the animated captions, or replace them. Get **hook titles**, hashtags and a description per clip, plus **smart emphasis** and **emoji** placement.
-
-</td>
-<td valign="top">
-
-### 🇮🇳 Hindi & Bengali UI
-The whole interface is available in **English**, **हिन्दी** and **বাংলা**, with self-hosted Noto Sans fonts so Indic text renders cleanly, even offline.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 📝 Edit by text
-Switch the transcript to **Text edit** and edit the video like a document: select words and press Delete to cut them, one-click **Clean up** of fillers, stutters and pauses, **find & replace**, split or merge caption lines and nudge word timing. Everything stays undoable.
-
-</td>
-<td valign="top">
-
-### 🎨 Overlays & brand kits
-Add **emoji stickers**, a **progress bar** and a **title card**. Upload your own **fonts**, save colours, fonts and styles as **brand kits** and share them as a file. Everything renders identically in the preview and the export.
-
-</td>
-<td valign="top">
-
-### 🎥 AI motion & sound
-**Auto-zoom** punch-ins on key words and hooks, **face-tracking reframe** to 9:16 (MediaPipe, on-device), **auto sound effects** on cuts and zooms, a **virality breakdown** for every clip and **batch export** of the top clips.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### ⌨️ Command palette
-Press **Ctrl/⌘+K** to reach every action, panel and setting: export, Text edit, Find & replace, Clean up, Overlays, Brand kits, theme, language and recent projects.
-
-</td>
-<td valign="top">
-
-### 🗂️ Projects dashboard
-A redesigned landing page with a live caption demo, plus a **dashboard** of your projects with thumbnails, search, rename, duplicate and delete with undo. Projects stay in your browser.
-
-</td>
-<td valign="top">
-
-### 📱 Built for phones
-On a phone the editor gets a **bottom tab bar** and draggable **bottom sheets** for every panel (Styles | Overlays included), with the preview always visible. Light, dark or system theme.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 🎙️ Pro audio
-On-device **noise removal** (RNNoise), **loudness normalisation** to −14 LUFS for Reels / Shorts / TikTok (or −16 for podcasts) with a true-peak limiter, and a **music bed** that ducks under your voice. Heard live in the preview, mixed into the export.
-
-</td>
-<td valign="top">
-
-### 🖼️ B-roll
-Lay your own **images, GIFs and clips** over the video as full screen, picture-in-picture or split screen, with Ken Burns and transitions. **Suggest B-roll** marks slots at key words so you just drop media in.
-
-</td>
-<td valign="top">
-
-### 🤬 Auto censor
-Finds swear words in English, Hindi and Bengali and **bleeps**, mutes or stars them (f**k) in the audio, captions and subtitle files, with a per-word override.
-
-</td>
-</tr>
-</table>
+✅ shipped on `main` · 🚧 being built now (see the [roadmap](#-roadmap)). The 🚧 rows are not available yet; this table is updated as each lands.
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
-## 🆚 ChhobiCut vs. paid tools
+## 🆚 How it compares
+
+### Against other open-source AI video editors
+
+ChhobiCut studied 16 open-source video editing projects (README and licence read on 2026-12-04). Each one does something better than we do today; this table is about the things ChhobiCut cares most about. Ideas are learned, never code: ChhobiCut is MIT and copies nothing from AGPL / GPL projects.
+
+| Project | Licence | Runs as | Use with no install | AI with no API key / paid agent | Agent interface | Indic UI | Lossless cuts |
+|---|---|---|:-:|:-:|---|:-:|:-:|
+| **ChhobiCut** | **MIT** | **Browser PWA + Node CLI** | **✅** | **✅ WebGPU / WASM** | **CLI + MCP (stdio)** | **✅ bn · hi** | 🚧 |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) | Apache-2.0 | Node CLI, desktop app, hosted | – | 🟡 local render; generation via HeyGen | Agent skills + CLI | – | – |
+| [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | AGPL-3.0 | Python, driven by a coding agent | – | 🟡 keys optional, more keys unlock more tools | Coding-agent pipelines | – | – |
+| [video-use](https://github.com/browser-use/video-use) | MIT | Python skill for coding agents | – | – needs an ElevenLabs key | Claude Code / Codex skill | – | – |
+| [Palmier Pro](https://github.com/palmier-io/palmier-pro) | GPL-3.0 (≤ v0.7.6), later proprietary | macOS app (Swift) | – | – cloud generation models | MCP (HTTP) + in-app agent | – | – |
+| [OpenFilm](https://github.com/openfilm/openfilm) | MIT | Desktop app + agent skill | – | – uses a coding agent | Agent skill, live shared project | – | – |
+| [OpenCut](https://github.com/OpenCut-app/OpenCut) | MIT | Web (classic); rewrite with Rust core in progress | ✅ classic web | n/a (no AI) | MCP planned in rewrite | – | – |
+| [OpenChatCut](https://github.com/0xsline/OpenChatCut) | AGPL-3.0 | Local-first web app, desktop edition | – | 🟡 agents are Codex / Claude / built-in | MCP + built-in agent | – | – |
+| [Pireel](https://github.com/pireel/pireel) | AGPL-3.0 | Embeddable React editor | ✅ example app | – host supplies AI services | Agent bridge port | – | – |
+| [ChatCut agent-plugin](https://github.com/ChatCut-Inc/agent-plugin) | Apache-2.0 (plugin) | Plugin for ChatCut Desktop / Web | – | – ChatCut account | MCP for many agents | – | – |
+| [Timeline Studio](https://github.com/MartinDelophy/ai-video-editor) | MIT | Browser, local-first | ✅ | ✅ WebGPU music, voice, repair | WebMCP + headless runner | – | – |
+| [ghost-editor](https://github.com/kurbaitaev/ghost-editor) | MIT | Claude Code / Codex skill on a Mac | – | – uses a coding agent | Agent skill | – | – |
+| [Scarlet](https://github.com/Forward-Future/scarlet) | MIT | Desktop (macOS, Windows, Linux) | – | 🟡 Ollama / LM Studio, or your Claude / Codex / Gemini plan | MCP + in-app agent | – | – |
+| [CartCut](https://github.com/cartesiancs/cartcut) | MIT | Web demo + desktop | 🟡 limited demo | ? not stated | MCP + Claude Code plugin | – | – |
+| [FableCut](https://github.com/ronak-create/FableCut) | MIT | Browser UI + `npx` Node server | – | n/a (agent brings its own model) | MCP + REST, JSON project | – | – |
+| [Open Edit (VEED)](https://github.com/veedstudio/open-edit) | Apache-2.0 | CLI + agent skill | – | 🟡 local WhisperX, or VEED cloud | CLI + agent skill | – | – |
+| [LosslessCut](https://github.com/mifi/lossless-cut) | GPL-2.0 | Desktop (Electron) | – | n/a (no AI) | CLI + HTTP API | – | ✅ its core feature |
+
+<sub>✅ yes · 🟡 partly · – no or not documented in the project's README · ? not stated · n/a not applicable. "Indic UI" means a Bengali or Hindi app interface; several projects translate their README into বাংলা or हिन्दी, which is not counted. Corrections welcome in an issue.</sub>
+
+**Where others are ahead today, honestly:** a real multi-track NLE with keyframes (OpenCut, FableCut, Timeline Studio, CartCut, OpenChatCut, Palmier Pro), lossless cutting (LosslessCut), generative video, voice and music (HyperFrames, OpenMontage, Palmier Pro, Timeline Studio), HTML motion graphics (HyperFrames, ghost-editor), native desktop apps and live human + agent co-editing (OpenFilm, Scarlet, FableCut), and NLE interchange exports (Pireel, Scarlet). Several of these are exactly what ChhobiCut is building next.
+
+**Where ChhobiCut leads:** it is the only one in this list that combines a no-install browser app, AI that needs no key, account or paid agent, an MCP server, and an interface in Bengali and Hindi, under MIT.
+
+### Against paid caption tools
 
 <p align="center"><img src="docs/assets/comparison.svg" width="100%" alt="Monthly price comparison: OpusClip Pro $29, Descript $24, Submagic $19, OpusClip Starter $15, ChhobiCut $0"/></p>
-
-### 💸 What a year of captions costs
 
 | | **ChhobiCut** | Submagic | OpusClip | Descript | Captions |
 |---|:-:|:-:|:-:|:-:|:-:|
 | **Cheapest plan, per year** | 🟢 **$0** | $144<br/><sub>Starter, billed yearly</sub> | $174<br/><sub>Pro, billed yearly</sub> | $192<br/><sub>Hobbyist, billed yearly</sub> | ~$360<br/><sub>Max, $29.99/mo</sub> |
-| **What the free tier really gives you** | 🟢 Everything | Trial: SRT only, **video export is paid** | Watermark, **exports expire in 3 days** | 60 min/mo, 720p, watermark | 1 caption template |
 | Watermark | 🟢 Never | – (free trial can't export video) | On the free tier | On the free tier | – |
-| Length / usage caps | 🟢 **None** (your device's memory) | 2 / 5 / 30 min per video by plan | Monthly credits | Monthly media minutes | AI credits |
 | Account required | 🟢 Never | Yes | Yes | Yes | Yes |
 | Where your video is processed | 🟢 **Your device** | Their cloud | Their cloud | Their cloud | Their cloud |
-| Works offline | 🟢 Yes (PWA) | No | No | Partly (desktop app; AI tools need the cloud) | No |
-| Subtitle files | 🟢 SRT · VTT · ASS · JSON | SRT | – | ✔ | Transcript |
-| Transparent caption overlay | 🟢 WebM with alpha | – | XML (Pro) | Timeline export (paid) | – |
-| Bengali & Hindi interface | 🟢 Yes | – | – | – | – |
+| Works offline | 🟢 Yes (PWA) | No | No | Partly | No |
 | Open source, self-hostable | 🟢 MIT | No | No | No | No |
 
-<sub>US list prices read on the vendors' own pricing pages on 2026-12-04: <a href="https://www.submagic.co/pricing">submagic.co/pricing</a>, <a href="https://www.opus.pro/pricing">opus.pro/pricing</a>, <a href="https://www.descript.com/pricing">descript.com/pricing</a>, <a href="https://www.captions.ai/pricing">captions.ai/pricing</a> (Captions' page lists its Max plan as iOS-only). Vendors change plans and A/B-test prices, and prices in your country may differ; check their sites before you decide. Paid tools also do things ChhobiCut doesn't yet (voice dubbing, eye-contact fix, stock B-roll libraries, team workspaces). If you need those, they're worth the money. If you need great captions on your own clips, you don't need a subscription.</sub>
+<sub>US list prices read on the vendors' own pricing pages on 2026-12-04: <a href="https://www.submagic.co/pricing">submagic.co/pricing</a>, <a href="https://www.opus.pro/pricing">opus.pro/pricing</a>, <a href="https://www.descript.com/pricing">descript.com/pricing</a>, <a href="https://www.captions.ai/pricing">captions.ai/pricing</a>. Prices change and differ by country. Paid tools also do things ChhobiCut doesn't yet (voice dubbing, eye-contact fix, stock libraries, team workspaces).</sub>
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
-## 🧭 Your first video in 60 seconds
-
-1. **Open** [aniruddhaadak80.github.io/ChhobiCut](https://aniruddhaadak80.github.io/ChhobiCut/).
-2. **Drop a video** (MP4, MOV or WebM). It never leaves your device.
-3. **Transcribe.** The first run downloads a Whisper model once (about 45 MB for *tiny*, 80 to 100 MB for *base*), then it is cached.
-4. **Pick a style**, fix any word inline, and hit **Cut silences** if you want a tighter edit.
-5. **Choose 9:16, 1:1 or 16:9** and **export** the MP4, or grab the SRT / VTT / ASS file.
-
-<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
-
-## 🏗️ How it works
+## 🏗️ Architecture
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'fontFamily':'system-ui, sans-serif','lineColor':'#FACC15','primaryTextColor':'#F5F5F4','clusterBkg':'#0B0B12','clusterBorder':'#F97316','titleColor':'#FACC15'}}}%%
 flowchart LR
-    U["🎥 Your video<br/>MP4 · MOV · WebM"]:::user --> BR
-    subgraph BR["🌐 Your browser tab, nothing leaves it"]
+    U["🎥 Your footage<br/>MP4 · MOV · WebM"]:::user --> APP
+    subgraph DEV["💻 Your device: nothing leaves it"]
         direction LR
-        DEC["🎚️ Decode audio<br/>Web Audio · 16 kHz mono"]:::step --> ASR["🧠 Whisper (Transformers.js)<br/>WebGPU → WASM fallback<br/>word timestamps"]:::ai
-        ASR --> TR["📝 Transcript<br/>words + timings"]:::step
-        TR --> CUT["✂️ Silence & filler detection"]:::step
-        TR --> CAP["💬 Caption pages<br/>37 animated styles"]:::step
-        CUT --> ED["✏️ Editor<br/>inline edits · reframe 9:16 / 1:1 / 16:9"]:::ui
-        CAP --> ED
-        ED --> ENC["🎞️ Render + encode<br/>Canvas · WebCodecs / ffmpeg.wasm"]:::ai
-        ED --> SUB["📄 SRT · VTT · ASS"]:::out
-        ENC --> MP4["💾 MP4 with burned captions"]:::out
-        SW["🛰️ Service worker<br/>app + model cache"]:::sw -.-> ASR
+        subgraph APP["🌐 Browser tab (PWA)"]
+            direction TB
+            UI["✏️ Editor UI<br/>transcript · timeline · panels<br/>en · bn · hi"]:::ui
+            ENG["⚙️ OpenCaptions engine<br/>word timing · cuts · caption layout"]:::step
+            AI["🧠 On-device AI workers<br/>Whisper · Opus-MT/NLLB · BlazeFace · RNNoise<br/>WebGPU → WASM"]:::ai
+            REN["🎞️ Render worker<br/>Canvas · WebCodecs · Mediabunny<br/>ffmpeg.wasm fallback"]:::step
+            DB[("🗂️ IndexedDB<br/>projects")]:::store
+            UI <--> ENG
+            ENG <--> AI
+            ENG --> REN
+            UI <--> DB
+        end
+        subgraph NODE["🖥️ Node: packages/cli"]
+            direction TB
+            CLI["chhobicut CLI"]:::step
+            MCP["MCP server (stdio)"]:::step
+            NENG["same engine + renderer<br/>Whisper · ffmpeg · @napi-rs/canvas"]:::ai
+            CLI --> NENG
+            MCP --> NENG
+        end
+        AG["🤖 Claude · Cursor · any MCP client"]:::user --> MCP
+        OLL["🦙 Ollama / LM Studio<br/>(local brain, in development)"]:::planned -.-> APP
     end
-    MP4 --> D["📥 Your Downloads"]:::user
-    SUB --> D
-    NS["🚫 No upload server"]:::none
+    SW["🛰️ Service worker<br/>app + model cache"]:::store -.-> AI
+    HF["📦 Public model weights<br/>Hugging Face hub, fetched once"]:::net -.-> SW
+    REN --> OUT["💾 MP4 · GIF · WebM overlay<br/>SRT · VTT · ASS · JSON"]:::out
+    NENG --> OUT
     classDef user fill:#0B0B12,stroke:#22D3EE,color:#F5F5F4,stroke-width:2px
     classDef step fill:#14101F,stroke:#FACC15,color:#F5F5F4,stroke-width:2px
     classDef ai fill:#14101F,stroke:#EC4899,color:#F5F5F4,stroke-width:2px
     classDef ui fill:#FACC15,stroke:#FDE68A,color:#0B0B12,stroke-width:2px
     classDef out fill:#10B981,stroke:#A7F3D0,color:#0B0B12,stroke-width:2px
-    classDef sw fill:#0B0B12,stroke:#A8A29E,color:#F5F5F4,stroke-dasharray:4 3
-    classDef none fill:#0B0B12,stroke:#EF4444,color:#F5F5F4,stroke-dasharray:6 4
+    classDef store fill:#0B0B12,stroke:#A8A29E,color:#F5F5F4,stroke-dasharray:4 3
+    classDef net fill:#0B0B12,stroke:#78716C,color:#D6D3D1,stroke-dasharray:4 3
+    classDef planned fill:#0B0B12,stroke:#F97316,color:#D6D3D1,stroke-dasharray:6 4
 ```
 
-The only network requests are the app itself and, on first use, the open Whisper model weights from the Hugging Face hub. Both are cached by the service worker so later runs work offline.
-
-## 📚 Guides
-
-Short, honest guides on the website, each with step-by-step instructions, an FAQ and (for the comparisons) prices checked on a stated date:
-
-- [Free Submagic alternative](https://aniruddhaadak80.github.io/ChhobiCut/free-submagic-alternative/): animated word-by-word captions without credits
-- [Free OpusClip alternative](https://aniruddhaadak80.github.io/ChhobiCut/free-opusclip-alternative/): turn long videos into captioned vertical clips on your device
-- [Free Captions.ai alternative](https://aniruddhaadak80.github.io/ChhobiCut/free-captions-ai-alternative/): 37 caption styles for $0
-- [Auto captions in Bengali](https://aniruddhaadak80.github.io/ChhobiCut/auto-captions-bengali/) ([বাংলায়](https://aniruddhaadak80.github.io/ChhobiCut/bn/auto-captions-bengali/)): বাংলা subtitles with correct conjuncts
-- [Auto captions in Hindi and Hinglish](https://aniruddhaadak80.github.io/ChhobiCut/auto-captions-hindi-hinglish/) ([हिंदी में](https://aniruddhaadak80.github.io/ChhobiCut/hi/auto-captions-hindi-hinglish/))
-- [Free SRT / VTT subtitle generator](https://aniruddhaadak80.github.io/ChhobiCut/srt-vtt-subtitle-generator/): video to SRT, VTT, ASS or JSON
-- [Add captions to a video online, free, no watermark](https://aniruddhaadak80.github.io/ChhobiCut/add-captions-to-video-free-no-watermark/)
-
-The site is also available [in Bengali](https://aniruddhaadak80.github.io/ChhobiCut/bn/) and [in Hindi](https://aniruddhaadak80.github.io/ChhobiCut/hi/). The pages are prerendered at build time from `src/seo/` (see `scripts/prerender.mjs`); Open Graph cards are rendered with `npm run og`.
-
-<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
-
-## 🌍 Languages and models
-
-Whisper covers **90+ languages** (English, Hindi, Bengali, Spanish, Portuguese, Arabic, Japanese and many more) and detects the spoken language automatically. Pick the model that fits your device:
-
-| Model | Download (approx.) | Best for |
-|---|:-:|---|
-| `tiny` | ~45 MB | Phones and older laptops, quick drafts |
-| `base` | ~80 to 100 MB | A good balance of speed and accuracy |
-| `small` | ~250 to 270 MB | Accents, noisy audio and non-English speech, on a decent GPU |
-
-Models are the `onnx-community/whisper-*_timestamped` checkpoints, which include the cross-attention outputs needed for accurate word-level timing.
-
-## 🖥️ Browser support
-
-| Browser | Transcription | Notes |
-|---|---|---|
-| Chrome / Edge 113+ (desktop) | ⚡ WebGPU | Fastest path |
-| Chrome on Android | ⚡ WebGPU on supported GPUs, else WASM | Use `tiny` or `base` on phones |
-| Firefox | ⚡ WebGPU on Windows (141+), else 🐢 WASM | Works everywhere, slower on WASM |
-| Safari (macOS / iOS) | ⚡ WebGPU on Safari 26+, else 🐢 WASM | Keep clips short on iPhone, memory is tight |
-
-No WebGPU? Everything still works on WASM, just slower. The app picks the best backend automatically.
-
-## 📲 Install as an app
-
-ChhobiCut is a Progressive Web App.
-
-- **Desktop Chrome / Edge:** click the install icon in the address bar.
-- **Android:** browser menu → *Install app* / *Add to Home screen*.
-- **iPhone / iPad:** Share → *Add to Home Screen*.
+The only network requests are the app's own files and, on first use, public model weights from the Hugging Face hub. Both are cached, so later runs work offline. A deeper tour is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 ## 🚀 Quick start
 
-Requires **Node.js 22+** and npm.
+**Just use it:** open [aniruddhaadak80.github.io/ChhobiCut](https://aniruddhaadak80.github.io/ChhobiCut/), drop a video, press **Transcribe**. The first run downloads a Whisper model once (about 45 MB for *tiny*, 80–100 MB for *base*); after that it is cached. Install it from the browser menu to use it offline.
+
+**Run it locally** (Node.js 22+):
 
 ```bash
 git clone https://github.com/aniruddhaadak80/ChhobiCut.git
@@ -397,166 +257,94 @@ npm run dev        # http://localhost:5173
 | Script | What it does |
 |---|---|
 | `npm run dev` | Vite dev server with hot reload |
-| `npm run build` | Type-check and build to `dist/` |
+| `npm run build` | Type-check, build to `dist/` and prerender the public pages |
 | `npm run build:pages` | Build with base path `/ChhobiCut/` for GitHub Pages |
-| `npm run preview` | Serve the production build locally |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript project check |
-| `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | End-to-end tests (Playwright) |
-| `npm run build:cli` | Bundle the `chhobicut` CLI and MCP server to `packages/cli/dist/` |
-| `npm run test:cli` | CLI / MCP tests (Node, needs ffmpeg) |
+| `npm run lint` · `npm run typecheck` · `npm test` | ESLint · TypeScript · Vitest |
+| `npm run test:e2e` | Playwright end-to-end tests |
+| `npm run build:cli` · `npm run test:cli` | Bundle and test the CLI / MCP server |
+| `npm run icons` · `npm run og` · `npm run screenshots` | Regenerate app icons, Open Graph cards and README screenshots |
 
-## 🤖 Terminal and AI agents
+### Browser support
 
-The same captions work without a browser. The **`chhobicut` CLI** transcribes with Whisper, burns in any of the styles, cuts silences, fillers and bad takes, and exports SRT / VTT / ASS / JSON, all locally with ffmpeg. The **MCP server** gives Claude Desktop, Cursor and other agents the same tools (`transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips`).
+| Browser | AI backend | Notes |
+|---|---|---|
+| Chrome / Edge 113+ (desktop) | ⚡ WebGPU | Fastest |
+| Chrome on Android | ⚡ WebGPU on supported GPUs, else WASM | Use `tiny` or `base` on phones |
+| Firefox | ⚡ WebGPU on Windows (141+), else 🐢 WASM | Works everywhere, slower on WASM |
+| Safari (macOS / iOS) | ⚡ WebGPU on Safari 26+, else 🐢 WASM | Keep clips short on iPhone |
 
-```bash
-npm run build:cli
-node packages/cli/dist/cli.mjs caption talk.mp4 -s beast --aspect 9:16 --cut-all
-```
+## 🤖 AI agents: MCP and CLI
 
-Guides: [docs/CLI.md](docs/CLI.md) and [docs/MCP.md](docs/MCP.md) (with Claude Desktop and Cursor config).
+The browser app and the terminal share one engine, so an agent gets the same captions, cuts and styles you do, locally, with no API key.
 
-## ☁️ Self-hosting
-
-ChhobiCut is a **static site**. Any host that serves files works. Full guide: [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md).
-
-<details open>
-<summary><b>🐙 GitHub Pages</b> (how the official instance is deployed)</summary>
-<br/>
-
-1. Fork the repo.
-2. **Settings → Pages → Source: GitHub Actions** (one-time).
-3. Push to `main`. [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) builds with base path `/ChhobiCut/` and publishes `dist/`.
-4. Live at `https://<you>.github.io/ChhobiCut/`.
-
-> Renamed the repo? Set the base path to match, for example `BASE_PATH=/my-captions/`.
-
-</details>
-
-<details>
-<summary><b>▲ Vercel</b> (one click)</summary>
-<br/>
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Faniruddhaadak80%2FChhobiCut)
-
-Build settings, SPA fallback, long-term asset caching and cross-origin isolation headers (for multi-threaded WASM) are read from [`vercel.json`](vercel.json).
-
-</details>
-
-<details>
-<summary><b>📦 Any static host</b> (Netlify, Cloudflare Pages, S3, nginx)</summary>
-<br/>
+**MCP** (Claude Desktop, Claude Code, Cursor, Windsurf, Zed, …):
 
 ```bash
-npm ci && npm run build   # outputs dist/
-npx serve -s dist          # quick local check
+npm ci && npm run build:cli
+claude mcp add chhobicut -- node /absolute/path/to/ChhobiCut/packages/cli/dist/mcp.mjs
 ```
 
-Serve `dist/` and fall back to `index.html` for unknown routes. For the fastest exports, also send
-`Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless`.
-
-</details>
-
-## 🗂️ Project structure
-
-```text
-ChhobiCut/
-├── src/
-│   ├── engine/          # Whisper transcription, word timing, silence/filler detection
-│   ├── textedit/        # Edit-by-text view, cleanup, find & replace, line edits
-│   ├── captions/        # 37 style presets, overlays, custom fonts, brand kits
-│   ├── ai/  reframe/  sfx/   # On-device AI: clips, translation, auto-zoom, face tracking, sound effects
-│   ├── export/          # Worker render pipeline (WebCodecs + Mediabunny, ffmpeg.wasm fallback)
-│   └── ...              # React UI: editor, landing, dashboard, command palette, mobile sheets
-├── packages/cli/        # `chhobicut` CLI + MCP server (Node: Whisper, ffmpeg, @napi-rs/canvas)
-├── public/              # Icons, favicon, PWA assets, robots.txt, sitemap.xml
-├── scripts/             # Sample media, screenshots and demo GIF generators
-├── docs/
-│   ├── assets/          # Hero, logo, comparison art, social preview, screenshots
-│   ├── ARCHITECTURE.md  # How the pieces fit, with a diagram
-│   ├── CLI.md  MCP.md   # Terminal and AI-agent guides
-│   ├── ROADMAP.md       # What's next, linked to issues
-│   ├── LAUNCH.md        # Launch copy (X, Product Hunt, Reddit, DEV)
-│   └── SELF_HOSTING.md
-├── .github/             # CI, Pages deploy, CodeQL, releases, templates
-├── vercel.json
-└── vite.config.ts
+```json
+{
+  "mcpServers": {
+    "chhobicut": { "command": "node", "args": ["/absolute/path/to/ChhobiCut/packages/cli/dist/mcp.mjs"] }
+  }
+}
 ```
 
-## 🛠️ Tech stack
+Tools: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips`. Try: *"Transcribe ~/Videos/talk.mp4, cut the bad takes and fillers, and make a 9:16 version with the Beast style."*
 
-| Layer | Tools |
-|---|---|
-| UI | React 19, TypeScript, Tailwind CSS 4, Vite 8 |
-| Vision | [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe) BlazeFace face detector, self-hosted |
-| Speech to text | Whisper via [Transformers.js](https://huggingface.co/docs/transformers.js) (ONNX Runtime Web, WebGPU / WASM) |
-| Video | Canvas / OffscreenCanvas rendering in a Web Worker, WebCodecs + [Mediabunny](https://mediabunny.dev), self-hosted [ffmpeg.wasm](https://ffmpegwasm.netlify.app) fallback, GIF encoding |
-| Offline | [vite-plugin-pwa](https://vite-pwa-org.netlify.app) (Workbox), IndexedDB via idb-keyval |
-| Quality | ESLint, Vitest, Testing Library, Playwright, CodeQL, Dependabot |
+**CLI** (needs `ffmpeg` on `PATH`):
+
+```bash
+node packages/cli/dist/cli.mjs transcribe talk.mp4 -m small -l bn
+node packages/cli/dist/cli.mjs caption talk.mp4 -t talk.transcript.json -s beast --aspect 9:16 --cut-all -o short.mp4
+node packages/cli/dist/cli.mjs clips talk.mp4 -t talk.transcript.json --min 20 --max 45 --count 3 --json
+```
+
+Full guides: [docs/MCP.md](docs/MCP.md) and [docs/CLI.md](docs/CLI.md). The package is not on npm yet.
+
+<p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
 ## 🔐 Privacy and security
 
-ChhobiCut is private by architecture, not by policy: there is no server that could receive your video.
+ChhobiCut is private by architecture: there is no server that could receive your video.
 
 | | |
 |---|---|
 | 🎥 **Your media** | Read from disk into memory, processed in Web Workers, saved only in your browser's IndexedDB. Never uploaded. |
-| 🧠 **AI models** | Whisper, translation, the small LLM and the face detector run on your CPU/GPU. Weights are public files from the Hugging Face hub, downloaded once on first use and cached. |
-| 🌐 **Network** | Only two kinds of request: the app's own static files, and those public model weights. Check it yourself in DevTools → Network. |
-| 📊 **Tracking** | None. No analytics, no cookies, no fingerprinting, no third-party scripts. |
-| 👤 **Accounts** | None. Nothing to sign up for, nothing to leak. |
-| 🗑️ **Deleting** | Delete a project from the dashboard, or clear site data in your browser, and it's gone. |
-| 🛡️ **Supply chain** | ONNX Runtime, ffmpeg.wasm, MediaPipe and fonts are self-hosted with the app. CodeQL and Dependabot run on every change. |
+| 🧠 **AI models** | Run on your CPU/GPU. Weights are public files, downloaded once and cached. |
+| 🌐 **Network** | The app's static files and public model weights. Nothing else. Check DevTools → Network. |
+| 📊 **Tracking** | None: no analytics, cookies, fingerprinting or third-party scripts. A Content-Security-Policy locks it down. |
+| 🛡️ **Supply chain** | ONNX Runtime, ffmpeg.wasm, MediaPipe and fonts are self-hosted. CodeQL, Scorecard and Dependabot run on every change. |
 
-That makes ChhobiCut a safe choice for client work under NDA, classroom recordings, journalism, and anyone who would rather not hand their face and voice to a cloud service.
+Found a vulnerability? Report it privately through [GitHub's private vulnerability reporting](https://github.com/aniruddhaadak80/ChhobiCut/security/advisories/new). See [SECURITY.md](SECURITY.md).
 
-Found a vulnerability? Please report it **privately** through [GitHub's private vulnerability reporting](https://github.com/aniruddhaadak80/ChhobiCut/security/advisories/new). See [SECURITY.md](SECURITY.md).
+## ☁️ Self-hosting
+
+ChhobiCut is a static site. GitHub Pages (Settings → Pages → Source: **GitHub Actions**, then push to `main`), Vercel ([one click](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Faniruddhaadak80%2FChhobiCut)) or any static host works. Full guide: [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md).
 
 ## 🗺️ Roadmap
 
-- [x] Word-by-word animated captions, 37 styles
-- [x] Silence and filler-word cutting
-- [x] 9:16 / 1:1 / 16:9 reframing
-- [x] MP4 export with burned captions, SRT / VTT / ASS / JSON
-- [x] Offline PWA
-- [x] Export presets for TikTok / Reels / Shorts, GIF and transparent caption overlay
-- [x] AI Clips: on-device viral moment finder with hook titles and hashtags
-- [x] Emoji and keyword highlighting
-- [x] Caption translation into a second language (dual-line)
-- [x] Hindi and Bengali interface
-- [x] Auto-reframe that follows the speaker's face
-- [x] Edit the video by editing the transcript text
-- [x] Overlays (stickers, progress bar, title card), custom fonts and shareable brand kits
-- [x] Auto-zoom punch-ins and auto sound effects
-- [x] Batch export of the top AI clips
+Being built now (wave 1, each in its own pull request):
 
-**Up next** (full list with priorities in [docs/ROADMAP.md](docs/ROADMAP.md)):
+- [ ] 🎞️ **NLE core:** multi-track timeline (video / audio tracks, layers, keyframes, transitions), 16:9 + 9:16 sequences, diffable JSON project format, lossless trim / merge / remux
+- [ ] 🧩 **Local brain:** in-app agent panel on WebLLM / transformers.js (WebGPU), Ollama, LM Studio, optional OpenRouter key; reviewable proposals; the same tools over MCP
+- [ ] 👁️ **Vision:** semantic footage search (CLIP), shot detection, highlights, local critic of renders, subject-aware reframe that avoids captions
+- [ ] 🎨 **Motion & style:** HTML / canvas motion templates, kinetic type, named style packs, "edit mine like this", LUT grading and scopes
+- [ ] 🔁 **Interop & trust:** FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates, offline voice commands, CLI / MCP parity
 
-- [ ] 🔊 Noise removal, −14 LUFS loudness and music with auto-ducking *(in progress)*
-- [ ] 🖼️ B-roll / image / GIF overlay track and auto profanity censor *(in progress)*
-- [ ] 🤖 MCP server and `npx chhobicut` CLI for AI agents, bad-take removal *(in progress)*
-- [ ] 🗣️ On-device speaker diarization with per-speaker colours: [#3](https://github.com/aniruddhaadak80/ChhobiCut/issues/3)
-- [ ] 🧠 Bigger on-device LLM (~1.5B, WebGPU) for clip scoring and hook titles: [#4](https://github.com/aniruddhaadak80/ChhobiCut/issues/4)
-- [ ] 🎨 Templates gallery: one-click looks per niche: [#5](https://github.com/aniruddhaadak80/ChhobiCut/issues/5)
-- [ ] ⚡ Long-video performance and OOM-safe 60 fps export: [#6](https://github.com/aniruddhaadak80/ChhobiCut/issues/6)
-- [ ] 🌍 More UI languages (es, pt, id, ar, ta, te, mr) + Bengali accuracy benchmark: [#7](https://github.com/aniruddhaadak80/ChhobiCut/issues/7) `good first issue`
-- [ ] 📑 Auto chapters, YouTube description and thumbnail generator: [#8](https://github.com/aniruddhaadak80/ChhobiCut/issues/8)
-- [ ] ✨ Animated stickers + Lottie: [#9](https://github.com/aniruddhaadak80/ChhobiCut/issues/9) `good first issue`
-- [ ] 📦 `.ocproj` project files + import SRT/ASS from Submagic and CapCut: [#10](https://github.com/aniruddhaadak80/ChhobiCut/issues/10) `good first issue`
-
-Have an idea? [Open a feature request](https://github.com/aniruddhaadak80/ChhobiCut/issues/new?template=feature_request.yml) or [ask for a caption style](https://github.com/aniruddhaadak80/ChhobiCut/issues/new?template=style_request.yml).
+Later: live collaboration (Yjs / WebRTC), Indic dubbing and lip-sync, multicam sync, beat-synced cuts, object removal, a Tauri desktop build, a plugin system and a low-end Android profile. Details in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## 🤝 Contributing
 
-Contributions of every size are welcome: a new caption style, a bug fix, a translation, a better README sentence.
+Contributions of every size are welcome: a caption style, a bug fix, a translation (we especially want more Indian languages), a better sentence in this README.
 
-1. Read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (a 5-minute tour of the code).
-2. Pick a [`good first issue`](https://github.com/aniruddhaadak80/ChhobiCut/labels/good%20first%20issue) or something from the [roadmap](docs/ROADMAP.md), and comment that you're on it.
-3. Fork, branch, `npm run lint && npm run typecheck && npm test`, open a PR.
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+2. Pick an [open issue](https://github.com/aniruddhaadak80/ChhobiCut/issues) or a roadmap item and say you're on it.
+3. Fork, branch, run `npm run lint && npm run typecheck && npm test`, open a pull request.
 
-Need help? See [SUPPORT.md](SUPPORT.md) or start a [Discussion](https://github.com/aniruddhaadak80/ChhobiCut/discussions).
+Ground rules: every AI feature must work with zero API keys, nothing may upload user media, and dependencies must be permissively licensed (no AGPL / GPL / non-commercial code bundled).
 
 <a href="https://github.com/aniruddhaadak80/ChhobiCut/graphs/contributors"><img src="https://contrib.rocks/image?repo=aniruddhaadak80/ChhobiCut" alt="Contributors"/></a>
 
@@ -565,25 +353,25 @@ Need help? See [SUPPORT.md](SUPPORT.md) or start a [Discussion](https://github.c
 <details>
 <summary><b>Is it really free? What's the catch?</b></summary>
 <br/>
-No catch. The app runs on your hardware, so there is no server bill to pass on to you. It is MIT licensed. If it saves you a subscription, a star or a <a href="https://buymeacoffee.com/aniruddhaadak">coffee</a> is appreciated.
+No catch. The app runs on your hardware, so there is no server bill to pass on. It is MIT licensed.
 </details>
 
 <details>
 <summary><b>Does my video get uploaded anywhere?</b></summary>
 <br/>
-No. Open your browser's network tab while you work: the only downloads are the app and, the first time, the Whisper model.
+No. Open your browser's network tab while you work: the only downloads are the app and, the first time, the model weights.
 </details>
 
 <details>
-<summary><b>How accurate is it compared with Submagic or OpusClip?</b></summary>
+<summary><b>How is ChhobiCut related to OpenCaptions?</b></summary>
 <br/>
-They also rely on Whisper-class models. Pick <code>base</code> or <code>small</code> for the best accuracy, and fix any word inline before export.
+ChhobiCut is built on the <a href="https://github.com/aniruddhaadak80/OpenCaptions">OpenCaptions</a> engine by the same author. OpenCaptions stays focused on captions; ChhobiCut grows the same engine into a full local-first video editor.
 </details>
 
 <details>
-<summary><b>Why is my first transcription slow?</b></summary>
+<summary><b>How do I say it?</b></summary>
 <br/>
-The model downloads once (45 to 270 MB depending on size). After that it loads from cache. Without WebGPU the WASM fallback is slower; Chrome or Edge on desktop is fastest.
+<i>CHOH-bee-cut</i>. ছবি (chhobi) means picture or photo in Bengali; ছবিকাট is "picture cut".
 </details>
 
 <details>
@@ -592,46 +380,28 @@ The model downloads once (45 to 270 MB depending on size). After that it loads f
 Yes. Your videos are yours. No watermark, no attribution required.
 </details>
 
-<details>
-<summary><b>Does it find viral clips in long videos like OpusClip?</b></summary>
-<br/>
-Yes, on-device. Open the <b>AI</b> panel and run <b>AI Clips</b>: it scores 15–60 s moments by hook, complete thought, keywords, vocal energy and pace, gives each a virality score with a breakdown, writes hook titles and hashtags, and can batch-export the top clips. A bigger on-device model for even better titles is tracked in <a href="https://github.com/aniruddhaadak80/ChhobiCut/issues/4">#4</a>.
-</details>
-
 ## 👤 Built by
 
 <p align="center">
   <a href="https://github.com/aniruddhaadak80"><img src="https://img.shields.io/badge/GitHub-aniruddhaadak80-FACC15?style=for-the-badge&logo=github&logoColor=FACC15&labelColor=0B0B12" alt="GitHub"/></a>
   <a href="https://dev.to/aniruddhaadak"><img src="https://img.shields.io/badge/DEV-aniruddhaadak-F5F5F4?style=for-the-badge&logo=devdotto&logoColor=F5F5F4&labelColor=0B0B12" alt="DEV"/></a>
-  <a href="https://buymeacoffee.com/aniruddhaadak"><img src="https://img.shields.io/badge/Buy_me_a_coffee-aniruddhaadak-F97316?style=for-the-badge&logo=buymeacoffee&logoColor=F97316&labelColor=0B0B12" alt="Buy me a coffee"/></a>
 </p>
 
-**Aniruddha Adak** is an open-source developer and AI agent engineer from West Bengal, India. He also built [**OpenFile**](https://github.com/aniruddhaadak80/OpenFile), 590+ private file tools that run entirely in the browser.
-
-## ⭐ Star history
-
-<p align="center">
-  <a href="https://star-history.com/#aniruddhaadak80/ChhobiCut&Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=aniruddhaadak80/ChhobiCut&type=Date&theme=dark"/>
-      <img alt="Star history chart for ChhobiCut" src="https://api.star-history.com/svg?repos=aniruddhaadak80/ChhobiCut&type=Date" width="80%"/>
-    </picture>
-  </a>
-</p>
+**Aniruddha Adak** is an open-source developer and AI agent engineer from West Bengal, India.
 
 ## 🙏 Credits
 
-[OpenAI Whisper](https://github.com/openai/whisper) · [Transformers.js](https://huggingface.co/docs/transformers.js) · [ONNX Runtime Web](https://onnxruntime.ai) · [ffmpeg.wasm](https://ffmpegwasm.netlify.app) · [Mediabunny](https://mediabunny.dev) · [MediaPipe](https://ai.google.dev/edge/mediapipe) · [Vite](https://vite.dev) · [React](https://react.dev) · [Tailwind CSS](https://tailwindcss.com).
+Built on the [OpenCaptions](https://github.com/aniruddhaadak80/OpenCaptions) engine. Thanks to [OpenAI Whisper](https://github.com/openai/whisper) · [Transformers.js](https://huggingface.co/docs/transformers.js) · [ONNX Runtime Web](https://onnxruntime.ai) · [ffmpeg.wasm](https://ffmpegwasm.netlify.app) · [Mediabunny](https://mediabunny.dev) · [MediaPipe](https://ai.google.dev/edge/mediapipe) · [RNNoise](https://jmvalin.ca/demo/rnnoise/) · [Noto fonts](https://fonts.google.com/noto) · [Vite](https://vite.dev) · [React](https://react.dev) · [Tailwind CSS](https://tailwindcss.com). The logo is the Bengali letter ছ from Noto Sans Bengali (SIL Open Font License).
 
 ## 📚 Citing
 
-If ChhobiCut helps your research or teaching, GitHub's **Cite this repository** button uses [CITATION.cff](CITATION.cff).
+GitHub's **Cite this repository** button uses [CITATION.cff](CITATION.cff).
 
 ## 📄 License
 
 [MIT](LICENSE) © 2026 [Aniruddha Adak](https://github.com/aniruddhaadak80)
 
 <p align="center">
-  <b>If ChhobiCut saved you a subscription, please <a href="https://github.com/aniruddhaadak80/ChhobiCut">⭐ star the repo</a>.</b><br/>
+  <b>If ChhobiCut keeps your footage yours, please <a href="https://github.com/aniruddhaadak80/ChhobiCut">⭐ star the repo</a>.</b><br/>
   <sub><a href="https://aniruddhaadak80.github.io/ChhobiCut/">aniruddhaadak80.github.io/ChhobiCut</a></sub>
 </p>

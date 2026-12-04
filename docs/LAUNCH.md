@@ -1,220 +1,92 @@
 # ChhobiCut launch kit
 
+Drafts for announcing ChhobiCut. Review and edit before posting anything; nothing here is posted automatically.
+
 Links used throughout:
 
 - App: https://aniruddhaadak80.github.io/ChhobiCut/
 - Repo: https://github.com/aniruddhaadak80/ChhobiCut
-- Prices checked 2026-12-03 (US list): Submagic $19/mo ($12/mo yearly, 15 videos up to 2 min), OpusClip Starter $15/mo, Pro $29/mo, Descript $24/mo ($16/mo yearly).
+- Engine: https://github.com/aniruddhaadak80/OpenCaptions
 
-Media to attach: `docs/assets/screenshots/demo.gif` (pending), `docs/assets/social-preview.png`, `docs/assets/comparison.svg` (export to PNG for X).
+Media to attach: `docs/assets/social-preview.png` (1280×640), `docs/assets/demo.gif`, `docs/assets/screenshots/landing-dark.png`, `docs/assets/screenshots/editor-textedit.png`, `docs/assets/screenshots/mobile-editor.png`.
 
----
-
-## X thread (5 posts)
-
-Post as @asi369_. Each post is under 280 characters.
-
-**1/5** (attach demo GIF)
-
-> I got tired of paying $19/mo just to put bouncy captions on my Shorts.
->
-> So I built ChhobiCut: word-by-word animated captions that run 100% in your browser.
->
-> Free. Open source. No uploads. No sign-up. No watermark. 🧵
-
-**2/5** (attach styles screenshot)
-
-> What it does:
->
-> 💬 12+ animated caption styles
-> ✂️ Auto-cuts silences and "um/uh"
-> 📐 Reframes to 9:16, 1:1 or 16:9
-> ✏️ Click any word to fix it
-> 📦 MP4 with burned captions + SRT/VTT/ASS
-> 🌍 90+ languages
-
-**3/5**
-
-> How is it free? Your device does the work.
->
-> Whisper runs locally on your GPU via WebGPU (WASM fallback), so your video never leaves your laptop or phone. No server, no bill to pass on.
->
-> Install it as a PWA and it even works offline.
-
-**4/5** (attach comparison image)
-
-> The math for a year of captions:
->
-> OpusClip Pro: $348
-> Descript: $288
-> Submagic: $228
-> OpusClip Starter: $180
-> ChhobiCut: $0, unlimited
->
-> (US list prices, billed monthly)
-
-**5/5**
-
-> Try it, nothing to install:
-> https://aniruddhaadak80.github.io/ChhobiCut/
->
-> MIT licensed. Stars, issues and new caption styles very welcome:
-> https://github.com/aniruddhaadak80/ChhobiCut
->
-> RT if you know a creator paying for captions 🙏
+Only claim what is on `main` when you post. The README feature table marks what is shipped (✅) and what is still being built (🚧).
 
 ---
+
+## One-liners
+
+- **Tagline (≤ 60 chars):** The local-first AI video editor. Nothing uploads.
+- **Short:** ChhobiCut (ছবিকাট) is a free, open-source video editor where the AI runs on your own GPU: captions in 90+ languages, edit by text, smart cuts, reframing, and an MCP server for AI agents.
+- **Name story:** ছবি (chhobi) is Bengali for picture. ChhobiCut cuts pictures, and keeps them on your device.
+
+## X thread (4 posts, each under 280 characters)
+
+**1/4** (attach social preview)
+
+> Meet ChhobiCut (ছবিকাট): an open-source AI video editor where the AI runs on YOUR GPU.
+>
+> Captions in 90+ languages, edit video by editing text, cut silences and bad takes, face-tracking 9:16.
+>
+> No uploads. No API keys. No watermark. 🧵
+
+**2/4** (attach editor screenshot)
+
+> Everything runs in a browser tab: Whisper on WebGPU (WASM fallback), on-device translation, clip finding, noise removal and MP4 export in a Web Worker.
+>
+> Install it as an app and it works offline.
+
+**3/4**
+
+> It's agent-native too: a CLI and an MCP server let Claude, Cursor or any MCP client transcribe, cut, caption and export your files, locally.
+>
+> And the whole UI speaks English, বাংলা and हिन्दी.
+
+**4/4**
+
+> MIT, built on my OpenCaptions engine. Multi-track timeline, local agent panel and lossless cuts are in progress.
+>
+> Try it: aniruddhaadak80.github.io/ChhobiCut
+> Code: github.com/aniruddhaadak80/ChhobiCut
 
 ## Product Hunt
 
-**Name:** ChhobiCut
-
-**Tagline** (≤ 60 chars):
-
-> Free viral captions for Shorts, made in your browser
-
-Alternates: "Submagic-style captions, free and fully private" · "Animated captions. No uploads, no watermark, $0"
-
-**Description** (≤ 260 chars):
-
-> Word-by-word animated captions for Shorts, Reels and TikTok, right in your browser. Auto-cut silences and filler words, reframe to 9:16, export MP4 or SRT/VTT/ASS. On-device Whisper, 90+ languages. Free, open source, no uploads, no sign-up, no watermark.
-
-**Topics:** Video, Open Source, Artificial Intelligence, Content Creators, Productivity
-
-**Gallery order:** demo GIF → editor → styles → silence cut → export → comparison chart → social preview
+- **Name:** ChhobiCut
+- **Tagline:** The local-first AI video editor. Nothing uploads.
+- **Description (≤ 260 chars):** Free, open-source video editor where the AI runs on your device: captions in 90+ languages, edit by text, smart cuts, face-tracking reframe, pro audio, B-roll and MP4 export, plus an MCP server for AI agents. No uploads, no keys, no watermark.
+- **Topics:** Video, Open Source, Artificial Intelligence, Developer Tools, Content Creators
+- **Gallery order:** social preview → demo GIF → landing (dark) → edit by text → AI panel → mobile editor
 
 **First comment (maker):**
 
-> Hey Product Hunt 👋 I'm Aniruddha.
->
-> Every creator I know pays $15 to $30 a month for one thing: those punchy word-by-word captions on Shorts and Reels. Meanwhile the speech model behind most of them, Whisper, is open and now runs inside a browser tab on WebGPU.
->
-> So I built **ChhobiCut**:
->
-> • 12+ animated caption styles
-> • Auto-cut silences and filler words
-> • Reframe to 9:16, 1:1 or 16:9
-> • Click any word to fix it
-> • Export MP4 with burned captions, plus SRT, VTT and ASS
-> • 90+ languages, auto-detected
->
-> Your video never leaves your device. No account, no credits, no watermark, no limits. It installs as a PWA and works offline after the first run. MIT licensed, so you can self-host or fork it.
->
-> What it is not (yet): it won't find viral moments inside a 2-hour podcast the way OpusClip does. It's for captioning and tightening clips you already have.
->
-> I'd love to know which caption style you want next, and which browser/device you tried it on. I'll be here all day answering. 🙏
+> Hi Product Hunt! I'm Aniruddha, from West Bengal. Every AI video tool I tried wanted my footage on their servers and a monthly card payment. ChhobiCut does the work on your own machine: Whisper, translation, face tracking and encoding all run in the browser, and models are cached so it works offline. AI agents can drive it through an MCP server, and the interface is in English, Bengali and Hindi. It's MIT and built on my earlier OpenCaptions engine. I'd love to hear what you'd cut first.
 
----
+## Reddit (r/SideProject, r/opensource, r/IndianDevelopers)
 
-## Reddit
-
-### r/NewTubers
-
-Check the subreddit rules first; some days are restricted for self-promo. Lead with value, not the link.
-
-**Title:** I built a free captions tool for Shorts because I was tired of paying $19/month (no watermark, no upload)
+**Title:** ChhobiCut: an open-source, local-first AI video editor (Whisper on WebGPU, MCP server, Bengali/Hindi UI)
 
 **Body:**
 
-> Like a lot of you, I was paying for a captions app just to get those word-by-word animated subtitles on my Shorts. It adds up: most of these tools are $15 to $30 a month, and the cheap tiers cap you at a handful of videos.
+> I built ChhobiCut, a video editor where all the AI runs in your browser: word-by-word captions in 90+ languages, edit the video by editing the transcript, silence / filler / bad-take cutting, face-tracking reframe, noise removal and loudness, B-roll, MP4/GIF/SRT export. Nothing is uploaded and there are no API keys.
 >
-> So I made one that's completely free: **ChhobiCut**. It runs entirely in your browser, which means:
+> For agents, a CLI and a stdio MCP server expose the same engine (transcribe, cut_silences, caption_video, find_clips, export_subtitles).
 >
-> - Your video is never uploaded anywhere (the AI runs on your own computer/phone)
-> - No account, no credits, no watermark
-> - No limit on how many videos you make
+> What's not there yet: a full multi-track timeline, a local agent panel and lossless cutting are being built now. Feedback and PRs welcome, especially translations into more Indian languages.
 >
-> What it does:
->
-> - 12+ animated caption styles (word-by-word highlight/pop)
-> - Removes silences and "um/uh" automatically, you review each cut
-> - Converts horizontal footage to 9:16 for Shorts/Reels/TikTok
-> - Click any word to fix a mistake
-> - Exports an MP4 with captions burned in, or SRT if you'd rather caption in YouTube Studio
-> - Works in 90+ languages
->
-> Tips: Chrome or Edge on a laptop is fastest. On a phone, pick the small "tiny" model and keep clips under a couple of minutes.
->
-> It's here: https://aniruddhaadak80.github.io/ChhobiCut/
->
-> I'm one dev, so honest feedback is gold. What caption style do you use most on your Shorts? I'll add the most-requested ones.
+> App: https://aniruddhaadak80.github.io/ChhobiCut/ · Code (MIT): https://github.com/aniruddhaadak80/ChhobiCut
 
-### r/SideProject
+## DEV Community article outline
 
-**Title:** ChhobiCut: an open-source Submagic/OpusClip alternative that runs 100% in the browser (Whisper on WebGPU)
+**Title:** Building a local-first AI video editor in the browser (and giving it an MCP server)
 
-**Body:**
-
-> **What:** Word-by-word animated captions for short-form video, silence/filler-word cutting, 9:16/1:1/16:9 reframing, MP4 export with burned captions plus SRT/VTT/ASS. 90+ languages.
->
-> **Why:** Captioning tools charge $15 to $30/month (Submagic $19, OpusClip Pro $29, Descript $24), mostly to run Whisper on their servers. Browsers can now run Whisper locally on WebGPU, so the server (and the subscription) is optional.
->
-> **How:**
->
-> - React 19 + Vite 8 + TypeScript + Tailwind 4
-> - Whisper (tiny/base/small, timestamped ONNX exports) via Transformers.js, WebGPU with WASM fallback, word-level timestamps
-> - Silence/filler detection from word timings
-> - Canvas rendering + WebCodecs/mp4-muxer and ffmpeg.wasm for export
-> - PWA with the model cached by the service worker, so it works offline
->
-> **Business model:** none. MIT licensed, $0, no uploads, no sign-up, no watermark. Hosted free on GitHub Pages because there's no backend.
->
-> Live: https://aniruddhaadak80.github.io/ChhobiCut/
-> Code: https://github.com/aniruddhaadak80/ChhobiCut
->
-> Happy to go deep on any part of the stack. Feedback and PRs welcome, especially new caption styles.
-
----
-
-## DEV Community article draft
-
-**Title:** I built a free, open-source Submagic alternative that runs entirely in your browser
-
-**Tags:** `#webdev` `#opensource` `#ai` `#javascript`
+**Tags:** `#webdev` `#opensource` `#ai` `#webgpu`
 
 **Cover image:** `docs/assets/social-preview.png`
 
----
-
-Short-form video has a captions tax. Open any Short or Reel with good retention and you'll see them: big, bold, word-by-word captions that pop as each word is spoken. The tools that make them are great, and they cost **$15 to $30 a month** (Submagic $19, OpusClip Pro $29, Descript $24, US list prices billed monthly, checked December 2026).
-
-Most of that money pays for one thing: running a speech model on someone else's server. In 2026 you don't need the server. So I built **[ChhobiCut](https://aniruddhaadak80.github.io/ChhobiCut/)**, a free and open-source alternative that does the whole job inside a browser tab.
-
-### What it does
-
-- 💬 **12+ word-by-word caption styles** for Shorts, Reels and TikTok
-- ✂️ **Auto-cuts silences and filler words**, with a timeline to review every cut
-- 📐 **Reframes** to 9:16, 1:1 or 16:9
-- ✏️ **Inline editing**: click a word, fix it, timing stays intact
-- 📦 **Export** an MP4 with burned-in captions, plus SRT, VTT and ASS
-- 🌍 **90+ languages** with auto-detect
-- 📴 **PWA**, works offline after the first run
-
-No uploads. No sign-up. No watermark. No limits.
-
-### How it works
-
-**1. Whisper in the browser.** Transformers.js runs Whisper through ONNX Runtime Web. On WebGPU (Chrome, Edge, newer Safari and Firefox on Windows) it uses your GPU; everywhere else it falls back to WASM. I use the `onnx-community/whisper-*_timestamped` exports because they include the cross-attention outputs needed for **word-level timestamps**, which is the whole point of word-by-word captions.
-
-**2. Words are the data model.** Every word carries `text`, `start`, `end` and an `isFiller` flag. Caption "pages", silence detection and subtitle export are all derived from that one list, so an inline edit or a cut never knocks anything out of sync.
-
-**3. Cutting silences.** Gaps between word timings above a threshold, plus words flagged as fillers, become removable ranges. You see them on the timeline and decide.
-
-**4. Rendering and export.** Captions are drawn on a canvas per frame and encoded with WebCodecs and mp4-muxer, with ffmpeg.wasm handling the formats WebCodecs can't. SRT, VTT and ASS come straight from the word list.
-
-**5. Offline.** vite-plugin-pwa caches the app, and a cache-first rule keeps the model weights, so the second run works on a plane.
-
-### Why browser-only matters
-
-- **Privacy:** unreleased videos, client footage, kids' videos: none of it leaves your device.
-- **Cost:** no GPU servers means nothing to charge for. It's hosted free on GitHub Pages.
-- **Ownership:** MIT licensed. Fork it, self-host it, put it inside your own product.
-
-### What's next
-
-Face-tracking auto-reframe, emoji and keyword highlights, a custom style builder, and caption translation. If you want to help, new caption styles are the best first PR.
-
-👉 **Try it:** https://aniruddhaadak80.github.io/ChhobiCut/
-⭐ **Star it:** https://github.com/aniruddhaadak80/ChhobiCut
-
-If it saves you a subscription, a star helps other creators find it. Tell me in the comments which caption style you want next.
+1. Why local-first: privacy, cost, offline, and the open-source editors that still need a cloud key.
+2. Whisper on WebGPU with transformers.js, and the WASM fallback for everyone else.
+3. Words as the data model: captions, cuts and edit-by-text all derive from timed words.
+4. Rendering in a Web Worker with WebCodecs + Mediabunny, and the ffmpeg.wasm fallback.
+5. One engine, two front ends: the browser app and the Node CLI / MCP server.
+6. Indic-first: Noto fonts, Bengali and Hindi UI, Hinglish / Banglish fillers and censor lists.
+7. What's next: multi-track NLE, local agent panel (WebLLM / Ollama), lossless mode.

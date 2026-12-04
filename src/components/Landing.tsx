@@ -13,6 +13,7 @@ import { cx } from '../lib/cx'
 import { HeroDemo } from './landing/HeroDemo'
 import { Dashboard } from './landing/Dashboard'
 import { FeatureGrid } from './landing/FeatureGrid'
+import { Pillars } from './landing/Pillars'
 import { CompareTable, SectionHeading } from './landing/CompareTable'
 import { Faq } from './landing/Faq'
 import { Footer } from './landing/Footer'
@@ -145,7 +146,7 @@ export function Landing() {
             <Logo size={32} />
             <Wordmark className="text-xl" />
           </a>
-          <span className="ml-1 hidden rounded-full border border-line px-2 py-0.5 font-mono text-[10px] text-muted sm:inline">v0.3 · MIT</span>
+          <span className="ml-1 hidden rounded-full border border-line px-2 py-0.5 font-mono text-[10px] text-muted sm:inline">v0.1 · MIT</span>
           <nav aria-label={t('nav.sections')} className="ml-6 hidden items-center gap-1 text-sm lg:flex">
             {(['features', 'styles', 'compare', 'faq'] as const).map((id) => (
               <a key={id} href={`#${id}`} className="rounded-full px-3 py-1.5 text-muted transition-colors hover:bg-raised hover:text-fg">
@@ -254,6 +255,7 @@ export function Landing() {
         </div>
 
         <Dashboard onError={showError} />
+        <Pillars />
         <FeatureGrid />
         <HowItWorks />
 

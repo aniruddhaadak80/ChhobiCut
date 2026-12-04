@@ -60,6 +60,16 @@ export function Footer({ home = '' }: { home?: string }) {
             <Wordmark className="text-lg" />
           </div>
           <p className="mt-3 text-sm leading-relaxed text-muted">{t('footer.blurb')}</p>
+          <p className="mt-2 text-xs text-muted">
+            <a
+              href="https://github.com/aniruddhaadak80/OpenCaptions"
+              target="_blank"
+              rel="noreferrer"
+              className="underline decoration-line-strong underline-offset-4 hover:text-fg hover:decoration-sun"
+            >
+              {t('footer.engine')}
+            </a>
+          </p>
           <p className="mt-4 inline-flex items-center gap-2 text-xs text-muted">
             <WifiOff className="size-3.5" aria-hidden /> {t('footer.offline')}
           </p>

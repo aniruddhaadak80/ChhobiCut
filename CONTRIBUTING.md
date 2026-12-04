@@ -1,11 +1,13 @@
 # Contributing to ChhobiCut
 
-Thanks for helping make free, private captions better for every creator. This guide gets you from clone to merged PR.
+Thanks for helping build ChhobiCut, the local-first AI video editor. This guide gets you from clone to merged PR.
 
 ## Ground rules
 
 - **Privacy first.** ChhobiCut never uploads user media. PRs that add a server round-trip, analytics, or third-party tracking will not be merged. Network requests are limited to the app itself and public model weights.
 - **Keep it free.** No paywalls, sign-ins, or watermarks.
+- **Local AI first.** Every AI feature must work with zero API keys (in-browser WebGPU / WASM, or a local Ollama / LM Studio). Cloud providers are optional, bring-your-own-key extras. Models load lazily with progress and are cached; low-end devices must degrade gracefully.
+- **Permissive licences only.** No AGPL, GPL or non-commercial code bundled. Learn ideas from copyleft projects, never copy their code.
 - Be kind. Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Getting set up

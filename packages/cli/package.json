@@ -1,7 +1,7 @@
 {
   "name": "chhobicut",
   "version": "0.1.0",
-  "description": "Local animated captions for video from the terminal and AI agents: Whisper transcription, styled caption burn-in, silence/filler/bad-take cutting, SRT/VTT/ASS export and an MCP server. No upload, no account.",
+  "description": "ChhobiCut from the terminal and AI agents: local Whisper transcription, styled caption burn-in, silence/filler/bad-take cutting, AI clip finding, SRT/VTT/ASS export and an MCP server. No upload, no account, no API key.",
   "license": "MIT",
   "author": "Aniruddha Adak (https://github.com/aniruddhaadak80)",
   "homepage": "https://github.com/aniruddhaadak80/ChhobiCut/blob/main/docs/CLI.md",

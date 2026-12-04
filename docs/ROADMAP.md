@@ -1,45 +1,45 @@
 # 🗺️ ChhobiCut roadmap
 
-ChhobiCut is built in the open. This page lists what is being built now and what comes next, in priority order. Priorities come from a [competitor audit](#how-items-are-ranked) of Submagic, OpusClip, Captions, CapCut, Descript, VEED, Vizard and Klap, scored by **creator value × how feasible it is in a browser**.
+ChhobiCut is built in the open. The goal: the local-first video editor that takes the best ideas from the open-source AI editors (see the [comparison in the README](../README.md#-how-it-compares)) and runs them on your own device, in English, বাংলা and हिन्दी.
 
-Want to help? Pick an issue below, comment that you're on it, and read [CONTRIBUTING.md](../CONTRIBUTING.md). Issues marked 🟢 are good first issues.
+Want to help? Pick an item, open or find its issue, say you're on it, and read [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-## 🚧 In progress
+## 🚧 In progress (wave 1)
 
-Nothing claimed right now: pick anything from **Next up**.
+Each track is built on its own branch and lands as a pull request.
 
-## ⏭️ Next up
+| Track | What it adds | Branch |
+|---|---|---|
+| 🎞️ **NLE core** | Multi-track timeline (video / audio tracks, layers, keyframes, transitions), 16:9 + 9:16 sequences from one project, a diffable JSON project format, lossless trim / merge / remux | `feat/nle-core` |
+| 🧩 **Local brain** | In-app agent panel; providers: WebLLM / transformers.js (WebGPU), Ollama, LM Studio, optional OpenRouter key; per-task models; proposals and a needs-review queue; the same tools over MCP | `feat/local-brain` |
+| 👁️ **Vision** | Semantic footage search (CLIP), scene / shot detection, highlights, a local critic that reviews renders, subject-aware reframe that avoids captions | `feat/vision` |
+| 🎨 **Motion & style** | HTML / canvas motion-graphics templates, kinetic type, 10+ named style packs, "edit mine like this", LUT (.cube) grading and scopes | `feat/motion-style` |
+| 🔁 **Interop & trust** | FCPXML / EDL / Premiere XML / OTIO export, content credentials manifest, AI disclosure and a consent gate for voice / likeness features, offline voice commands, CLI / MCP parity | `feat/interop-trust` |
+| 🪪 **Brand** | ChhobiCut identity, landing page, README, social cards, screenshots | `feat/brand` |
 
-| # | Item | Issue | Labels |
-|---|---|---|---|
-| 5 | On-device **speaker diarization** with a caption colour per speaker | [#3](https://github.com/aniruddhaadak80/ChhobiCut/issues/3) | `ai` |
-| 6 | Better on-device **LLM (~1.5B, WebGPU)** for clip scoring and hook titles, with fallback | [#4](https://github.com/aniruddhaadak80/ChhobiCut/issues/4) | `ai` |
-| 7 | **Templates gallery:** one-click looks (style + overlays + zoom + SFX) per niche | [#5](https://github.com/aniruddhaadak80/ChhobiCut/issues/5) | `style` |
-| 8 | **Long-video performance:** chunked Whisper worker pool, face analysis in a worker, OOM-safe 60 fps export | [#6](https://github.com/aniruddhaadak80/ChhobiCut/issues/6) | `performance` `export` |
-| 9 | 🟢 **More UI languages** (es, pt, id, ar RTL, ta, te, mr) + Bengali Whisper accuracy benchmark | [#7](https://github.com/aniruddhaadak80/ChhobiCut/issues/7) | `i18n` |
-| 10 | **Auto chapters**, YouTube description and best-frame **thumbnail generator** | [#8](https://github.com/aniruddhaadak80/ChhobiCut/issues/8) | `ai` |
-| 11 | 🟢 **Animated stickers** library expansion + Lottie support | [#9](https://github.com/aniruddhaadak80/ChhobiCut/issues/9) | `style` |
-| 12 | 🟢 Shareable **`.ocproj` project files** + import SRT/ASS from Submagic / CapCut | [#10](https://github.com/aniruddhaadak80/ChhobiCut/issues/10) | `export` |
+## ⏭️ Later
 
-## 💭 Later / under discussion
-
-- Custom style builder (design a caption style visually and share it as a file)
-- Batch mode for a folder of clips
-- Text behind the person (MediaPipe segmentation)
-- Eye-contact correction and voice dubbing: too heavy for on-device today, watching model sizes
+- Live collaboration (Yjs / WebRTC, peer to peer) and Git-style branch / review of edits
+- Indic dubbing (IndicTrans2) and lip-sync, with consent and disclosure built in
+- Multicam sync, beat-synced cuts, local music generation
+- Object removal / inpainting, talking-photo avatars (opt-in, disclosed)
+- Screen recorder, AI B-roll from free archives (Archive.org, NASA, Wikimedia)
+- Energy-aware rendering, a Tauri desktop build, a plugin system
+- A low-end Android profile (4 GB RAM) and more UI languages (ta, te, mr, gu, kn, ml, or, pa, as, ur)
 
 ## ✅ Shipped
 
-Word-by-word captions in 37 animated styles · silence and filler cutting · edit by text · 9:16 / 1:1 / 16:9 reframe with face tracking · auto-zoom and auto SFX · AI Clips with virality scores, hook titles and hashtags · on-device dual-line translation · overlays, custom fonts and brand kits · MP4, GIF, transparent overlay, SRT, VTT, ASS and JSON export · pro audio (noise removal, −14 LUFS loudness, ducked music bed) · B-roll lane with Suggest B-roll · auto profanity censor · bad-take removal · `chhobicut` CLI and MCP server for AI agents · English, Bengali and Hindi UI · offline PWA. See the [CHANGELOG](../CHANGELOG.md).
+From the OpenCaptions engine: word-by-word captions in 37 animated styles · silence, filler and bad-take cutting · edit by text · 9:16 / 1:1 / 4:5 / 16:9 reframe with face tracking · auto-zoom and auto SFX · AI clips with virality scores, hook titles and hashtags · on-device dual-line translation · overlays, custom fonts and brand kits · MP4, GIF, transparent overlay, SRT, VTT, ASS and JSON export · pro audio (noise removal, −14 LUFS loudness, ducked music bed) · B-roll lane with Suggest B-roll · auto profanity censor · `chhobicut` CLI and MCP server · English, Bengali and Hindi UI · offline PWA. See the [CHANGELOG](../CHANGELOG.md).
 
 ## Non-goals
 
-These would break the promise that makes ChhobiCut different, so they are out of scope:
+These would break the promise that makes ChhobiCut different:
 
 - Uploading user media to a server, accounts, analytics or tracking
+- AI features that only work with a paid key or a cloud account
 - Paywalls, credits or watermarks
-- Social scheduling that needs OAuth and a backend
+- Bundling AGPL, GPL or non-commercial code
 
 ## How items are ranked
 
-Each candidate gets a **value** score (how much creators want it, 1–5) and a **feasibility** score (how well it works in a browser on a mid-range laptop, 1–5). The roadmap is sorted by value × feasibility, then adjusted for dependencies. Suggest something new with a [feature request](https://github.com/aniruddhaadak80/ChhobiCut/issues/new?template=feature_request.yml).
+Each candidate gets a **value** score (how much creators want it, 1–5) and a **feasibility** score (how well it runs locally on a mid-range laptop or phone, 1–5). The roadmap is sorted by value × feasibility, then adjusted for dependencies. Suggest something with a [feature request](https://github.com/aniruddhaadak80/ChhobiCut/issues/new?template=feature_request.yml).

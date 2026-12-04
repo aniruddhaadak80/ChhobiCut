@@ -1,6 +1,6 @@
 # 🏗️ ChhobiCut architecture
 
-ChhobiCut is a **static single-page app**. There is no backend: transcription, AI, rendering and encoding all run in the user's browser tab, mostly inside Web Workers. This document explains how the pieces fit so you can find your way around before your first PR.
+ChhobiCut is a **static single-page app** built on the [OpenCaptions](https://github.com/aniruddhaadak80/OpenCaptions) engine, plus a Node CLI and MCP server (`packages/cli`) that reuse the same engine. There is no backend: transcription, AI, rendering and encoding all run in the user's browser tab, mostly inside Web Workers. This document explains how the pieces fit so you can find your way around before your first PR.
 
 ## The big picture
 

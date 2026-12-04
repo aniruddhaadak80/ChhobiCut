@@ -1,13 +1,15 @@
 cff-version: 1.2.0
 message: "If you use ChhobiCut in your work, please cite it as below."
 type: software
-title: "ChhobiCut: free, open-source animated captions in the browser"
+title: "ChhobiCut: a free, open-source, local-first AI video editor"
 abstract: >-
-  ChhobiCut is a free, MIT-licensed web app that adds word-by-word animated
-  captions to videos, cuts silences and filler words, reframes to 9:16 with
-  face tracking and exports MP4, GIF and subtitle files. Transcription (Whisper),
-  AI features and video encoding all run on the user's device in the browser,
-  with no uploads.
+  ChhobiCut (ছবিকাট) is a free, MIT-licensed, local-first AI video editor that
+  runs in the browser. It transcribes speech with on-device Whisper, adds
+  word-by-word animated captions, edits video by editing its transcript, cuts
+  silences, fillers and bad takes, reframes with face tracking, mixes audio and
+  exports MP4, GIF and subtitle files, with no uploads and no API keys. A CLI and
+  an MCP server expose the same engine to AI agents. Built on the OpenCaptions
+  engine.
 authors:
   - family-names: Adak
     given-names: Aniruddha
@@ -16,12 +18,14 @@ repository-code: "https://github.com/aniruddhaadak80/ChhobiCut"
 url: "https://aniruddhaadak80.github.io/ChhobiCut/"
 license: MIT
 keywords:
+  - video-editor
+  - local-first
+  - ai-agents
+  - mcp
   - captions
-  - subtitles
   - whisper
   - webgpu
-  - video-editing
-  - short-form-video
+  - indic-languages
   - privacy
   - pwa
 date-released: "2026-12-04"

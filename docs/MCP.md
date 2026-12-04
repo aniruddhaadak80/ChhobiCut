@@ -73,7 +73,7 @@ All tools return JSON text (and `structuredContent`). Failures come back as tool
 
 | Tool | Arguments | Result |
 | --- | --- | --- |
-| `transcribe` | `input`, `model?` (tiny/base/small), `language?`, `output?` | Saves an ChhobiCut JSON transcript (default `<input>.transcript.json`); returns its path, language, duration, word and filler counts, and the text |
+| `transcribe` | `input`, `model?` (tiny/base/small), `language?`, `output?` | Saves a ChhobiCut JSON transcript (default `<input>.transcript.json`); returns its path, language, duration, word and filler counts, and the text |
 | `list_styles` | `query?`, `category?` | Style ids, names, taglines, fonts, animations, tags |
 | `caption_video` | `input`, `output?`, `transcript?`, `style?`, `aspect?` (original/9:16/1:1/4:5/16:9), `fit?` (fill/blur), `resolution?`, `position_y?`, `cut_silences?`, `cut_fillers?`, `cut_bad_takes?`, `model?`, `language?` | Renders an MP4 with animated captions burned in (default `<input>.captioned.mp4`) |
 | `cut_silences` | `input`, `output?`, `transcript?`, `silences?`, `fillers?`, `bad_takes?` (all default true), `min_gap_sec?`, `pad_sec?`, `dry_run?` | The cut plan (stats, kept ranges, bad takes with text) and, unless `dry_run`, the trimmed media plus a re-timed transcript |

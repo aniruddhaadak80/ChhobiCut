@@ -42,7 +42,7 @@ export async function transcribeFile(file: string, opts: TranscribeFileOptions =
   return transcribeSamples(audio, runner, { language: opts.language, onProgress: opts.onProgress })
 }
 
-/** Read an ChhobiCut .json, .srt or .vtt transcript. `mediaDuration` fills in a missing duration. */
+/** Read a ChhobiCut .json, .srt or .vtt transcript. `mediaDuration` fills in a missing duration. */
 export async function loadTranscript(path: string, mediaDuration = 0): Promise<Transcript> {
   const content = await readFile(path, 'utf8')
   if (/\.json$/i.test(path)) {

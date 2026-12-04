@@ -1,5 +1,5 @@
 name: 🐛 Bug report
-description: Something broke or the captions are out of sync
+description: Something broke, looks wrong, or the captions are out of sync
 title: 'bug: '
 labels: [bug, triage]
 body:
