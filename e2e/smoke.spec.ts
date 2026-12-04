@@ -18,7 +18,7 @@ test.beforeEach(({ page }) => skipTour(page))
 
 test('landing renders with drop zone and live style previews', async ({ page }) => {
   await page.goto('./')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Captions that')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('The AI video editor')
   await expect(page.getByTestId('dropzone')).toBeVisible()
   await expect(page.locator('canvas').first()).toBeVisible()
 })

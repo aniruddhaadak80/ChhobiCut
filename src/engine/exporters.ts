@@ -189,6 +189,6 @@ export function toJSON(transcript: Transcript, pages?: readonly CaptionPage[], s
 /** Parse a document produced by toJSON (light validation). */
 export function fromJSON(json: string): JsonExport {
   const doc = JSON.parse(json) as Partial<JsonExport>
-  if (!doc.transcript || !Array.isArray(doc.transcript.words)) throw new Error('Not an ChhobiCut JSON file')
+  if (!doc.transcript || !Array.isArray(doc.transcript.words)) throw new Error('Not a ChhobiCut JSON file')
   return { version: 1, generator: 'ChhobiCut', transcript: doc.transcript, pages: doc.pages }
 }

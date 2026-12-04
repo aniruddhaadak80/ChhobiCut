@@ -78,15 +78,16 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: null,
-      includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png'],
+      includeAssets: ['favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
       manifest: {
         id: base,
-        name: 'ChhobiCut',
+        name: 'ChhobiCut — local-first AI video editor',
         short_name: 'ChhobiCut',
-        description: 'Free, open-source animated captions in your browser. No uploads, no sign-up, no watermark.',
+        description:
+          'Free, open-source, local-first AI video editor: captions in 90+ languages, edit by text, smart cuts, reframing and MP4 export. Nothing is uploaded.',
         lang: 'en',
         dir: 'ltr',
-        categories: ['photo', 'productivity', 'utilities'],
+        categories: ['photo', 'productivity', 'entertainment', 'utilities'],
         // Same colour as <meta name="theme-color"> and the dark theme background.
         theme_color: '#0b0b12',
         background_color: '#0b0b12',
@@ -96,7 +97,7 @@ export default defineConfig({
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' },
         ],
       },

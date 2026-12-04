@@ -19,9 +19,9 @@ const FONTS = `
 const logo = readFileSync(new URL('public/favicon.svg', root), 'utf8')
 
 const CHIPS = {
-  en: ['$0 forever', 'No watermark', 'Nothing uploaded', 'Open source'],
-  bn: ['চিরকাল ফ্রি', 'ওয়াটারমার্ক নেই', 'আপলোড নেই', 'ওপেন সোর্স'],
-  hi: ['हमेशा मुफ़्त', 'वॉटरमार्क नहीं', 'अपलोड नहीं', 'ओपन सोर्स'],
+  en: ['$0 forever', 'AI on your device', 'Nothing uploaded', 'Open source'],
+  bn: ['চিরকাল ফ্রি', 'AI আপনার ডিভাইসে', 'আপলোড নেই', 'ওপেন সোর্স'],
+  hi: ['हमेशा मुफ़्त', 'AI आपके डिवाइस पर', 'अपलोड नहीं', 'ओपन सोर्स'],
 }
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -41,12 +41,13 @@ function card(route) {
   h1 { margin-top: 56px; font-size: ${size}px; line-height: 1.04; font-weight: 800; letter-spacing: -0.035em; max-width: 1000px; }
   .chips { margin-top: auto; display: flex; gap: 14px; flex-wrap: wrap; }
   .chip { font-size: 26px; font-weight: 700; padding: 12px 22px; border-radius: 999px; border: 2px solid rgba(245,245,244,.25); }
+  .bn { margin-left: 6px; font-family: 'Bengali', 'Display', sans-serif; font-size: 22px; font-weight: 700; color: rgba(245,245,244,.62); letter-spacing: 0; }
   .chip.sun { background: #facc15; color: #0b0b12; border-color: #facc15; }
   </style></head><body>
   <div class="glow1"></div><div class="glow2"></div>
   <div class="wrap">
-    <div class="brand">${logo.replace('<svg ', '<svg aria-hidden="true" ')}<span>Open<span class="grad">Captions</span></span></div>
-    <h1>${esc(route.ogTitle)}</h1>
+    <div class="brand">${logo.replace('<svg ', '<svg aria-hidden="true" ')}<span>Chhobi<span class="grad">Cut</span></span><span class="bn">ছবিকাট · local-first AI video editor</span></div>
+    <h1>${esc(route.ogTitle.replace(/^ChhobiCut:\s*/, ''))}</h1>
     <div class="chips">${CHIPS[route.locale].map((c, i) => `<span class="chip${i === 0 ? ' sun' : ''}">${esc(c)}</span>`).join('')}</div>
   </div></body></html>`
 }

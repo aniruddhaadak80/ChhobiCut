@@ -3,35 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0b12" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)" />
     <meta name="color-scheme" content="dark light" />
-    <title>ChhobiCut — free animated captions in your browser (Submagic alternative)</title>
-    <meta name="description" content="Free, open-source animated captions in your browser: word-by-word styles, silence and filler cutting, 9:16 reframing and MP4 export. No uploads, no sign-up, no watermark." />
+    <title>ChhobiCut — free, local-first AI video editor in your browser</title>
+    <meta name="description" content="Free, open-source AI video editor that runs on your device: captions in 90+ languages, edit by text, smart cuts, reframing and MP4 export. Nothing is uploaded." />
     <link rel="canonical" href="https://aniruddhaadak80.github.io/ChhobiCut/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="author" content="Aniruddha Adak" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ChhobiCut" />
     <meta property="og:url" content="https://aniruddhaadak80.github.io/ChhobiCut/" />
-    <meta property="og:title" content="ChhobiCut — animated captions, free forever" />
-    <meta property="og:description" content="The open-source Submagic / OpusClip alternative that runs 100% in your browser. Word-by-word captions, silence cutting, 9:16 reframing. No uploads, no watermark." />
+    <meta property="og:title" content="ChhobiCut: the AI video editor that never uploads" />
+    <meta property="og:description" content="Open-source, local-first AI video editor in your browser. On-device Whisper captions, edit by text, smart cuts, reframing, pro audio and an MCP server for AI agents. No uploads, no watermark." />
     <meta property="og:image" content="https://aniruddhaadak80.github.io/ChhobiCut/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
-    <meta property="og:image:alt" content="ChhobiCut: animated word-by-word captions made in the browser" />
+    <meta property="og:image:alt" content="ChhobiCut: a free, local-first AI video editor that runs in the browser" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="bn_IN" />
     <meta property="og:locale:alternate" content="hi_IN" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ChhobiCut — animated captions, free forever" />
-    <meta name="twitter:description" content="Open-source Submagic / OpusClip alternative that runs in your browser. No uploads, no sign-up, no watermark." />
+    <meta name="twitter:title" content="ChhobiCut: the AI video editor that never uploads" />
+    <meta name="twitter:description" content="Open-source, local-first AI video editor in your browser. On-device Whisper captions, edit by text, smart cuts, reframing, pro audio and an MCP server for AI agents. No uploads, no watermark." />
     <meta name="twitter:image" content="https://aniruddhaadak80.github.io/ChhobiCut/og.jpg" />
-    <meta name="twitter:image:alt" content="ChhobiCut: animated word-by-word captions made in the browser" />
-    <meta name="keywords" content="free captions, animated captions, auto subtitles, Submagic alternative, OpusClip alternative, CapCut captions, Whisper, WebGPU, Shorts, Reels, TikTok, Bengali captions, Hindi captions" />
+    <meta name="twitter:image:alt" content="ChhobiCut: a free, local-first AI video editor that runs in the browser" />
+    <meta name="keywords" content="AI video editor, local-first video editor, open source video editor, browser video editor, auto captions, edit video by text, silence remover, MCP video editor, Whisper, WebGPU, Bengali video editor, Hindi captions, ছবিকাট" />
     <meta name="application-name" content="ChhobiCut" />
     <meta name="apple-mobile-web-app-title" content="ChhobiCut" />
     <script type="application/ld+json">
@@ -42,16 +43,19 @@
           "WebApplication"
         ],
         "name": "ChhobiCut",
-        "alternateName": "ChhobiCut: free animated captions",
+        "alternateName": [
+          "ছবিকাট",
+          "ChhobiCut: local-first AI video editor"
+        ],
         "url": "https://aniruddhaadak80.github.io/ChhobiCut/",
         "image": "https://aniruddhaadak80.github.io/ChhobiCut/og.jpg",
         "screenshot": "https://raw.githubusercontent.com/aniruddhaadak80/ChhobiCut/main/docs/assets/screenshots/editor-dark.png",
-        "description": "Free, open-source animated captions in your browser: 37 word-by-word styles, edit by text, silence and filler cutting, face-tracking 9:16 reframing, on-device AI clips and MP4 export. No uploads, no sign-up, no watermark.",
+        "description": "ChhobiCut is a free, open-source, local-first AI video editor that runs in your browser: on-device Whisper captions in 90+ languages, edit by text, silence, filler and bad-take cutting, face-tracking reframe, AI clips, pro audio, B-roll and MP4 export, plus a CLI and MCP server for AI agents. No uploads, no sign-up, no watermark.",
         "applicationCategory": "MultimediaApplication",
-        "applicationSubCategory": "Video editing, captions and subtitles",
+        "applicationSubCategory": "Video editor",
         "operatingSystem": "Windows, macOS, Linux, ChromeOS, Android, iOS (any modern web browser)",
         "browserRequirements": "Requires JavaScript. WebGPU recommended; WebAssembly fallback.",
-        "softwareVersion": "0.3.0",
+        "softwareVersion": "0.1.0",
         "inLanguage": [
           "en",
           "bn",
@@ -68,19 +72,21 @@
           "availability": "https://schema.org/InStock"
         },
         "featureList": [
-          "Word-by-word animated captions with on-device Whisper (90+ languages)",
+          "Local-first: video, transcripts and AI models stay on your device; no API keys needed",
+          "Word-by-word animated captions with on-device Whisper (99 languages)",
           "37 animated caption styles, custom fonts and brand kits",
           "Edit the video by editing the transcript",
-          "Silence and filler-word cutting",
+          "Silence, filler-word and bad-take cutting",
           "Face-tracking reframe to 9:16, 1:1 and 16:9 with auto-zoom",
           "On-device AI clip finder with virality scores, hook titles and hashtags",
-          "On-device caption translation (dual-line subtitles)",
+          "Pro audio: noise removal, loudness normalisation and a ducked music bed",
           "MP4, GIF and transparent WebM overlay export with no watermark",
           "SRT, VTT, ASS and JSON subtitle export",
+          "Command line tool and MCP server for AI agents",
           "English, Bengali and Hindi interface",
           "Works offline as an installable app (PWA)"
         ],
-        "keywords": "free captions, animated subtitles, Submagic alternative, OpusClip alternative, auto captions, Whisper, WebGPU, Shorts, Reels, TikTok",
+        "keywords": "AI video editor, local-first, open source, browser video editor, auto captions, edit by text, MCP, Whisper, WebGPU, Bengali, Hindi",
         "author": {
           "@type": "Person",
           "name": "Aniruddha Adak",
@@ -104,9 +110,9 @@
   <body>
     <div id="root"></div>
     <noscript>
-      <h1>ChhobiCut — free animated captions in your browser</h1>
-      <p>Drop a video, get word-by-word animated captions, cut silences and filler words, reframe to 9:16 and export an MP4. Everything runs on your device: no uploads, no sign-up, no watermark. ChhobiCut needs JavaScript to run.</p>
-      <p><a href="https://github.com/aniruddhaadak80/ChhobiCut">Source code on GitHub (MIT)</a></p>
+      <h1>ChhobiCut (ছবিকাট) — the local-first AI video editor</h1>
+      <p>A free, open-source video editor that runs in your browser: word-by-word captions in 90+ languages, edit the video by editing its text, cut silences and filler words, reframe to 9:16 and export an MP4. AI runs on your own device: no uploads, no sign-up, no watermark. ChhobiCut needs JavaScript to run.</p>
+      <p><a href="https://github.com/aniruddhaadak80/ChhobiCut">Source code on GitHub (MIT)</a> · built on the OpenCaptions engine</p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

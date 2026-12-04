@@ -66,7 +66,7 @@ export function createServer(opts: ServerOptions = {}): McpServer {
     {
       title: 'Transcribe media',
       description:
-        'Transcribe a local video/audio file with on-device Whisper (word timestamps, filler marking). Saves an ChhobiCut JSON transcript (default: <input>.transcript.json) that the other tools accept as `transcript`.',
+        'Transcribe a local video/audio file with on-device Whisper (word timestamps, filler marking). Saves a ChhobiCut JSON transcript (default: <input>.transcript.json) that the other tools accept as `transcript`.',
       inputSchema: {
         input: z.string().describe('Path to the video or audio file'),
         model,

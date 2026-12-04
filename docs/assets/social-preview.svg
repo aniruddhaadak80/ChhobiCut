@@ -1,55 +1,73 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="st">
-  <title id="st">ChhobiCut social preview</title>
+  <title id="st">ChhobiCut (ছবিকাট): the local-first AI video editor</title>
   <defs>
-    <linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B0B12"/><stop offset="1" stop-color="#1A1028"/>
-    </linearGradient>
-    <linearGradient id="sbrand" x1="0" x2="1">
-      <stop offset="0" stop-color="#FACC15"/><stop offset="0.5" stop-color="#F97316"/><stop offset="1" stop-color="#EC4899"/>
-    </linearGradient>
-    <linearGradient id="sscreen" x1="0" y1="0" x2="0.3" y2="1">
-      <stop offset="0" stop-color="#312E81"/><stop offset="0.55" stop-color="#7C2D72"/><stop offset="1" stop-color="#1E1B2E"/>
-    </linearGradient>
-    <radialGradient id="sglow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#EC4899" stop-opacity="0.35"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="sclip"><rect x="952" y="92" width="236" height="420" rx="28"/></clipPath>
+    <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FACC15"/><stop offset="0.55" stop-color="#F97316"/><stop offset="1" stop-color="#EC4899"/></linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FACC15"/><stop offset="0.5" stop-color="#F97316"/><stop offset="1" stop-color="#EC4899"/></linearGradient>
+    <clipPath id="sup"><polygon points="-237.4,298.7 493.4,-26.7 330.7,-392.1 -400.1,-66.7"/></clipPath>
+    <clipPath id="slo"><polygon points="-237.4,298.7 493.4,-26.7 656.1,338.7 -74.7,664.1"/></clipPath>
+    <linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B0B12"/><stop offset="1" stop-color="#1A1028"/></linearGradient>
+    <linearGradient id="sscreen" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#312E81"/><stop offset="0.55" stop-color="#7C2D72"/><stop offset="1" stop-color="#1E1B2E"/></linearGradient>
+    <radialGradient id="sglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#EC4899" stop-opacity="0.35"/><stop offset="1" stop-color="#EC4899" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sglow2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FACC15" stop-opacity="0.22"/><stop offset="1" stop-color="#FACC15" stop-opacity="0"/></radialGradient>
     <style>text{font-family:'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue','DejaVu Sans',Arial,sans-serif}</style>
   </defs>
   <rect width="1280" height="640" fill="url(#sbg)"/>
-  <circle cx="1070" cy="310" r="320" fill="url(#sglow)"/>
-
-  <g transform="translate(80 80) scale(0.3)">
-    <rect x="8" y="8" width="240" height="240" rx="56" fill="#0B0B12"/>
-    <rect x="8" y="8" width="240" height="240" rx="56" fill="none" stroke="url(#sbrand)" stroke-width="8"/>
-    <path d="M100 62 L176 104 L100 146 Z" fill="url(#sbrand)"/>
-    <rect x="52" y="168" width="64" height="22" rx="11" fill="#FACC15"/>
-    <rect x="124" y="168" width="80" height="22" rx="11" fill="#F5F5F4"/>
-    <rect x="84" y="200" width="88" height="18" rx="9" fill="#F5F5F4" opacity="0.55"/>
+  <circle cx="1010" cy="330" r="340" fill="url(#sglow)"/>
+  <circle cx="120" cy="60" r="260" fill="url(#sglow2)"/>
+  <g transform="translate(80 70) scale(0.3906)">
+    <rect x="8" y="8" width="240" height="240" rx="60" fill="#0B0B12"/>
+    <rect x="11" y="11" width="234" height="234" rx="57" fill="none" stroke="url(#sg)" stroke-width="6"/>
+    <g clip-path="url(#slo)" fill="#F5F5F4"><path d="M616 -103Q530 -61 451.5 -34.0Q373 -7 294.5 8.5Q216 24 128 29L141 155Q165 150 200.5 147.0Q236 144 268 144Q334 144 377.0 160.5Q420 177 441.0 207.0Q462 237 462 276Q462 325 428 349Q421 353 413 357Q410 316 388 280Q362 236 317.0 208.5Q272 181 216 181Q133 181 90.5 227.0Q48 273 48 369V510H-10V634H671V510H197V499Q202 489 209 483Q226 467 266 467Q286 467 313.5 468.5Q341 470 359 470Q429 470 477.0 453.0Q525 436 554.0 407.0Q583 378 596.5 342.0Q610 306 610 269Q610 194 571 142Q542 103 496 78Q522 72 546 65Q614 44 661 20ZM197 397Q197 396 198 394Q198 386 198 377V328Q198 307 203.5 298.0Q209 289 223 289Q238 289 250.0 299.5Q262 310 270.0 325.0Q278 340 278 353Q278 364 272.0 368.0Q266 372 251 373Q220 377 201 394Q199 395 197 397Z" transform="translate(62.56 183.57) scale(0.198 -0.198)"/></g>
+    <g clip-path="url(#sup)"><g transform="translate(5.17 -5.59)" fill="url(#sg)"><path d="M616 -103Q530 -61 451.5 -34.0Q373 -7 294.5 8.5Q216 24 128 29L141 155Q165 150 200.5 147.0Q236 144 268 144Q334 144 377.0 160.5Q420 177 441.0 207.0Q462 237 462 276Q462 325 428 349Q421 353 413 357Q410 316 388 280Q362 236 317.0 208.5Q272 181 216 181Q133 181 90.5 227.0Q48 273 48 369V510H-10V634H671V510H197V499Q202 489 209 483Q226 467 266 467Q286 467 313.5 468.5Q341 470 359 470Q429 470 477.0 453.0Q525 436 554.0 407.0Q583 378 596.5 342.0Q610 306 610 269Q610 194 571 142Q542 103 496 78Q522 72 546 65Q614 44 661 20ZM197 397Q197 396 198 394Q198 386 198 377V328Q198 307 203.5 298.0Q209 289 223 289Q238 289 250.0 299.5Q262 310 270.0 325.0Q278 340 278 353Q278 364 272.0 368.0Q266 372 251 373Q220 377 201 394Q199 395 197 397Z" transform="translate(62.56 183.57) scale(0.198 -0.198)"/></g></g>
   </g>
-  <text x="170" y="128" font-size="24" font-weight="700" fill="#A8A29E" letter-spacing="3">FREE · OPEN SOURCE · MIT</text>
-
-  <text x="80" y="250" font-size="92" font-weight="900" fill="#FFFFFF" letter-spacing="-2">Open<tspan fill="url(#sbrand)">Captions</tspan></text>
-  <text x="82" y="318" font-size="30" font-weight="700" fill="#E7E5E4">Animated captions for Shorts, Reels &amp; TikTok.</text>
-  <text x="82" y="364" font-size="30" font-weight="700" fill="#FACC15">100% in your browser. $0. No watermark.</text>
-
-  <g font-size="22" font-weight="700" fill="#D6D3D1">
-    <text x="82" y="440">✓ Word-by-word styles    ✓ Auto-cut silences</text>
-    <text x="82" y="480">✓ 9:16 · 1:1 · 16:9    ✓ 90+ languages, on-device</text>
+  <text x="198" y="112" font-size="22" font-weight="700" fill="#A8A29E" letter-spacing="3">FREE · OPEN SOURCE · MIT</text>
+  <text x="198" y="148" font-size="22" font-weight="600" fill="#78716C">built on the OpenCaptions engine</text>
+  <text x="78" y="246" font-size="80" font-weight="900" fill="#FFFFFF" letter-spacing="-2">Chhobi<tspan fill="url(#sh)">Cut</tspan></text>
+  <g transform="translate(82 306) scale(0.0480 -0.0480)" fill="url(#sh)"><path transform="translate(0 0)" d="M616 -103Q530 -61 451.5 -34.0Q373 -7 294.5 8.5Q216 24 128 29L141 155Q165 150 200.5 147.0Q236 144 268 144Q334 144 377.0 160.5Q420 177 441.0 207.0Q462 237 462 276Q462 325 428 349Q421 353 413 357Q410 316 388 280Q362 236 317.0 208.5Q272 181 216 181Q133 181 90.5 227.0Q48 273 48 369V510H-10V634H671V510H197V499Q202 489 209 483Q226 467 266 467Q286 467 313.5 468.5Q341 470 359 470Q429 470 477.0 453.0Q525 436 554.0 407.0Q583 378 596.5 342.0Q610 306 610 269Q610 194 571 142Q542 103 496 78Q522 72 546 65Q614 44 661 20ZM197 397Q197 396 198 394Q198 386 198 377V328Q198 307 203.5 298.0Q209 289 223 289Q238 289 250.0 299.5Q262 310 270.0 325.0Q278 340 278 353Q278 364 272.0 368.0Q266 372 251 373Q220 377 201 394Q199 395 197 397Z"/><path transform="translate(661 0)" d="M66 0V510H-10V634H55Q40 655 25.0 680.0Q10 705 -3 730Q55 817 142.5 860.5Q230 904 343 904Q408 904 474.0 892.0Q540 880 609.0 848.0Q678 816 753 756L682 671Q613 716 557.5 739.5Q502 763 454.5 771.5Q407 780 362 780Q295 780 246.0 761.0Q197 742 172 712Q180 694 192.0 673.5Q204 653 217 634H298V510H221V0Z"/><path transform="translate(949 0)" d="M388 0Q354 50 309.0 87.0Q264 124 207.0 148.5Q150 173 78 185L20 331Q113 387 213 431Q303 471 389 495V510H-10V634H614V510H538V0ZM391 155Q390 164 389 174Q387 199 387 224V344Q352 334 320 320Q278 303 237 281Q226 275 215 269Q220 268 225 266Q260 254 295.0 233.0Q330 212 360 186Q377 171 391 155Z"/><path transform="translate(1553 0)" d="M376 0Q343 50 301.0 86.0Q259 122 204.5 146.0Q150 170 78 182L20 327Q112 382 208 426Q295 465 377 487V510H-10V634H825V510H526V484Q548 481 569 476Q632 462 682.5 433.0Q733 404 763.0 356.0Q793 308 793 239Q793 202 779.5 170.0Q766 138 737.5 118.5Q709 99 664 99Q620 99 590.0 124.0Q560 149 560 193Q560 233 586.0 254.5Q612 276 642 276Q653 276 663 274Q660 297 637 314Q610 333 561 343Q544 346 526 348V0ZM378 156Q378 165 377 174Q375 199 375 224V337Q347 328 318 316Q278 299 237 277Q227 271 216 265Q219 264 223 263Q257 251 290.0 231.0Q323 211 351 185Q366 171 378 156Z"/><path transform="translate(2368 0)" d="M298 634V510H221V0H66V447Q57 480 39.0 495.0Q21 510 -6 510H-10V634H9Q39 634 67 603Q71 598 75 592Q73 617 73 637V707H196L220 634Z"/><path transform="translate(2656 0)" d="M247 -3Q152 -3 108.0 53.0Q64 109 64 207V510H-10V634H357Q355 660 344 673Q330 687 293 687H229Q151 687 96.0 706.0Q41 725 12.5 764.0Q-16 803 -16 863Q-16 876 -14.5 889.0Q-13 902 -10 915L136 905Q135 898 134.0 890.5Q133 883 133 878Q133 845 152.5 831.5Q172 818 211 818H301Q361 818 406.5 798.0Q452 778 479 736Q503 696 505 634H572V510H219V191Q219 156 229.5 138.5Q240 121 266 121Q289 121 311.0 135.5Q333 150 350.0 172.5Q367 195 377 220Q381 231 384 241H383Q336 241 307.0 267.5Q278 294 278 335Q278 381 309.5 409.0Q341 437 392 437Q436 437 467.0 417.0Q498 397 513.5 363.0Q529 329 529 287Q529 229 508.0 176.5Q487 124 448.0 83.5Q409 43 357.5 20.0Q306 -3 247 -3Z"/></g>
+  <text x="82" y="370" font-size="34" font-weight="800" fill="#F5F5F4">The local-first AI video editor.</text>
+  <text x="82" y="414" font-size="23" font-weight="600" fill="#FACC15">AI runs on your device. Nothing is uploaded.</text>
+  <g font-size="20" font-weight="700" fill="#D6D3D1">
+    <text x="82" y="470">✓ Captions in 90+ languages   ✓ Edit by text</text>
+    <text x="82" y="506">✓ Smart cuts &amp; reframe   ✓ MCP for agents</text>
   </g>
-  <text x="82" y="572" font-size="22" font-weight="600" fill="#78716C">github.com/aniruddhaadak80/ChhobiCut</text>
-
-  <rect x="940" y="80" width="260" height="444" rx="38" fill="#050507" stroke="#3F3F46" stroke-width="2"/>
-  <g clip-path="url(#sclip)">
-    <rect x="952" y="92" width="236" height="420" fill="url(#sscreen)"/>
-    <circle cx="1070" cy="225" r="50" fill="#0B0B12" opacity="0.55"/>
-    <path d="M985 430 Q1070 285 1155 430 L1155 520 L985 520 Z" fill="#0B0B12" opacity="0.55"/>
-    <g text-anchor="middle" font-size="26" font-weight="900">
-      <text x="1070" y="350" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round">STOP</text>
-      <text x="1070" y="350" fill="#FFFFFF">STOP</text>
-      <text x="1070" y="388" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round">PAYING</text>
-      <text x="1070" y="388" fill="#FACC15">PAYING</text>
-    </g>
+  <text x="82" y="574" font-size="22" font-weight="600" fill="#78716C">aniruddhaadak80.github.io/ChhobiCut</text>
+  <g transform="translate(680 120)">
+  <rect width="560" height="400" rx="22" fill="#121019" stroke="#2A2733" stroke-width="2"/>
+  <circle cx="24" cy="22" r="5" fill="#3F3A4A"/><circle cx="42" cy="22" r="5" fill="#3F3A4A"/><circle cx="60" cy="22" r="5" fill="#3F3A4A"/>
+  <text x="280" y="27" font-size="13" font-weight="600" fill="#8B8695" text-anchor="middle">ChhobiCut · local · 0 bytes uploaded</text>
+  <rect x="20" y="44" width="330" height="186" rx="12" fill="url(#sscreen)"/>
+  <circle cx="185" cy="118" r="34" fill="#0B0B12" opacity="0.5"/><path d="M135 230 Q185 168 235 230 Z" fill="#0B0B12" opacity="0.5"/>
+  <g font-weight="900" text-anchor="middle">
+  <text x="118" y="196" font-size="22" fill="#FFFFFF" stroke="#0B0B12" stroke-width="5" paint-order="stroke">YOUR</text>
+  <text x="238" y="196" font-size="22" fill="#FACC15" stroke="#0B0B12" stroke-width="5" paint-order="stroke">FOOTAGE</text>
+  <text x="185" y="222" font-size="18" fill="#FFFFFF" stroke="#0B0B12" stroke-width="5" paint-order="stroke">STAYS HERE.</text>
   </g>
-  <rect x="1032" y="98" width="76" height="8" rx="4" fill="#050507"/>
+  <rect x="364" y="44" width="176" height="186" rx="12" fill="#1A1722" stroke="#2A2733"/>
+  <text x="378" y="66" font-size="11" font-weight="700" fill="#8B8695" letter-spacing="1.5">AGENT · MCP</text>
+  <rect x="378" y="78" width="148" height="40" rx="10" fill="#2A2733"/>
+  <text x="388" y="95" font-size="11.5" fill="#E7E5E4">cut the silences and</text><text x="388" y="110" font-size="11.5" fill="#E7E5E4">make it 9:16</text>
+  <rect x="378" y="126" width="148" height="56" rx="10" fill="url(#sh)" opacity="0.16"/>
+  <text x="388" y="144" font-size="11.5" fill="#FDE68A">✓ 14 cuts, −9.6 s</text><text x="388" y="159" font-size="11.5" fill="#FDE68A">✓ face-tracked 9:16</text><text x="388" y="174" font-size="11.5" fill="#FDE68A">✓ review before apply</text>
+  <text x="378" y="212" font-size="11" fill="#8B8695">Whisper · WebGPU · on device</text>
+  <rect x="20" y="246" width="520" height="138" rx="12" fill="#0E0C14" stroke="#2A2733"/>
+  <text x="32" y="275" font-size="11" font-weight="700" fill="#6B6675">V2</text>
+  <rect x="110" y="260" width="90" height="22" rx="5" fill="#7C3AED" opacity="0.9"/>
+  <rect x="300" y="260" width="70" height="22" rx="5" fill="#7C3AED" opacity="0.9"/>
+  <text x="32" y="305" font-size="11" font-weight="700" fill="#6B6675">V1</text>
+  <rect x="52" y="290" width="150" height="22" rx="5" fill="#F97316" opacity="0.9"/>
+  <rect x="212" y="290" width="64" height="22" rx="5" fill="#F97316" opacity="0.9"/>
+  <rect x="286" y="290" width="240" height="22" rx="5" fill="#F97316" opacity="0.9"/>
+  <text x="32" y="335" font-size="11" font-weight="700" fill="#6B6675">A1</text>
+  <rect x="52" y="320" width="474" height="22" rx="5" fill="#0EA5E9" opacity="0.9"/>
+  <rect x="56" y="331" width="4" height="2" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="65" y="330" width="4" height="4" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="74" y="329" width="4" height="6" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="83" y="328" width="4" height="8" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="92" y="327" width="4" height="10" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="101" y="326" width="4" height="12" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="110" y="325" width="4" height="14" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="119" y="324" width="4" height="16" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="128" y="323" width="4" height="18" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="137" y="331" width="4" height="2" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="146" y="330" width="4" height="4" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="155" y="329" width="4" height="6" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="164" y="328" width="4" height="8" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="173" y="327" width="4" height="10" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="182" y="326" width="4" height="12" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="191" y="325" width="4" height="14" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="200" y="324" width="4" height="16" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="209" y="323" width="4" height="18" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="218" y="331" width="4" height="2" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="227" y="330" width="4" height="4" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="236" y="329" width="4" height="6" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="245" y="328" width="4" height="8" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="254" y="327" width="4" height="10" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="263" y="326" width="4" height="12" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="272" y="325" width="4" height="14" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="281" y="324" width="4" height="16" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="290" y="323" width="4" height="18" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="299" y="331" width="4" height="2" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="308" y="330" width="4" height="4" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="317" y="329" width="4" height="6" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="326" y="328" width="4" height="8" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="335" y="327" width="4" height="10" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="344" y="326" width="4" height="12" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="353" y="325" width="4" height="14" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="362" y="324" width="4" height="16" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="371" y="323" width="4" height="18" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="380" y="331" width="4" height="2" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="389" y="330" width="4" height="4" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="398" y="329" width="4" height="6" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="407" y="328" width="4" height="8" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="416" y="327" width="4" height="10" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="425" y="326" width="4" height="12" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="434" y="325" width="4" height="14" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="443" y="324" width="4" height="16" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="452" y="323" width="4" height="18" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="461" y="331" width="4" height="2" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="470" y="330" width="4" height="4" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="479" y="329" width="4" height="6" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="488" y="328" width="4" height="8" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="497" y="327" width="4" height="10" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="506" y="326" width="4" height="12" rx="1" fill="#E0F2FE" opacity="0.7"/><rect x="515" y="325" width="4" height="14" rx="1" fill="#E0F2FE" opacity="0.7"/>
+  <text x="32" y="365" font-size="11" font-weight="700" fill="#6B6675">T</text>
+  <rect x="52" y="354" width="60" height="14" rx="5" fill="#FACC15" opacity="0.75"/>
+  <rect x="118" y="354" width="52" height="14" rx="5" fill="#FACC15" opacity="0.75"/>
+  <rect x="176" y="354" width="88" height="14" rx="5" fill="#FACC15" opacity="0.75"/>
+  <rect x="270" y="354" width="70" height="14" rx="5" fill="#FACC15" opacity="0.75"/>
+  <rect x="346" y="354" width="96" height="14" rx="5" fill="#FACC15" opacity="0.75"/>
+  <rect x="448" y="354" width="64" height="14" rx="5" fill="#FACC15" opacity="0.75"/>
+  <g><rect x="202" y="256" width="10" height="118" fill="#EF4444" opacity="0.35"/><rect x="276" y="256" width="10" height="118" fill="#EF4444" opacity="0.35"/></g>
+  <g><rect x="150" y="252" width="2.5" height="126" fill="#FACC15"/><path d="M144 250 h14 l-7 8 z" fill="#FACC15"/></g>
+  </g>
 </svg>

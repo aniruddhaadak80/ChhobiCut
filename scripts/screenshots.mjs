@@ -8,7 +8,7 @@ import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const PORT = 4188
+const PORT = Number(process.env.SCREENSHOT_PORT ?? 4188)
 const OUT = 'docs/assets/screenshots'
 mkdirSync(OUT, { recursive: true })
 process.env.NO_PROXY = 'localhost,127.0.0.1'
