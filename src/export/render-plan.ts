@@ -10,6 +10,7 @@ import type { SubCue } from '../ai/translate'
 import { reframeAt, type FxPlan } from '../ai/fx'
 import { drawBroll, type BrollFrameSource } from '../broll/render'
 import type { Broll } from '../broll/types'
+import { drawAiBadge, type AiBadge } from '../trust/badge'
 
 /** Everything needed to render the final video, independent of the UI. */
 export interface RenderPlan {
@@ -36,6 +37,8 @@ export interface RenderPlan {
   fx?: FxPlan
   /** B-roll clips with media (placeholders are dropped), drawn over the video under the captions. */
   broll?: Broll
+  /** Visible AI disclosure badge, drawn last (Content Credentials). */
+  badge?: AiBadge
 }
 
 export function planDuration(plan: RenderPlan): number {
@@ -103,6 +106,7 @@ export function composeFrame(
       })
     }
   }
+  if (plan.badge) drawAiBadge(ctx, plan.width, plan.height, plan.badge)
 }
 
 /**

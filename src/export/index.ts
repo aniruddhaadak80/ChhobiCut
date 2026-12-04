@@ -23,6 +23,9 @@ import { keptDuration } from '../engine/cutlist'
 import { applyCensorAudio, audioEffect, censoredIds, censorOf, censorRanges, maskCaptionWords } from '../censor'
 import { resolveBroll, type Broll } from '../broll/types'
 import { assetBlobsFor } from '../broll/assets'
+import { attachProvenance } from '../trust/project-manifest'
+import type { ProvenanceManifest } from '../trust/provenance'
+import { DEFAULT_BADGE_TEXT } from '../trust/badge'
 
 export type { ExportProgress, ExportProgressFn, ExportFormat, EncoderId } from './types'
 export { DEFAULT_EXPORT, DEFAULT_QUALITY, EXPORT_PRESETS, applyPreset, type ExportOptions, type ExportPreset, type ExportPresetId } from './presets'
@@ -78,6 +81,7 @@ export function buildPlan(p: Project, opts: ExportOptions): RenderPlan {
     overlays: hasOverlays(p.overlays) ? resolveOverlays(p.overlays) : undefined,
     fx: format === 'webm-overlay' ? undefined : fx,
     broll: format === 'webm-overlay' ? undefined : planBroll(p),
+    badge: opts.aiBadge ? { text: opts.aiBadgeText || DEFAULT_BADGE_TEXT } : undefined,
   }
 }
 
@@ -103,6 +107,8 @@ export interface ExportResult {
   /** Rendered in the export worker (true) or on the main thread. */
   worker: boolean
   stats: PipelineResult['stats']
+  /** Content Credentials: the manifest (also embedded in MP4 files when `embedded`). */
+  provenance?: { manifest: ProvenanceManifest; embedded: boolean }
 }
 
 function workerSupported(): boolean {
@@ -207,8 +213,21 @@ export async function exportVideo(p: Project, media: Blob, opts: ExportOptions, 
     }
     result = await runPipeline(job, media, onProgress, signal)
   }
+  let bytes: Uint8Array<ArrayBuffer> = new Uint8Array(result.buffer)
+  let provenance: ExportResult['provenance']
+  if (opts.provenance !== false) {
+    try {
+      const out = await attachProvenance(p, bytes, { title: `${p.name}.${EXTENSION[format]}`, format: MIME[format], badge: !!plan.badge })
+      bytes = out.bytes as Uint8Array<ArrayBuffer>
+      provenance = { manifest: out.manifest, embedded: out.embedded }
+    } catch (e) {
+      // Never fail an export over its credentials (e.g. no Web Crypto on plain http).
+      console.warn('[export] provenance skipped:', (e as Error).message)
+    }
+  }
   return {
-    blob: new Blob([result.buffer], { type: MIME[format] }),
+    provenance,
+    blob: new Blob([bytes], { type: MIME[format] }),
     encoder,
     format,
     mime: MIME[format],

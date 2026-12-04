@@ -1,6 +1,6 @@
 /** `chhobicut` command line. `runCli(argv)` is the testable entry; bin/ calls it with process.argv. */
 import { writeFile } from 'node:fs/promises'
-import { extname } from 'node:path'
+import { basename, extname } from 'node:path'
 import { parseArgs } from 'node:util'
 import { STYLE_CATEGORIES } from '../../../src/captions/presets'
 import type { StyleCategory } from '../../../src/captions/types'
@@ -15,6 +15,8 @@ import { listStyles } from './styles'
 import { exportSubtitles, isSubtitleFormat, SUBTITLE_FORMATS } from './subtitles'
 import { getTranscript, type TranscribeFileOptions } from './transcript'
 import { VERSION } from './version'
+import { CHAPTER_FORMATS, isTimelineFormat, TIMELINE_FORMATS, type ChapterFormat } from '../../../src/interop/index'
+import { checkProvenance, cliTools, exportChapters, exportTimeline, importTimeline, writeProvenance } from './interop'
 import type { WhisperRunner } from '../../../src/engine/pipeline'
 
 export interface CliIO {
@@ -34,7 +36,11 @@ Commands
   transcribe <media>          Transcribe with on-device Whisper → ChhobiCut JSON (or --format srt|vtt|ass)
   caption <video>             Burn animated captions into an MP4 (optionally reframe and cut)
   cut <media>                 Remove silences, filler words and bad takes (keeps the last take)
-  export <transcript|media>   Write subtitles: srt | vtt | ass | json
+  export <transcript|media>   Write subtitles (srt | vtt | ass | json), an NLE timeline
+                              (fcpxml | xmeml | edl | otio) or chapters
+  import <file.otio|file.edl> Read a cut list from Final Cut / Resolve / Premiere (OTIO or EDL);
+                              with -o video.mp4 and --media, render that cut
+  provenance <file>           Show and verify a file's Content Credentials
   styles [query]              List caption styles
   clips <transcript|media>    Find the best short-form clips
   mcp                         Start the MCP server on stdio (for Claude Desktop, Cursor, …)
@@ -46,18 +52,25 @@ Common options
   -l, --language <code>       Spoken language, e.g. en, hi, bn (auto-detected by default)
   -s, --style <id>            Caption style id (default hormozi; see \`chhobicut styles\`)
       --json                  Machine-readable JSON on stdout (progress stays on stderr)
+      --no-provenance         Do not attach Content Credentials to rendered files
   -q, --quiet                 No progress output
   -h, --help / -v, --version
 
 caption options
   --aspect <original|9:16|1:1|4:5|16:9>   --fit <fill|blur>   --resolution <px>   --position-y <0..1>
-  --cut-silences  --cut-fillers  --cut-bad-takes  --cut-all
+  --cut-silences  --cut-fillers  --cut-bad-takes  --cut-all  --ai-badge [text]
 
 cut options
   --no-silences  --no-fillers  --no-bad-takes  --min-gap <sec>  --pad <sec>  --dry-run
 
 export options
-  -f, --format <srt|vtt|ass|json>   --word-timestamps   (and the --cut-* flags to export the edited timeline)
+  -f, --format <srt|vtt|ass|json|fcpxml|xmeml|edl|otio|chapters>   --word-timestamps
+  --fps <rate> (timeline: 23.976 … 60, default the media's)   --aspect (timeline sequence size)
+  --chapter-format <youtube|vtt|ffmetadata|json> (default youtube)   --no-chapters (timeline markers)
+  (and the --cut-* flags to export the edited timeline)
+
+import options
+  --media <video>   --fps <rate> (EDL)   -o <plan.json | video.mp4>
 
 clips options
   --min <sec> (15)  --max <sec> (60)  --count <n> (5)
@@ -67,6 +80,9 @@ Examples
   chhobicut caption talk.mp4 -t talk.transcript.json -s beast --aspect 9:16 --cut-all
   chhobicut export talk.transcript.json -f srt -o talk.srt
   chhobicut cut talk.mp4 --dry-run --json
+  chhobicut export talk.mp4 -t talk.transcript.json -f fcpxml --cut-all -o talk.fcpxml
+  chhobicut import resolve-cut.otio --media talk.mp4 -o talk.recut.mp4
+  chhobicut provenance talk.captioned.mp4
 `
 
 const OPTIONS = {
@@ -99,6 +115,14 @@ const OPTIONS = {
   min: { type: 'string' },
   max: { type: 'string' },
   count: { type: 'string' },
+  fps: { type: 'string' },
+  media: { type: 'string' },
+  'chapter-format': { type: 'string' },
+  chapters: { type: 'boolean', default: true },
+  'ai-badge': { type: 'boolean' },
+  'badge-text': { type: 'string' },
+  provenance: { type: 'boolean', default: true },
+  sidecar: { type: 'string' },
 } as const
 
 export class UsageError extends Error {
@@ -109,6 +133,7 @@ export class UsageError extends Error {
 }
 
 const TRANSCRIPT_EXT = /\.(json|srt|vtt)$/i
+const VIDEO_EXT = /\.(mp4|mov|m4v|mkv|webm|m4a|mp3|wav)$/i
 
 function num(v: string | undefined, name: string, min = -Infinity, max = Infinity): number | undefined {
   if (v == null) return undefined
@@ -215,13 +240,25 @@ export async function runCli(argv: readonly string[], io: CliIO = defaultIO): Pr
           resolution: num(o.resolution, 'resolution', 144, 2160),
           brand: o['position-y'] != null ? { positionY: num(o['position-y'], 'position-y', 0, 1)! } : undefined,
           cuts: cutFlags(),
+          badge: o['ai-badge'] ? (o['badge-text'] ?? 'AI-edited') : undefined,
           onProgress: ({ frame, frames }) => {
             const pct = Math.floor((frame / frames) * 100)
             if (pct !== lastPct) log(`\rrender ${pct}%   ${frame === frames ? '\n' : ''}`)
             lastPct = pct
           },
         })
-        print(res, `Wrote ${res.output} (${res.width}x${res.height}, ${res.durationSec}s, style ${res.style})`)
+        const cred = o.provenance
+          ? await writeProvenance(out, {
+              source: input,
+              tools: cliTools({ model: o.transcript ? undefined : (tOpts().model ?? 'base'), transcript: true, cuts: cutFlags() }),
+              actions: [{ action: 'c2pa.edited', description: 'captions', parameters: { style: res.style } }],
+              badge: !!o['ai-badge'],
+            })
+          : null
+        print(
+          { ...res, provenance: cred ? { sidecar: cred.sidecar, embedded: cred.embedded } : null },
+          `Wrote ${res.output} (${res.width}x${res.height}, ${res.durationSec}s, style ${res.style})${cred ? `\nContent Credentials: ${cred.sidecar}` : ''}`,
+        )
         return 0
       }
       case 'cut': {
@@ -246,16 +283,56 @@ export async function runCli(argv: readonly string[], io: CliIO = defaultIO): Pr
           await writeFile(tOut, toJSON(editedTranscript(t, plan)))
           Object.assign(result, { output: out, transcript: tOut })
           human += `\nWrote ${out} and ${tOut}`
+          if (o.provenance) {
+            const cred = await writeProvenance(out, {
+              source: input,
+              tools: cliTools({ model: o.transcript ? undefined : (tOpts().model ?? 'base'), transcript: true, cuts: { silences: o.silences, fillers: o.fillers, badTakes: o['bad-takes'] } }),
+            })
+            Object.assign(result, { provenance: { sidecar: cred.sidecar, embedded: cred.embedded } })
+          }
         }
         print(result, human)
         return 0
       }
       case 'export': {
         const { media, transcript } = source(rest[0])
-        const fmt = o.format ?? (o.output ? extname(o.output).slice(1).toLowerCase() : 'srt')
-        if (!isSubtitleFormat(fmt)) throw new UsageError(`--format must be one of ${SUBTITLE_FORMATS.join(', ')}`)
-        let t = await load(media, transcript)
+        const ext = o.output ? extname(o.output).slice(1).toLowerCase() : ''
+        const fmt = o.format ?? (ext === 'xml' ? 'xmeml' : ext || 'srt')
+        const ALL = [...SUBTITLE_FORMATS, ...TIMELINE_FORMATS, 'chapters']
+        if (!isSubtitleFormat(fmt) && !isTimelineFormat(fmt) && fmt !== 'chapters') throw new UsageError(`--format must be one of ${ALL.join(', ')}`)
         const cuts = cutFlags()
+        if (isTimelineFormat(fmt)) {
+          // Words are only needed to cut (Whisper runs then) or for chapter markers (when a transcript is given).
+          const t = transcript || cuts ? await load(media, transcript) : undefined
+          const res = await exportTimeline({
+            format: fmt,
+            media: media ?? o.media,
+            transcript: t,
+            cuts,
+            fps: num(o.fps, 'fps', 1, 240),
+            aspect: oneOf<AspectId>(o.aspect, ASPECT_IDS, 'aspect'),
+            chapters: o.chapters,
+            name: basename(media ?? transcript ?? 'edit').replace(/\.transcript\.json$|\.[^.]+$/, ''),
+          })
+          if (o.output) {
+            await writeFile(o.output, res.content)
+            print({ format: fmt, output: o.output, clips: res.clips, durationSec: res.durationSec }, `Wrote ${o.output} (${res.clips} clips, ${res.durationSec}s)`)
+          } else if (json) print({ format: fmt, output: null, clips: res.clips, durationSec: res.durationSec, content: res.content }, '')
+          else io.stdout(res.content)
+          return 0
+        }
+        if (fmt === 'chapters') {
+          const cf = oneOf<ChapterFormat>(o['chapter-format'], CHAPTER_FORMATS, 'chapter-format') ?? 'youtube'
+          const t = await load(media, transcript)
+          const res = exportChapters(t, cf, cuts, basename(media ?? transcript ?? '').replace(/\.[^.]+$/, ''))
+          if (o.output) {
+            await writeFile(o.output, res.text)
+            print({ format: cf, output: o.output, chapters: res.chapters }, `Wrote ${o.output} (${res.chapters.length} chapters)`)
+          } else if (json) print({ format: cf, output: null, chapters: res.chapters, content: res.text }, '')
+          else io.stdout(res.text)
+          return 0
+        }
+        let t = await load(media, transcript)
         if (cuts) t = editedTranscript(t, planCuts(t, cuts))
         const content = exportSubtitles(t, fmt, { style: o.style, wordTimestamps: o['word-timestamps'] })
         if (o.output) {
@@ -281,6 +358,52 @@ export async function runCli(argv: readonly string[], io: CliIO = defaultIO): Pr
             : 'No clips found (try --min/--max)',
         )
         return 0
+      }
+      case 'import': {
+        const file = rest[0]
+        if (!file) throw new UsageError('import: give an .otio or .edl file')
+        const plan = await importTimeline(file, { media: o.media, fps: num(o.fps, 'fps', 1, 240) })
+        const result: Record<string, unknown> = { ...plan }
+        let human = `${plan.used} of ${plan.clips} clips from ${plan.format.toUpperCase()} "${plan.name}" → ${plan.kept.length} kept ranges`
+        for (const w of plan.warnings) human += `\n  note: ${w}`
+        if (o.output && VIDEO_EXT.test(o.output)) {
+          if (!o.media) throw new UsageError('import: --media <video> is needed to render the cut')
+          await cutMedia(o.media, o.output, plan.kept)
+          if (o.provenance) {
+            const cred = await writeProvenance(o.output, { source: o.media, tools: [], actions: [{ action: 'c2pa.edited', description: `cut list imported from ${basename(file)}`, parameters: { clips: plan.used } }] })
+            result.provenance = { sidecar: cred.sidecar, embedded: cred.embedded }
+          }
+          result.output = o.output
+          human += `\nWrote ${o.output}`
+        } else if (o.output) {
+          await writeFile(o.output, `${JSON.stringify({ kept: plan.kept, warnings: plan.warnings }, null, 2)}\n`)
+          result.output = o.output
+          human += `\nWrote ${o.output}`
+        }
+        print(result, human)
+        return 0
+      }
+      case 'provenance': {
+        const file = rest[0]
+        if (!file) throw new UsageError('provenance: give a file')
+        const c = await checkProvenance(file, o.sidecar)
+        if (!c.found) {
+          print({ found: false }, `No Content Credentials in ${file}`)
+          return 1
+        }
+        const m = c.manifest
+        const tools = m?.ai.tools.map((x) => `${x.model ?? x.tool} (${x.task}, ${x.runtime})`) ?? []
+        print(
+          { found: true, source: c.source, intact: c.intact ?? null, problems: c.problems, manifest: m },
+          [
+            `Content Credentials (${c.source}, ${m?.signature.status ?? 'unknown'}): ${m?.claim_generator ?? '?'}`,
+            `  ${c.intact === false ? 'MODIFIED after export' : c.intact ? 'intact (hash matches)' : 'no hash'}`,
+            `  AI used: ${m?.ai.used ? 'yes' : 'no'}${m?.ai.generative ? ' (generative)' : ''}`,
+            ...tools.map((x) => `  - ${x}`),
+            ...c.problems.map((p) => `  problem: ${p}`),
+          ].join('\n'),
+        )
+        return c.problems.length ? 1 : 0
       }
       case 'mcp':
         await startStdioServer()

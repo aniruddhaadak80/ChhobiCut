@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aniruddhaadak80/ChhobiCut/blob/main/docs/schemas/provenance-v1.schema.json",
+  "title": "ChhobiCut Content Credentials manifest (chhobicut.provenance/1)",
+  "description": "C2PA-style, unsigned provenance manifest written next to (and, for MP4, inside) every ChhobiCut export. Lists the AI tools and models that touched the edit.",
+  "type": "object",
+  "required": ["schema", "claim_generator", "claim_generator_info", "title", "format", "instance_id", "created", "ingredients", "assertions", "digital_source_type", "ai", "signature"],
+  "properties": {
+    "schema": { "const": "chhobicut.provenance/1" },
+    "claim_generator": { "type": "string", "pattern": "^ChhobiCut/\\d+\\.\\d+\\.\\d+" },
+    "claim_generator_info": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "object", "required": ["name", "version"], "properties": { "name": { "type": "string" }, "version": { "type": "string" } } }
+    },
+    "title": { "type": "string" },
+    "format": { "type": "string", "description": "MIME type of the export" },
+    "instance_id": { "type": "string", "pattern": "^xmp:iid:" },
+    "created": { "type": "string", "format": "date-time" },
+    "ingredients": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "relationship"],
+        "properties": { "title": { "type": "string" }, "format": { "type": "string" }, "relationship": { "enum": ["parentOf", "componentOf"] } }
+      }
+    },
+    "assertions": {
+      "type": "array",
+      "description": "Always contains a c2pa.actions.v2 assertion and an org.chhobicut.ai-disclosure assertion.",
+      "items": { "type": "object", "required": ["label", "data"], "properties": { "label": { "type": "string" }, "data": { "type": "object" } } }
+    },
+    "digital_source_type": {
+      "enum": [
+        "http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture",
+        "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicallyEnhanced",
+        "http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia",
+        "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
+      ]
+    },
+    "ai": {
+      "type": "object",
+      "required": ["used", "generative", "tools"],
+      "properties": {
+        "used": { "type": "boolean" },
+        "generative": { "type": "boolean" },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["tool", "task", "kind", "runtime"],
+            "properties": {
+              "tool": { "type": "string" },
+              "task": { "type": "string" },
+              "model": { "type": "string" },
+              "kind": { "enum": ["ai-model", "algorithmic"] },
+              "runtime": { "enum": ["local", "local-webgpu", "local-wasm", "cloud"] },
+              "generative": { "type": "boolean" },
+              "at": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "hash": {
+      "type": "object",
+      "required": ["alg", "value", "scope"],
+      "properties": {
+        "alg": { "const": "sha256" },
+        "value": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "scope": { "enum": ["file", "file-before-provenance-box"] }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "required": ["status", "note"],
+      "properties": { "status": { "const": "unsigned" }, "note": { "type": "string" } }
+    }
+  }
+}

@@ -9,6 +9,7 @@ import type { Broll } from '../broll/types'
 import type { CensorSettings } from '../censor'
 import { DEFAULT_REFRAME, type Reframe } from '../render/frame'
 import type { EditorWord } from '../timeline/edit'
+import type { AiToolUse } from '../trust/provenance'
 
 export interface MediaInfo {
   name: string
@@ -53,6 +54,8 @@ export interface Project {
   broll?: Broll
   /** Auto profanity censor (Cuts panel), with per-word overrides. */
   censor?: CensorSettings
+  /** AI tools and models that touched this edit (Content Credentials on export). */
+  aiLog?: AiToolUse[]
 }
 
 export const DEFAULT_CUTS: CutSettings = { silences: true, fillers: true, minGapSec: 0.5, padSec: 0.1 }

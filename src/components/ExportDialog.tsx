@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, FileText, Film, RefreshCcw, ShieldCheck } from 'lucide-react'
+import { BadgeCheck, Download, FileText, Film, RefreshCcw, ShieldCheck } from 'lucide-react'
 import {
   applyPreset,
   DEFAULT_EXPORT,
@@ -23,8 +23,11 @@ import { cx } from '../lib/cx'
 import { Button, Dialog, SectionLabel, Segmented, Slider, Toggle } from './ui'
 import { Confetti } from './Confetti'
 import { toast } from '../app/toast'
+import { InteropSection } from '../interop/ui/InteropSection'
+import { aiToolsFor } from '../trust/project-tools'
+import type { ProvenanceManifest } from '../trust/provenance'
 
-type Result = { url: string; blob: Blob; encoder: string; ms: number; format: ExportFormat; extension: string }
+type Result = { url: string; blob: Blob; encoder: string; ms: number; format: ExportFormat; extension: string; provenance?: { manifest: ProvenanceManifest; embedded: boolean } }
 
 /** Platform presets shown as cards (GIF and overlay are formats, picked below). */
 const PLATFORM_PRESETS: ExportPresetId[] = ['social-30', 'social-60', 'square', 'landscape']
@@ -41,7 +44,8 @@ export function ExportDialog() {
   const media = useProject((p) => p.media)
   const aspect = useProject((p) => p.reframe.aspect)
   const hasWords = useProject((p) => p.words.length > 0)
-  const [opts, setOpts] = useState<ExportOptions>(DEFAULT_EXPORT)
+  const [opts, setOpts] = useState<ExportOptions>({ ...DEFAULT_EXPORT, provenance: true, aiBadge: false })
+  const aiTools = useProject((p) => aiToolsFor(p).filter((x) => x.kind === 'ai-model').map((x) => x.model ?? x.tool).join(', '))
   const [preset, setPreset] = useState<ExportPresetId | null>(null)
   const format: ExportFormat = opts.format ?? 'mp4'
   /** Any manual change to a preset's settings turns it into a custom export. */
@@ -97,8 +101,8 @@ export function ExportDialog() {
     setStartedAt(t0)
     setNow(t0)
     try {
-      const { blob, encoder, format: f, extension } = await exportVideo(p, m.blob, opts, setProgress, abort.current.signal)
-      setResult({ blob, encoder, format: f, extension, url: URL.createObjectURL(blob), ms: performance.now() - t0 })
+      const { blob, encoder, format: f, extension, provenance } = await exportVideo(p, m.blob, { ...opts, aiBadgeText: t('trust.badge.text') }, setProgress, abort.current.signal)
+      setResult({ blob, encoder, format: f, extension, provenance, url: URL.createObjectURL(blob), ms: performance.now() - t0 })
       setCelebrate((n) => n + 1)
       toast(t('export.toast', { size: formatBytes(blob.size), s: ((performance.now() - t0) / 1000).toFixed(1) }), { kind: 'success' })
     } catch (e) {
@@ -196,6 +200,15 @@ export function ExportDialog() {
             <Button variant="primary" size="lg" onClick={() => downloadBlob(result.blob, `${safeFileName(name)}.${result.extension}`)} data-testid="download-mp4">
               <Download className="size-4" /> {t('export.download', { format: result.extension.toUpperCase() })}
             </Button>
+            {result.provenance && (
+              <Button
+                size="lg"
+                onClick={() => downloadBlob(new Blob([JSON.stringify(result.provenance!.manifest, null, 2)], { type: 'application/json' }), `${safeFileName(name)}.${result.extension}.c2pa.json`)}
+                data-testid="download-manifest"
+              >
+                <BadgeCheck className="size-4" /> {t('trust.downloadManifest')}
+              </Button>
+            )}
             <Button size="lg" variant="ghost" onClick={() => setResult(null)}>
               <RefreshCcw className="size-4" /> {t('export.again')}
             </Button>
@@ -285,6 +298,17 @@ export function ExportDialog() {
                 {format === 'gif' && <p className="mt-1 text-[11px] text-muted">{t('export.sizeGif')}</p>}
               </div>
               {format !== 'webm-overlay' && <Toggle label={t('export.burn')} checked={opts.captions} onChange={(v) => change({ captions: v })} />}
+              <div data-testid="export-trust">
+                <Toggle
+                  label={t('trust.credentials')}
+                  hint={aiTools ? t('trust.aiUsed', { tools: aiTools }) : t('trust.noAi')}
+                  checked={opts.provenance !== false}
+                  onChange={(v) => setOpts((o) => ({ ...o, provenance: v }))}
+                />
+                {format !== 'webm-overlay' && (
+                  <Toggle label={t('trust.badge')} hint={t('trust.badge.d')} checked={!!opts.aiBadge} onChange={(v) => setOpts((o) => ({ ...o, aiBadge: v }))} />
+                )}
+              </div>
               {format !== 'gif' && (
                 <div>
                   <div className="mb-1.5 text-[13px] text-muted">{t('export.encoder')}</div>
@@ -311,7 +335,8 @@ export function ExportDialog() {
             </Button>
             <p className="text-center text-xs text-muted">{t('export.noWatermark')}</p>
           </div>
-          <section className="sm:w-44 sm:border-l sm:border-line sm:pl-6">
+          <section className="space-y-5 sm:w-52 sm:border-l sm:border-line sm:pl-6">
+            <div>
             <SectionLabel>
               <FileText className="mr-1 inline size-3.5" /> {t('export.subtitles')}
             </SectionLabel>
@@ -322,6 +347,8 @@ export function ExportDialog() {
                 </Button>
               ))}
             </div>
+            </div>
+            <InteropSection fps={opts.fps} />
           </section>
         </div>
       )}

@@ -79,6 +79,15 @@ All tools return JSON text (and `structuredContent`). Failures come back as tool
 | `cut_silences` | `input`, `output?`, `transcript?`, `silences?`, `fillers?`, `bad_takes?` (all default true), `min_gap_sec?`, `pad_sec?`, `dry_run?` | The cut plan (stats, kept ranges, bad takes with text) and, unless `dry_run`, the trimmed media plus a re-timed transcript |
 | `export_subtitles` | `format` (srt/vtt/ass/json), `transcript?` or `input?`, `output?`, `style?`, `word_timestamps?`, `cut_*?` | The subtitle file content, also written to `output` when given |
 | `find_clips` | `transcript?` or `input?`, `min_sec?`, `max_sec?`, `max_clips?` | Ranked clips with start/end, score, hook line and reason |
+| `export_timeline` | `format` (fcpxml/xmeml/edl/otio), `input?`, `transcript?`, `output?`, `fps?`, `aspect?`, `chapters?`, `cut_*?` | Timeline for Final Cut, Resolve, Premiere or any NLE, with the cuts as clip events and chapter markers |
+| `export_chapters` | `format?` (youtube/vtt/ffmetadata/json), `transcript?` or `input?`, `output?`, `cut_*?` | Titled chapters and the file content |
+| `import_timeline` | `file` (.otio/.edl), `media?`, `fps?`, `output?` | Kept source ranges for `media`, warnings (re-ordered clips, other media); renders the cut when `output` is given |
+| `read_provenance` | `file`, `sidecar?` | Content Credentials: AI tools and models used, intact (hash) check, problems |
+
+`caption_video`, `cut_silences` and rendering `import_timeline` attach Content Credentials (embedded
+manifest + `.c2pa.json`; `caption_video` takes `provenance: false` to skip and `ai_badge: true` for a
+visible badge). Synthetic-likeness features (voice clone, face swap, avatar, lip-sync) are never
+exposed over MCP: they need the in-app consent dialog ([RESPONSIBLE_AI.md](RESPONSIBLE_AI.md)).
 
 Whisper is loaded once per model and kept for the life of the server, so repeated calls are fast.
 Pass `transcript` (the path `transcribe` returned) to skip transcription entirely.
