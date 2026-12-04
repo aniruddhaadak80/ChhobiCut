@@ -70,13 +70,38 @@ export function composeFrame(
   broll?: BrollFrameSource | null,
 ): void {
   if (plan.transparent) ctx.clearRect(0, 0, plan.width, plan.height)
-  else {
-    const reframe = reframeAt(plan.reframe, plan.fx, sourceTime, srcW, srcH, plan.width, plan.height)
-    drawVideoFrame(ctx, video, srcW, srcH, plan.width, plan.height, reframe)
-    if (plan.broll?.clips.length && broll)
-      drawBroll(ctx, { broll: plan.broll, frames: broll, time: sourceTime, kept: plan.kept, width: plan.width, height: plan.height, video, srcW, srcH, reframe })
-  }
+  else drawMainVideo(ctx, plan, video, srcW, srcH, sourceTime, broll)
   if (plan.captions) {
+    const total = planDuration(plan)
+    const edited = sourceToEditedTime(sourceTime, plan.kept) ?? 0
+    drawCaptionLayers(ctx, plan, sourceTime, total > 0 ? edited / total : 0)
+  }
+}
+
+/** The reframed main video (AI motion applied) with its B-roll, filling the plan's frame. */
+export function drawMainVideo(
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  plan: RenderPlan,
+  video: CanvasImageSource | null,
+  srcW: number,
+  srcH: number,
+  sourceTime: number,
+  broll?: BrollFrameSource | null,
+): void {
+  const reframe = reframeAt(plan.reframe, plan.fx, sourceTime, srcW, srcH, plan.width, plan.height)
+  drawVideoFrame(ctx, video, srcW, srcH, plan.width, plan.height, reframe)
+  if (plan.broll?.clips.length && broll)
+    drawBroll(ctx, { broll: plan.broll, frames: broll, time: sourceTime, kept: plan.kept, width: plan.width, height: plan.height, video, srcW, srcH, reframe })
+}
+
+/** Captions, the bilingual line and overlays at a main-video source time (`progress` drives the progress bar). */
+export function drawCaptionLayers(
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  plan: RenderPlan,
+  sourceTime: number | null,
+  progress: number,
+): void {
+  if (sourceTime !== null) {
     drawCaptions(ctx, {
       pages: plan.pages,
       time: sourceTime,
@@ -89,19 +114,17 @@ export function composeFrame(
     })
     if (plan.subtitles?.length)
       drawSubline(ctx, { cues: plan.subtitles, time: sourceTime, style: plan.style, brand: plan.brand, width: plan.width, height: plan.height })
-    if (plan.overlays) {
-      const total = planDuration(plan)
-      const edited = sourceToEditedTime(sourceTime, plan.kept) ?? 0
-      drawOverlays(ctx, {
-        overlays: plan.overlays,
-        time: sourceTime,
-        progress: total > 0 ? edited / total : 0,
-        style: plan.style,
-        brand: plan.brand,
-        width: plan.width,
-        height: plan.height,
-      })
-    }
+  }
+  if (plan.overlays) {
+    drawOverlays(ctx, {
+      overlays: plan.overlays,
+      time: sourceTime ?? -1,
+      progress,
+      style: plan.style,
+      brand: plan.brand,
+      width: plan.width,
+      height: plan.height,
+    })
   }
 }
 

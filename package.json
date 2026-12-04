@@ -74,7 +74,8 @@
     "lucide-react": "^1.87.0",
     "mediabunny": "^1.66.5",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -101,7 +102,6 @@
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
-    "workbox-window": "^7.4.1",
-    "zod": "^4.6.7"
+    "workbox-window": "^7.4.1"
   }
 }

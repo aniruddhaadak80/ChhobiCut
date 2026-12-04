@@ -11,6 +11,20 @@ let kept: TimeRange[] = []
 let skipCuts = true
 let raf = 0
 
+/** Another transport (the multi-track preview) can take over play/pause and seeking. */
+export interface Transport {
+  toggle(): void
+  play(): void
+  pause(): void
+  /** Seek to a main-video source time (transcript and caption clicks). */
+  seekSource(t: number): void
+  seekBy(delta: number): void
+}
+let transport: Transport | null = null
+export function setTransport(t: Transport | null): void {
+  transport = t
+}
+
 export function registerVideo(el: HTMLVideoElement | null): void {
   if (video === el) return
   cancelAnimationFrame(raf)
@@ -56,6 +70,7 @@ function loop() {
 }
 
 export function play(): void {
+  if (transport) return transport.play()
   if (!video) return
   if (skipCuts && kept.length) {
     const next = skipRemoved(video.currentTime, kept)
@@ -66,16 +81,19 @@ export function play(): void {
 }
 
 export function pause(): void {
+  if (transport) return transport.pause()
   video?.pause()
 }
 
 export function togglePlay(): void {
+  if (transport) return transport.toggle()
   if (!video) return
   if (video.paused) play()
   else pause()
 }
 
 export function seek(t: number): void {
+  if (transport) return transport.seekSource(t)
   const d = video?.duration || 0
   const clamped = Math.max(0, Math.min(d || t, t))
   if (video) video.currentTime = clamped
@@ -83,5 +101,6 @@ export function seek(t: number): void {
 }
 
 export function seekBy(delta: number): void {
+  if (transport) return transport.seekBy(delta)
   seek((video?.currentTime ?? uiStore.get().time) + delta)
 }
