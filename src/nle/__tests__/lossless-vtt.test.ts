@@ -13,6 +13,6 @@ describe('WebVTT chapter cue text', () => {
     const vtt = chaptersToVtt([{ start: 0, end: 5, title: 'One\n\nTwo --> 3' }])
     expect(vtt.startsWith('WEBVTT\n\n1\n')).toBe(true)
     expect(vtt).toContain('\nOne  Two → 3\n')
-    expect(vtt.match(/-->/g)).toHaveLength(1)
+    expect(vtt.split('-->').length - 1).toBe(1)
   })
 })
