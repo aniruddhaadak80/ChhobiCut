@@ -8,7 +8,7 @@ const CUT_LOWER = '-237.4,298.7 493.4,-26.7 656.1,338.7 -74.7,664.1'
 
 export function Logo({ size = 28, className }: { size?: number; className?: string }) {
   // Unique ids: the mark can appear several times on one page (header, footer).
-  const id = useId().replace(/:/g, '')
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const g = `cc-g-${id}`
   return (
     <svg viewBox="0 0 256 256" width={size} height={size} className={className} aria-hidden="true">
