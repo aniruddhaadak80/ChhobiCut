@@ -107,8 +107,8 @@ ChhobiCut makes five promises, and is honest about where each one stands today:
 | 🧠 **Local AI, zero API keys** | Whisper, translation, clip scoring and face tracking run in the browser on WebGPU or WebAssembly. Models download once, are cached by the service worker and then work offline. | ✅ Available |
 | 🤖 **Agent-native** | A `chhobicut` CLI and a stdio **MCP server** give Claude, Cursor or any MCP client the same engine: transcribe, cut, caption, find clips, export. On your machine. | ✅ Available |
 | 🇮🇳 **Indic-first** | The whole UI in English, বাংলা and हिन्दी, Noto fonts bundled for correct conjuncts, filler / censor / keyword rules for Bengali, Hindi, Hinglish and Banglish. | ✅ Available |
-| ✨ **Motion graphics** | 37 kinetic caption styles, title cards, progress bars, auto-zoom punch-ins, Ken Burns. Keyframes and HTML motion templates are next. | 🟡 Partly |
-| ⚡ **Lossless when it can be** | Trim, merge and remux without re-encoding, for instant rough cuts of long recordings at full quality. | 🚧 In development |
+| ✨ **Motion graphics** | 37 kinetic caption styles, title cards, progress bars, auto-zoom punch-ins, Ken Burns. Keyframes with easing live in the multi-track timeline; HTML motion templates are next. | 🟡 Partly |
+| ⚡ **Lossless when it can be** | Trim, merge and remux without re-encoding, for instant rough cuts of long recordings at full quality. | ✅ Available |
 
 ChhobiCut is **built on the [OpenCaptions](https://github.com/aniruddhaadak80/OpenCaptions) engine** (same author, MIT), which supplies the captioning, timing, rendering and export core. ChhobiCut grows it into a full editor.
 
@@ -132,12 +132,12 @@ ChhobiCut is **built on the [OpenCaptions](https://github.com/aniruddhaadak80/Op
 | 🇮🇳 **Languages** | English, বাংলা and हिन्दी UI and landing pages, self-hosted Noto Sans Bengali / Devanagari | ✅ |
 | 📴 **Offline & private** | Installable PWA; projects in IndexedDB; no accounts, analytics, cookies or third-party scripts | ✅ |
 | 📱 **Phones** | Bottom tab bar and draggable bottom sheets for every panel; light, dark or system theme | ✅ |
-| 🎞️ **Multi-track timeline** | Video / audio tracks, layers, keyframes, transitions, 16:9 and 9:16 sequences from one project, diffable JSON project file | 🚧 |
+| 🎞️ **Multi-track timeline** | Unlimited video / audio / text tracks as layers; move, trim, split, **ripple** and **snap**; track lock / mute / solo / hide; **keyframes** with easing; dissolve, dip, push, wipe and zoom **transitions**; 16:9 and 9:16 **sequences** in one project; undo / redo; one compositor for preview and export; versioned, diffable JSON project file ([docs](docs/NLE.md)) | ✅ |
 | 🧩 **Local agent panel** | In-app agent on WebLLM / transformers.js, Ollama or LM Studio (optional bring-your-own-key cloud), proposals you review before they apply | 🚧 |
 | 👁️ **Vision** | Semantic footage search, shot detection, highlights, a local critic that reviews renders | 🚧 |
 | 🎨 **Motion & grade** | HTML / canvas motion templates, kinetic type, named style packs, LUT (.cube) grading and scopes | 🚧 |
 | 🔁 **Interop & trust** | FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates | 🚧 |
-| ⚡ **Lossless mode** | Lossless trim, merge and remux | 🚧 |
+| ⚡ **Lossless mode** | LosslessCut-style trim, merge and remux without re-encoding (MP4 / MOV / MKV / WebM), keyframe warnings with snap-to-keyframe, chapter export (WebVTT, FFmetadata, YouTube) ([docs](docs/NLE.md#lossless-cut)) | ✅ |
 
 ✅ shipped on `main` · 🚧 being built now (see the [roadmap](#-roadmap)). The 🚧 rows are not available yet; this table is updated as each lands.
 
@@ -151,7 +151,7 @@ ChhobiCut studied 16 open-source video editing projects (README and licence read
 
 | Project | Licence | Runs as | Use with no install | AI with no API key / paid agent | Agent interface | Indic UI | Lossless cuts |
 |---|---|---|:-:|:-:|---|:-:|:-:|
-| **ChhobiCut** | **MIT** | **Browser PWA + Node CLI** | **✅** | **✅ WebGPU / WASM** | **CLI + MCP (stdio)** | **✅ bn · hi** | 🚧 |
+| **ChhobiCut** | **MIT** | **Browser PWA + Node CLI** | **✅** | **✅ WebGPU / WASM** | **CLI + MCP (stdio)** | **✅ bn · hi** | ✅ |
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | Apache-2.0 | Node CLI, desktop app, hosted | – | 🟡 local render; generation via HeyGen | Agent skills + CLI | – | – |
 | [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | AGPL-3.0 | Python, driven by a coding agent | – | 🟡 keys optional, more keys unlock more tools | Coding-agent pipelines | – | – |
 | [video-use](https://github.com/browser-use/video-use) | MIT | Python skill for coding agents | – | – needs an ElevenLabs key | Claude Code / Codex skill | – | – |
@@ -171,7 +171,7 @@ ChhobiCut studied 16 open-source video editing projects (README and licence read
 
 <sub>✅ yes · 🟡 partly · – no or not documented in the project's README · ? not stated · n/a not applicable. "Indic UI" means a Bengali or Hindi app interface; several projects translate their README into বাংলা or हिन्दी, which is not counted. Corrections welcome in an issue.</sub>
 
-**Where others are ahead today, honestly:** a real multi-track NLE with keyframes (OpenCut, FableCut, Timeline Studio, CartCut, OpenChatCut, Palmier Pro), lossless cutting (LosslessCut), generative video, voice and music (HyperFrames, OpenMontage, Palmier Pro, Timeline Studio), HTML motion graphics (HyperFrames, ghost-editor), native desktop apps and live human + agent co-editing (OpenFilm, Scarlet, FableCut), and NLE interchange exports (Pireel, Scarlet). Several of these are exactly what ChhobiCut is building next.
+**Where others are ahead today, honestly:** more mature multi-track editing (OpenCut, FableCut, Timeline Studio, CartCut, OpenChatCut, Palmier Pro) and a desktop-grade lossless cutter with every ffmpeg format (LosslessCut), generative video, voice and music (HyperFrames, OpenMontage, Palmier Pro, Timeline Studio), HTML motion graphics (HyperFrames, ghost-editor), native desktop apps and live human + agent co-editing (OpenFilm, Scarlet, FableCut), and NLE interchange exports (Pireel, Scarlet). Several of these are exactly what ChhobiCut is building next.
 
 **Where ChhobiCut leads:** it is the only one in this list that combines a no-install browser app, AI that needs no key, account or paid agent, an MCP server, and an interface in Bengali and Hindi, under MIT.
 
@@ -328,7 +328,7 @@ ChhobiCut is a static site. GitHub Pages (Settings → Pages → Source: **GitHu
 
 Being built now (wave 1, each in its own pull request):
 
-- [ ] 🎞️ **NLE core:** multi-track timeline (video / audio tracks, layers, keyframes, transitions), 16:9 + 9:16 sequences, diffable JSON project format, lossless trim / merge / remux
+- [x] 🎞️ **NLE core:** multi-track timeline (video / audio tracks, layers, keyframes, transitions), 16:9 + 9:16 sequences, diffable JSON project format, lossless trim / merge / remux
 - [ ] 🧩 **Local brain:** in-app agent panel on WebLLM / transformers.js (WebGPU), Ollama, LM Studio, optional OpenRouter key; reviewable proposals; the same tools over MCP
 - [ ] 👁️ **Vision:** semantic footage search (CLIP), shot detection, highlights, local critic of renders, subject-aware reframe that avoids captions
 - [ ] 🎨 **Motion & style:** HTML / canvas motion templates, kinetic type, named style packs, "edit mine like this", LUT grading and scopes

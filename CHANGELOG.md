@@ -16,6 +16,12 @@ ChhobiCut was seeded from the [OpenCaptions](https://github.com/aniruddhaadak80/
 * **pwa:** manifest name, description and categories describe the editor; maskable icon has its own safe-zone artwork
 * **docs:** README rewritten for ChhobiCut: feature table with status, honest comparison with 16 open-source AI video editors, architecture diagram, MCP / CLI quick start, roadmap; new ROADMAP and launch kit; CITATION and contributing guide describe the editor and its local-first and licence rules
 * **screenshots:** `scripts/screenshots.mjs` takes its preview port from `SCREENSHOT_PORT`; screenshots refreshed (dark, light and mobile)
+* **nle:** multi-track timeline (Tracks view under the preview): unlimited video, audio and text/overlay tracks; move (across tracks), trim, split, ripple trim / ripple delete, snapping to clip edges, markers and the playhead; linked video + audio; track lock / mute / solo / hide; keyframes for position, scale, rotation, opacity and volume with linear / ease / hold / cubic-bezier easing; dissolve, dip, push, wipe and zoom transitions (audio crossfades); undo/redo shared with the captions
+* **nle:** sequences (mixes) in one project, e.g. the 16:9 main and a 9:16 short sharing media and captions; the main edit is a clip whose length follows the transcript cuts, so captions, B-roll, auto-zoom and the censor travel with it
+* **nle:** preview/export parity: one evaluator and compositor (`src/nle/evaluate.ts`, `src/nle/compose.ts`) drive both the canvas preview and the MP4 / GIF / transparent-WebM export; sequence audio is mixed with volume keyframes, crossfades and mute/solo
+* **nle:** versioned, diffable project file (`*.chhobicut.json`): zod schema, stable ids, sorted keys, rounded numbers, one word / keyframe per line, step-by-step migrations (inherited v1 projects open as v2)
+* **nle:** Lossless cut: cut, merge and remux segments without re-encoding (Mediabunny packet copy, MP4 / MOV / MKV / WebM), keyframe-aware with a warning and snap-to-keyframe, segment list with chapter names, chapters export as WebVTT, FFmpeg metadata and YouTube timestamps
+* **nle:** public, pure timeline API (`src/nle/ops.ts`, `applyOp` / serialisable op log, standalone undo history) for the agent and MCP layers, documented in docs/NLE.md
 
 ### Bug Fixes
 
