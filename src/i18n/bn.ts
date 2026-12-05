@@ -1,6 +1,7 @@
 import type { Messages } from './en'
 import { nleBn } from './nle'
 import { dubBn } from '../dub/i18n'
+import { cleanupBn } from '../cleanup/i18n'
 import { motionBn } from '../motion/i18n/bn'
 import { beatBn } from '../beat/i18n'
 
@@ -8,6 +9,7 @@ import { beatBn } from '../beat/i18n'
 export const bn: Partial<Messages> = {
   ...nleBn,
   ...dubBn,
+  ...cleanupBn,
   'app.tagline': 'লোকাল-ফার্স্ট AI ভিডিও এডিটর।',
   'hero.eyebrow': 'ওপেন সোর্স · MIT · লোকাল-ফার্স্ট AI ভিডিও এডিটর',
   'hero.title.1': 'যে AI ভিডিও এডিটর',

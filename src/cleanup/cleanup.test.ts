@@ -124,7 +124,7 @@ function lecture(): Word[] {
 
 describe('detectChapters', () => {
   const words = lecture()
-  const chapters = detectChapters(words, { minChapterSec: 20, targetChapterSec: 40 })
+  const chapters = detectChapters(words, { minChapterSec: 15, targetChapterSec: 20 })
 
   it('finds the topic boundaries', () => {
     expect(chapters.length).toBe(4)
@@ -168,7 +168,7 @@ describe('detectChapters', () => {
 
 describe('LLM chapter titles', () => {
   const words = lecture()
-  const chapters = detectChapters(words, { minChapterSec: 20, targetChapterSec: 40 })
+  const chapters = detectChapters(words, { minChapterSec: 15, targetChapterSec: 20 })
 
   it('builds a bounded prompt', () => {
     const msgs = chapterTitlesPrompt(words, chapters, { language: 'bn' })
@@ -214,7 +214,7 @@ describe('YouTube kit', () => {
 
   it('builds titles, hashtags and a description with chapters', () => {
     const words = lecture()
-    const chapters = detectChapters(words, { minChapterSec: 20, targetChapterSec: 40 })
+    const chapters = detectChapters(words, { minChapterSec: 15, targetChapterSec: 20 })
     const kit = youtubeKit(words, chapters, { llmTitle: 'Make better videos at home', extraTags: ['chhobicut'] })
     expect(kit.titles[0]).toBe('Make better videos at home')
     expect(kit.titles.every((t) => t.length <= 100)).toBe(true)

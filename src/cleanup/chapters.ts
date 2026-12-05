@@ -9,10 +9,9 @@
  * LM Studio) or a BYOK cloud model can then rename the chapters via `chapterTitlesPrompt` +
  * `parseChapterTitles`; its output is validated, never trusted.
  */
-import { normalizeWord } from '../captions/emoji'
 import type { Word } from '../engine/types'
 import { STOPWORDS } from '../ai/lexicon'
-import { clampTitle, topTerms } from '../ai/metadata'
+import { clampTitle } from '../ai/metadata'
 import { joinText, splitSegments, type Segment } from '../ai/segments'
 
 export interface Chapter {
@@ -68,13 +67,26 @@ const TOPIC_CUES: readonly RegExp[] = [
   /^(ebar|ekhon|cholun|cholo|porer)\b/i,
 ]
 
+/** Cue and connective words that should never name a chapter. */
+const TITLE_STOP = new Set(
+  'next now first second third finally lastly okay alright today video guys welcome thanks thank let lets talk start part step thing things really just also going want ebar ekhon cholun porer এবার এখন চলুন চলো পরের প্রথম দ্বিতীয় শেষে अब चलिए चलो अगला दूसरा पहला'.split(' '),
+)
+
+/**
+ * Lowercase and strip punctuation, keeping combining marks: Bengali and Devanagari vowel signs
+ * are marks (\p{M}), and dropping them would turn "আলো" into "আল".
+ */
+export function normalizeTerm(text: string): string {
+  return text.normalize('NFC').toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '')
+}
+
 const r3 = (x: number) => Math.round(x * 1000) / 1000
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
 
 function contentTokens(words: readonly Word[], seg: Segment): string[] {
   const out: string[] = []
   for (let i = seg.from; i < seg.to; i++) {
-    const k = normalizeWord(words[i].text)
+    const k = normalizeTerm(words[i].text)
     if (k.length < 3 || /^\d+$/.test(k) || STOPWORDS.has(k) || INDIC_STOPWORDS.has(k)) continue
     // Light English stemming so "editing" and "edit" match.
     out.push(k.length > 5 && /^[a-z]+$/.test(k) ? k.replace(/(ing|ed|es|s)$/, '') : k)
@@ -128,9 +140,25 @@ function capitalize(s: string): string {
   return s ? s[0].toLocaleUpperCase() + s.slice(1) : s
 }
 
+/** Content words ranked by frequency × length (Indic-safe; display form keeps its marks). */
+export function chapterTerms(words: readonly Word[], n = 5): string[] {
+  const scores = new Map<string, number>()
+  const display = new Map<string, string>()
+  for (const w of words) {
+    const k = normalizeTerm(w.text)
+    if (k.length < 3 || /^\d+$/.test(k) || STOPWORDS.has(k) || INDIC_STOPWORDS.has(k) || TITLE_STOP.has(k)) continue
+    scores.set(k, (scores.get(k) ?? 0) + Math.min(2, [...k].length / 5))
+    if (!display.has(k)) display.set(k, w.text.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]+/gu, ''))
+  }
+  return [...scores.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, n)
+    .map(([k]) => display.get(k) ?? k)
+}
+
 /** Short rule-based title for a run of words. */
 export function ruleTitle(words: readonly Word[], spaced = true): { title: string; keywords: string[] } {
-  const keywords = topTerms(words, 6).filter((k) => !INDIC_STOPWORDS.has(normalizeWord(k)))
+  const keywords = chapterTerms(words, 5)
   let title: string
   if (keywords.length >= 2) title = `${capitalize(keywords[0])} & ${keywords[1]}`
   else if (keywords.length === 1) title = capitalize(keywords[0])
