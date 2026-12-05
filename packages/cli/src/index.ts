@@ -10,5 +10,7 @@ export { captionVideo, ASPECT_IDS, type CaptionVideoOptions, type CaptionVideoRe
 export { findClips, type ClipSummary, type FindClipsOptions } from './clips'
 export { probe, decodeAudio16k, MediaError, type MediaInfo } from './media'
 export { findBadTakes, type BadTake } from '../../../src/textedit/badtakes'
+export { analyzeFile, decodeMono, planMontageFiles, renderMontage, syncProjectFile } from './beats'
+export { detectBeats, beatSync, planMontage, buildMontage, type BeatAnalysis } from '../../../src/beat'
 export { createServer, startStdioServer } from './mcp'
 export { VERSION } from './version'
