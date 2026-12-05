@@ -1,7 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { tmpdir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { skipTour } from './helpers'
 
@@ -62,9 +60,11 @@ test('export dialog: NLE timelines, chapters and OTIO re-import download and app
   clip.source_range.duration.value = 25
   doc.tracks.children[0].children = [clip]
   doc.tracks.children = [doc.tracks.children[0]]
-  const file = join(tmpdir(), `cc-e2e-${Date.now()}.otio`)
-  writeFileSync(file, JSON.stringify(doc))
-  await page.getByTestId('interop-import-input').setInputFiles(file)
+  await page.getByTestId('interop-import-input').setInputFiles({
+    name: 'trimmed.otio',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(doc)),
+  })
   await expect(page.getByText(/Imported 1 clips/)).toBeVisible()
   expect(errors).toEqual([])
 })
