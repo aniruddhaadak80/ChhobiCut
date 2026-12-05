@@ -78,8 +78,6 @@ async function exportVideo(page: Page, format: VideoFormat) {
   if (format === 'gif') expect(bytes.subarray(0, 6).toString('ascii')).toBe('GIF89a')
   if (format === 'webm') expect(bytes.subarray(0, 4).toString('hex')).toBe('1a45dfa3')
   expect(file.suggestedFilename()).toMatch(new RegExp(`\\.${format}$`))
-  // Back to the settings for the next format.
-  await page.getByTestId('open-export').click({ trial: true }).catch(() => undefined)
 }
 
 for (const run of RUNS) {
@@ -145,10 +143,8 @@ for (const run of RUNS) {
         if (f === 'json') expect(() => JSON.parse(text)).not.toThrow()
       }
       for (const [i, f] of run.video.entries()) {
-        if (i > 0) {
-          await page.keyboard.press('Escape')
-          await page.getByTestId('open-export').click()
-        }
+        // Back from the result to the settings for the next format.
+        if (i > 0) await page.getByTestId('export-again').click()
         await exportVideo(page, f)
       }
       if (run.mobile) expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)

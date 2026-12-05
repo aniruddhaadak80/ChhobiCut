@@ -199,7 +199,7 @@ export function ExportDialog() {
             <Button variant="primary" size="lg" onClick={() => downloadBlob(result.blob, `${safeFileName(name)}.${result.extension}`)} data-testid="download-mp4">
               <Download className="size-4" /> {t('export.download', { format: result.extension.toUpperCase() })}
             </Button>
-            <Button size="lg" variant="ghost" onClick={() => setResult(null)}>
+            <Button size="lg" variant="ghost" onClick={() => setResult(null)} data-testid="export-again">
               <RefreshCcw className="size-4" /> {t('export.again')}
             </Button>
           </div>
