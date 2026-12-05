@@ -19,6 +19,8 @@ import { closeProject, importCaptionFile } from '../app/actions'
 import { getVideo, seekBy, togglePlay } from '../app/player'
 import { useEditorShortcuts } from '../app/shortcuts'
 import { useMediaQuery } from '../app/useMediaQuery'
+import { ErrorBoundary } from './ErrorBoundary'
+import { CrashTest } from '../resilience/CrashTest'
 import { useEdit } from '../app/useEdit'
 import { useT, type MessageKey } from '../i18n'
 import { formatTime } from '../lib/media'
@@ -69,7 +71,7 @@ export function Editor() {
   const onImport = () => importRef.current?.click()
   const onTranscribe = () => setUi({ dialog: 'transcribe' })
 
-  const panelBody = (p: Panel) =>
+  const panelInner = (p: Panel) =>
     p === 'style' ? (
       <StylePanel />
     ) : p === 'brand' ? (
@@ -87,6 +89,13 @@ export function Editor() {
     ) : (
       <AiPanel />
     )
+
+  const panelBody = (p: Panel) => (
+    <ErrorBoundary name={t(`editor.panel.${p}` as MessageKey)} resetKeys={[p]}>
+      <CrashTest part="panel" />
+      {panelInner(p)}
+    </ErrorBoundary>
+  )
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-bg">
@@ -124,11 +133,17 @@ export function Editor() {
             <div className="absolute left-1/2 top-1/3 size-[60%] -translate-x-1/2 rounded-full bg-sun/10 blur-[120px] dark:bg-ember/10" />
           </div>
           <div className="relative flex min-h-0 flex-1 flex-col p-3 sm:p-6">
-            {usesNle ? <NlePreview /> : <Preview skipCuts={skipCuts} />}
+            <ErrorBoundary name={t('crash.part.preview')} resetKeys={[usesNle]}>
+              <CrashTest part="preview" />
+              {usesNle ? <NlePreview /> : <Preview skipCuts={skipCuts} />}
+            </ErrorBoundary>
           </div>
           <PlayerBar skipCuts={skipCuts} setSkipCuts={setSkipCuts} />
           <TimelineSwitch />
-          {view === 'tracks' ? <TracksTimeline /> : <Timeline />}
+          <ErrorBoundary name={t('crash.part.timeline')} resetKeys={[view]}>
+            <CrashTest part="timeline" />
+            {view === 'tracks' ? <TracksTimeline /> : <Timeline />}
+          </ErrorBoundary>
         </main>
 
         {/* Right: transcript (desktop) */}
@@ -137,7 +152,9 @@ export function Editor() {
             <TranscriptHeader onImport={onImport} onTranscribe={onTranscribe} />
             {importError && <p className="mx-4 rounded-lg bg-cut/10 px-3 py-2 text-xs text-cut">{importError}</p>}
             <div className="min-h-0 flex-1">
-              <TranscriptBody onImport={onImport} onTranscribe={onTranscribe} />
+              <ErrorBoundary name={t('editor.transcript')}>
+                <TranscriptBody onImport={onImport} onTranscribe={onTranscribe} />
+              </ErrorBoundary>
             </div>
           </aside>
         ) : (
@@ -148,15 +165,21 @@ export function Editor() {
                 <TranscriptHeader onImport={onImport} onTranscribe={onTranscribe} />
                 {importError && <p className="mx-4 rounded-lg bg-cut/10 px-3 py-2 text-xs text-cut">{importError}</p>}
                 <div className="min-h-0 flex-1">
-                  <TranscriptBody onImport={onImport} onTranscribe={onTranscribe} />
+                  <ErrorBoundary name={t('editor.transcript')}>
+                <TranscriptBody onImport={onImport} onTranscribe={onTranscribe} />
+              </ErrorBoundary>
                 </div>
               </div>
             }
           />
         )}
       </div>
-      <TranscribeDialog />
-      <ExportDialog />
+      <ErrorBoundary name={t('editor.transcribe')}>
+        <TranscribeDialog />
+      </ErrorBoundary>
+      <ErrorBoundary name={t('crash.part.export')}>
+        <ExportDialog />
+      </ErrorBoundary>
       <ShortcutsDialog />
       <LosslessDialog />
       <Onboarding />

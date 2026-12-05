@@ -131,10 +131,24 @@ export function startAutosave(delay = 700): () => void {
     setStatus('saving')
     timer = setTimeout(save, delay)
   })
+  // Closing the tab, switching apps on a phone or the OS freezing the page used to drop the
+  // last edits still waiting on the debounce: write them straight away instead.
+  const onHide = () => save()
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') save()
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', onHide)
+    document.addEventListener('visibilitychange', onVisibility)
+  }
   return () => {
     clearTimeout(timer)
     if (flushPending === save) flushPending = null
     unsub()
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pagehide', onHide)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }
 }
 
