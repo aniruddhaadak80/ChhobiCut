@@ -3,6 +3,7 @@ import { nleEn } from './nle'
 import { dubEn } from '../dub/i18n'
 import { cleanupEn } from '../cleanup/i18n'
 import { motionEn } from '../motion/i18n/en'
+import { collabEn } from '../collab/i18n'
 import { beatEn } from '../beat/i18n'
 
 export const en = {
@@ -814,6 +815,7 @@ export const en = {
   'palette.brollSuggest': 'Suggest B-roll at key words',
   'palette.censor': 'Toggle profanity filter (bleep swear words)',
   ...motionEn,
+  ...collabEn,
   ...beatEn,
   'agent.open': 'Agent',
   'agent.pending': '{count} edits need review',

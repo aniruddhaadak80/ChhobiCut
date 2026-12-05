@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { ROUTES } from './src/seo/routes'
+import { DEFAULT_SIGNALING, parseSignalingList } from './src/collab/room'
 
 // BASE_PATH=/ChhobiCut/ for GitHub Pages, "/" (default) for Vercel / local.
 const base = process.env.BASE_PATH ?? '/'
@@ -28,11 +29,18 @@ const PAGE_PATHS = new RegExp(`^${escapeRe(base)}(?:${ROUTES.filter((r) => r.pat
  * - Trusted Types: every DOM XSS sink (innerHTML, script src, new Worker, ...) goes through the
  *   default policy in src/security/trusted-types.ts: HTML and script strings are refused, script
  *   URLs must be same-origin or blob:.
+ * - Live collaboration (src/collab) opens a WebSocket to its signaling server only: the public
+ *   y-webrtc server by default, or the servers in VITE_COLLAB_SIGNALING (self-hosting). The
+ *   signaling server relays encrypted offers only; edits flow peer-to-peer over WebRTC data
+ *   channels, which connect-src does not govern. See docs/COLLAB.md and SECURITY.md (T10).
  * frame-ancestors cannot be set from a meta tag; vercel.json sends X-Frame-Options: DENY instead.
  */
 function contentSecurityPolicy(): Plugin {
   const hfHosts = 'https://huggingface.co https://*.huggingface.co https://*.hf.co'
   const llmHosts = 'http://localhost:* http://127.0.0.1:* https://openrouter.ai https://api.openai.com https://generativelanguage.googleapis.com'
+  // Exact origins only (no wildcards); ws://localhost is allowed for a local signaling server.
+  const custom = parseSignalingList(process.env.VITE_COLLAB_SIGNALING)
+  const signaling = (custom.length ? custom : [...DEFAULT_SIGNALING]).map((u) => new URL(u).origin.replace(/^http/, 'ws')).join(' ')
   return {
     name: 'chhobicut-csp',
     apply: 'build',
@@ -60,7 +68,7 @@ function contentSecurityPolicy(): Plugin {
           "img-src 'self' data: blob:",
           "media-src 'self' data: blob:",
           "font-src 'self' data: blob:",
-          `connect-src 'self' data: blob: ${hfHosts} ${llmHosts}`,
+          `connect-src 'self' data: blob: ${hfHosts} ${llmHosts} ${signaling}`,
           "worker-src 'self' blob:",
           "manifest-src 'self'",
           "object-src 'none'",

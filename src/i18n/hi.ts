@@ -3,6 +3,7 @@ import { nleHi } from './nle'
 import { dubHi } from '../dub/i18n'
 import { cleanupHi } from '../cleanup/i18n'
 import { motionHi } from '../motion/i18n/hi'
+import { collabHi } from '../collab/i18n'
 import { beatHi } from '../beat/i18n'
 
 /** हिन्दी (Hindi). Missing keys fall back to English at runtime; src/i18n/i18n.test.ts fails until every key is translated. */
@@ -815,6 +816,7 @@ export const hi: Partial<Messages> = {
   'palette.brollSuggest': 'अहम शब्दों पर बी-रोल सुझाएँ',
   'palette.censor': 'अपशब्द फ़िल्टर चालू/बंद (गालियों पर बीप)',
   ...motionHi,
+  ...collabHi,
   ...beatHi,
   'agent.open': 'एजेंट',
   'agent.pending': '{count} एडिट रिव्यू के लिए बाकी',

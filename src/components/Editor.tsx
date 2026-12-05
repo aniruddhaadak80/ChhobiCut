@@ -53,6 +53,7 @@ import { TracksTimeline } from '../nle/ui/TracksTimeline'
 import { NlePreview } from '../nle/ui/NlePreview'
 import { LosslessDialog } from '../nle/ui/LosslessDialog'
 import { BeatSyncDialog } from '../nle/ui/BeatSyncDialog'
+import { CollabButton, CollabRoot, HistoryButton } from '../collab/ui/CollabUi'
 import { setNleUi, useNleUi, useSequenceDuration, useUsesNle } from '../nle/state'
 import { VoiceButton } from '../voice/VoiceButton'
 import { useVoiceShortcut } from '../voice/useVoiceShortcut'
@@ -189,6 +190,7 @@ export function Editor() {
       <LosslessDialog />
       <BeatSyncDialog />
       <ConsentDialog />
+      <CollabRoot />
       <Onboarding />
       <AgentDock />
     </div>
@@ -324,6 +326,8 @@ function TopBar() {
       <div className="ml-auto flex items-center gap-0.5">
         <AgentButton />
         <VoiceButton />
+        <CollabButton />
+        <HistoryButton />
         <IconButton label={t('common.undo')} onClick={undo} disabled={!canUndo}>
           <Undo2 className="size-4" />
         </IconButton>
