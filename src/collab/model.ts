@@ -95,14 +95,14 @@ function readCollection<T>(doc: Y.Doc, name: string): T[] {
     const v = map.get(id)
     if (v === undefined || v === null || typeof v !== 'object' || Array.isArray(v)) continue
     seen.add(id)
-    out.push({ ...(v as object), id } as T)
+    out.push({ ...(v as object), id } as unknown as T)
   }
   const strays = Array.from(map.keys())
     .filter((k) => !seen.has(k))
     .sort()
   for (const id of strays) {
     const v = map.get(id)
-    if (v && typeof v === 'object' && !Array.isArray(v)) out.push({ ...(v as object), id } as T)
+    if (v && typeof v === 'object' && !Array.isArray(v)) out.push({ ...(v as object), id } as unknown as T)
   }
   return out
 }
