@@ -5,6 +5,7 @@
  * a clip used in several projects is indexed once). Nothing is uploaded.
  */
 import { createStore as idbStore, get, set, del, keys } from 'idb-keyval'
+import { ALL_FORMATS, BlobSource, CanvasSink, Input } from 'mediabunny'
 import { getAssetBlob } from '../broll/assets'
 import { timelineOf } from '../nle/project'
 import type { MediaRef } from '../nle/schema'
@@ -156,32 +157,26 @@ async function imageFrames(blob: Blob): Promise<{ t: number; f: RgbaFrame }[]> {
   }
 }
 
+/** Decode frames with mediabunny (WebCodecs): no media element or object URL in the DOM. */
 async function videoFrames(blob: Blob, times: number[], signal?: AbortSignal): Promise<{ t: number; f: RgbaFrame }[]> {
-  const url = URL.createObjectURL(blob)
-  const v = document.createElement('video')
-  v.muted = true
-  v.preload = 'auto'
-  v.playsInline = true
-  v.src = url
+  const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS })
   try {
-    await new Promise<void>((res, rej) => {
-      v.onloadeddata = () => res()
-      v.onerror = () => rej(new Error('Could not decode this video'))
-    })
+    const track = await input.getPrimaryVideoTrack()
+    if (!track) throw new Error('This file has no video track')
+    const w = track.displayWidth || 320
+    const h = track.displayHeight || 180
+    const scale = Math.min(1, 336 / Math.max(w, h))
+    const sink = new CanvasSink(track, { width: Math.max(2, Math.round((w * scale) / 2) * 2), height: Math.max(2, Math.round((h * scale) / 2) * 2), poolSize: 2 })
     const out: { t: number; f: RgbaFrame }[] = []
-    for (const t of times) {
+    let i = 0
+    for await (const c of sink.canvasesAtTimestamps(times)) {
       if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
-      await new Promise<void>((res) => {
-        v.onseeked = () => res()
-        v.currentTime = t
-      })
-      out.push({ t, f: canvasFrame(v, v.videoWidth || 320, v.videoHeight || 180) })
+      const t = times[i++]
+      if (c) out.push({ t, f: canvasFrame(c.canvas, c.canvas.width, c.canvas.height) })
     }
     return out
   } finally {
-    v.removeAttribute('src')
-    v.load()
-    URL.revokeObjectURL(url)
+    input.dispose()
   }
 }
 

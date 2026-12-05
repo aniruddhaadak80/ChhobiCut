@@ -4,7 +4,7 @@
  * project's V2 track. The same pure ranking and planning code as the web app (src/footage).
  */
 import { createHash } from 'node:crypto'
-import { readFile, stat, writeFile } from 'node:fs/promises'
+import { open, stat, writeFile } from 'node:fs/promises'
 import { basename, extname, resolve } from 'node:path'
 import { loadEmbedder, type TransformersLike } from '../../../src/footage/embed'
 import { DEFAULT_FOOTAGE_MODEL, findFootageModel } from '../../../src/footage/models'
@@ -77,7 +77,7 @@ export async function indexFootage(o: IndexOptions): Promise<{ output: string; c
   const dim = findFootageModel(o.models.model)?.dim ?? 512
   let old: FootageIndex | null = null
   try {
-    const prev = parseFootage(await readFile(o.output, 'utf8'))
+    const prev = await readFootageIndex(o.output)
     if (prev.model === o.models.model) old = prev
   } catch {
     /* new index */
@@ -124,9 +124,14 @@ export async function indexFootage(o: IndexOptions): Promise<{ output: string; c
 }
 
 export async function readFootageIndex(path: string): Promise<FootageIndex> {
-  const st = await stat(path)
-  if (st.size > 80 * 1024 * 1024) throw new Error('Footage index is larger than 80 MB')
-  return parseFootage(await readFile(path, 'utf8'))
+  // One open handle for the size check and the read (no check-then-use race on the path).
+  const fh = await open(path, 'r')
+  try {
+    if ((await fh.stat()).size > 80 * 1024 * 1024) throw new Error('Footage index is larger than 80 MB')
+    return parseFootage(await fh.readFile('utf8'))
+  } finally {
+    await fh.close()
+  }
 }
 
 /** Embed texts (deduplicated, capped) into a footage context for the synchronous tools. */
