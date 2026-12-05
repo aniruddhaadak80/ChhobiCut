@@ -14,6 +14,7 @@ import type { WhisperRunner } from '../../../src/engine/pipeline'
 import { STYLE_CATEGORIES } from '../../../src/captions/presets'
 import { applyCalls, planRequest, projectFromTranscript, readProjectFile, renderEdit, toolList, writeProjectFile, zodShape } from './agent'
 import { TOOLS } from '../../../src/agent/tools'
+import { DEFAULT_FOOTAGE_MODEL } from '../../../src/footage/models'
 import type { Project } from '../../../src/state/project'
 import { analyzeFile, planMontageFiles, renderMontage, summarizeAnalysis, syncProjectFile } from './beats'
 import { findClips } from './clips'
@@ -23,6 +24,9 @@ import { TRANSITION_TYPES } from '../../../src/nle/schema'
 import { cutMedia, editedTranscript, planCuts } from './cuts'
 import { chaptersFor, planClean } from './publish'
 import { probe } from './media'
+import { brollQueries, footageContextFor, indexFootage, nodeFootageModels, readFootageIndex, type FootageModels } from './footage'
+import { FOOTAGE_LIMITS } from '../../../src/footage/types'
+import type { ToolContext } from '../../../src/agent/tools'
 import { ASPECT_IDS, captionVideo } from './render'
 import { listStyles } from './styles'
 import { exportSubtitles, SUBTITLE_FORMATS } from './subtitles'
@@ -41,6 +45,8 @@ export interface ServerOptions {
   dubModels?: DubModels
   /** ffmpeg / fetch overrides for the vision tools (tests). */
   vision?: Pick<NodeVisionOptions, 'runner' | 'fetchImpl'>
+  /** Footage embedding model override (tests inject a fake CLIP). */
+  footageModels?: FootageModels
 }
 
 type Json = Record<string, unknown>
@@ -313,19 +319,64 @@ export function createServer(opts: ServerOptions = {}): McpServer {
     async () => ok({ tools: toolList() }),
   )
 
+  const FOOTAGE_TOOLS = new Set(['find_footage', 'auto_broll'])
+  const footageArg = z.string().max(4096).describe('Footage index from `index_footage` (.footage.json): the local library to search')
+  let footageModels: FootageModels | null = opts.footageModels ?? null
+  const modelsFor = (model: string): FootageModels => {
+    if (!footageModels || footageModels.model !== model) footageModels = opts.footageModels ?? nodeFootageModels(defaultCacheDir(), model)
+    return footageModels
+  }
+
+  /** Load the index and embed what the call will search for (its query, or every transcript sentence). */
+  async function footageCtx(tool: string, a: Record<string, unknown>, project: Project): Promise<ToolContext> {
+    if (!FOOTAGE_TOOLS.has(tool)) return {}
+    if (typeof a.footage_index !== 'string') throw new Error('Give `footage_index`: build one with index_footage')
+    const index = await readFootageIndex(abs(a.footage_index))
+    const texts = tool === 'find_footage' ? [String(a.query ?? '')] : brollQueries(project)
+    return { footage: await footageContextFor(index, texts, modelsFor(index.model)) }
+  }
+
+  server.registerTool(
+    'index_footage',
+    {
+      title: 'Index a footage library',
+      description:
+        'Build a semantic index of local video/image files with on-device CLIP (frames every few seconds, nothing uploaded). Re-running reuses unchanged files. The index is what edit_find_footage and edit_auto_broll search.',
+      inputSchema: {
+        files: z.array(z.string().max(4096)).min(1).max(FOOTAGE_LIMITS.maxClips).describe('Video or image files of the library'),
+        output: z.string().max(4096).describe('Where to write the index (.footage.json)'),
+        interval_sec: z.number().min(0.5).max(60).optional().describe('Seconds between sampled frames (default 2)'),
+        max_frames: z.number().int().min(1).max(FOOTAGE_LIMITS.maxFramesPerClip).optional().describe('Most frames per clip (default 60)'),
+      },
+    },
+    async (a) => {
+      try {
+        const res = await indexFootage({ files: a.files.map(abs), output: abs(a.output), interval: a.interval_sec, maxFramesPerClip: a.max_frames, models: modelsFor(opts.footageModels?.model ?? DEFAULT_FOOTAGE_MODEL) })
+        return ok({ ...res })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
   for (const tool of TOOLS) {
     server.registerTool(
       `edit_${tool.name}`,
       {
         title: tool.name.replace(/_/g, ' '),
         description: `[${tool.role}] ${tool.description} Edits a ChhobiCut project file (non-destructive: the source video is never touched). Use dry_run to preview the before/after.`,
-        inputSchema: { ...projectArgs, ...zodShape(tool.parameters), dry_run: z.boolean().optional().describe('Only report the before/after, do not save') },
+        inputSchema: {
+          ...projectArgs,
+          ...zodShape(tool.parameters),
+          ...(FOOTAGE_TOOLS.has(tool.name) ? { footage_index: footageArg } : {}),
+          dry_run: z.boolean().optional().describe('Only report the before/after, do not save'),
+        },
       },
       async (a: Record<string, unknown>) => {
         try {
           const { path, project } = await openProject(a as { project?: string; input?: string; transcript?: string })
           const args = Object.fromEntries(Object.keys(tool.parameters.properties).filter((k) => a[k] !== undefined).map((k) => [k, a[k]]))
-          const res = applyCalls(project, [{ tool: tool.name, args: args as never }])
+          const res = applyCalls(project, [{ tool: tool.name, args: args as never }], await footageCtx(tool.name, a, project))
           if (res.errors.length) throw new Error(res.errors.join('; '))
           if (!a.dry_run) await writeProjectFile(path, res.project)
           return ok({ project: a.dry_run ? null : path, ...res.steps[0] })

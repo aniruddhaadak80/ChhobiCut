@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { diffStats, editStats, type StatChange } from '../../../src/agent/diff'
 import { planWithRules } from '../../../src/agent/planner/rules'
 import type { ObjectSchema, ParamSchema } from '../../../src/agent/schema'
-import { checkCall, runCall, TOOLS, type ToolCall } from '../../../src/agent/tools'
+import { checkCall, runCall, TOOLS, type ToolCall, type ToolContext } from '../../../src/agent/tools'
 import type { Transcript } from '../../../src/engine/types'
 import { createProject, type Project } from '../../../src/state/project'
 import { captionWords, keptRanges, removedRanges } from '../../../src/timeline/edit'
@@ -71,7 +71,7 @@ export interface AppliedStep {
 }
 
 /** Apply validated calls in order. Failed calls are reported, the rest still apply. */
-export function applyCalls(p: Project, calls: readonly ToolCall[]): { project: Project; steps: AppliedStep[]; errors: string[] } {
+export function applyCalls(p: Project, calls: readonly ToolCall[], ctx: ToolContext = {}): { project: Project; steps: AppliedStep[]; errors: string[] } {
   const steps: AppliedStep[] = []
   const errors: string[] = []
   let cur = p
@@ -83,7 +83,7 @@ export function applyCalls(p: Project, calls: readonly ToolCall[]): { project: P
     }
     try {
       const before = editStats(cur)
-      const res = runCall(cur, checked.call)
+      const res = runCall(cur, checked.call, ctx)
       steps.push({ tool: c.tool, args: checked.call.args, note: res.note, changes: diffStats(before, editStats(res.project)) })
       cur = res.project
     } catch (e) {
