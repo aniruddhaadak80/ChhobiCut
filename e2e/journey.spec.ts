@@ -162,15 +162,14 @@ test('crash restore: a killed tab offers the autosaved project back', async ({ p
   await page.getByTestId('file-input').setInputFiles('e2e/fixtures/tiny.mp4')
   await page.getByTestId('import-captions').setInputFiles('e2e/fixtures/tiny.srt')
   await expect(page.getByTestId('transcript')).toContainText('ChhobiCut')
-  // Let the debounced autosave land, then crash the renderer (no pagehide, like an OOM kill).
+  // Let the debounced autosave land (the tab is then treated as killed: no pagehide, like an OOM kill).
   await page.waitForTimeout(1500)
   expect(await page.evaluate(() => localStorage.getItem('cc:session'))).toContain('"id"')
-  // Snapshot storage (localStorage + IndexedDB) as the killed tab left it, then crash the renderer.
-  // Headless Chromium cannot open a new page in a context whose renderer crashed, so the
-  // "next start" runs in a fresh context seeded with that storage.
+  // Snapshot storage (localStorage + IndexedDB) exactly as a killed tab leaves it: no pagehide,
+  // no clean-exit flag. The "next start" runs in a fresh context seeded with that snapshot.
+  // (CDP Page.crash is not used: on CI's headless Chromium it tears down the browser context and
+  // the next newContext() hangs until the test times out.)
   const state = await context.storageState({ indexedDB: true })
-  const cdp = await context.newCDPSession(page)
-  await cdp.send('Page.crash').catch(() => undefined)
 
   const nextContext = await browser.newContext({ storageState: state, viewport: page.viewportSize() ?? undefined })
   const next = await nextContext.newPage()

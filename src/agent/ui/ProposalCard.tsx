@@ -29,13 +29,16 @@ function KeptBar({ kept, label }: { kept: TimeRange[]; label: string }) {
 export function ProposalCard({ p }: { p: Proposal }) {
   const t = useT()
   const title = t(`agent.tool.${p.tool}` as MessageKey)
+  const dimmed = p.status === 'rejected' || p.status === 'reverted'
   const showBars = p.before && p.after && p.changes.some((c) => c.key === 'length' || c.key === 'cuts')
   return (
     <article
       className={cx(
-        'rounded-2xl border bg-raised p-3 text-sm transition-opacity',
+        'rounded-2xl border p-3 text-sm transition-colors',
         p.status === 'pending' ? 'border-sun/50' : 'border-line',
-        (p.status === 'rejected' || p.status === 'reverted') && 'opacity-60',
+        // Rejected / reverted cards step back with a dashed outline on the plain surface instead of
+        // opacity: opacity-60 dropped muted text to ~3.5:1 (WCAG AA needs 4.5:1).
+        dimmed ? 'border-dashed bg-surface' : 'bg-raised',
       )}
       aria-label={title}
       data-testid="agent-proposal"
@@ -46,7 +49,7 @@ export function ProposalCard({ p }: { p: Proposal }) {
         <div className="min-w-0 flex-1">
           <h4 className="font-semibold leading-tight">{title}</h4>
           <p className="mt-0.5 text-[11px] text-muted">
-            <span className="rounded-full bg-surface px-1.5 py-0.5 font-medium">{t(`agent.role.${p.role}` as MessageKey)}</span>{' '}
+            <span className={cx('rounded-full px-1.5 py-0.5 font-medium', dimmed ? 'bg-raised' : 'bg-surface')}>{t(`agent.role.${p.role}` as MessageKey)}</span>{' '}
             {t('agent.review.by', { who: p.by === 'rules' ? t('agent.settings.rules') : p.by })}
           </p>
         </div>
@@ -54,7 +57,7 @@ export function ProposalCard({ p }: { p: Proposal }) {
           <span
             className={cx(
               'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium',
-              p.status === 'kept' ? 'bg-ok/15 text-ok' : p.status === 'failed' ? 'bg-cut/15 text-cut' : 'bg-surface text-muted',
+              p.status === 'kept' ? 'bg-ok/15 text-ok' : p.status === 'failed' ? 'bg-cut/15 text-cut' : 'bg-raised text-muted',
             )}
           >
             {t(`agent.review.${p.status}` as MessageKey)}
