@@ -36,7 +36,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:fuzz": "vitest run src/security/__tests__/fuzz.test.ts",
+    "test:fuzz": "vitest run src/security/__tests__/fuzz.test.ts src/security/__tests__/interop-fuzz.test.ts",
     "test:e2e": "playwright test",
     "test:cli": "vitest run -c packages/cli/vitest.config.ts",
     "build:cli": "node packages/cli/build.mjs",
