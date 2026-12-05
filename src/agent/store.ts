@@ -6,7 +6,7 @@
  * fields, so any kept proposal can later be reverted on its own without rewinding the rest.
  */
 import type { Project } from '../state/project'
-import { createStore, getProject, updateProject, useStore } from '../state/store'
+import { createStore, getProject, uiStore, updateProject, useStore } from '../state/store'
 import { getMedia } from '../state/media'
 import { currentEnergy } from '../ai/actions'
 import { detectProviders } from './providers'
@@ -16,6 +16,8 @@ import { diffStats, editStats, type EditStats, type StatChange } from './diff'
 import { loadSettings, saveSettings } from './settings'
 import { getTool, runCall, type Role, type ToolContext } from './tools'
 import type { Args } from './schema'
+import { describeRequest, isCritiqueRequest, runCritique, runDescribe, type VisionContext } from './inspect'
+import type { Issue } from '../vision/critic'
 
 export type ProposalStatus = 'pending' | 'kept' | 'rejected' | 'failed' | 'reverted'
 
@@ -44,7 +46,13 @@ export interface ChatEntry {
   who: 'user' | 'agent'
   text: string
   /** Agent replies: localized template instead of text. */
-  kind?: 'planned' | 'nothing' | 'no-project' | 'error'
+  kind?: 'planned' | 'nothing' | 'no-project' | 'error' | 'critique' | 'describe'
+  /** Frames the critic looked at, and whether faces could be checked. */
+  sampled?: number
+  facesChecked?: boolean
+  issues?: Issue[]
+  /** describe: output time label. */
+  at?: string
   count?: number
   rulesOnly?: boolean
   events?: SwarmEvent[]
@@ -63,6 +71,8 @@ export interface AgentState {
   progress: { stage: string; progress: number } | null
   /** Live role activity while busy. */
   activity: SwarmEvent[]
+  /** Model output streaming in right now (cleared when the role finishes). */
+  stream: { role: string; text: string } | null
 }
 
 export const agentStore = createStore<AgentState>({
@@ -76,6 +86,7 @@ export const agentStore = createStore<AgentState>({
   settingsOpen: false,
   progress: null,
   activity: [],
+  stream: null,
 })
 
 export function useAgent<S>(selector: (s: AgentState) => S): S {
@@ -152,6 +163,13 @@ export async function sendMessage(text: string, opts: { fetchImpl?: Parameters<t
     return
   }
   controller = new AbortController()
+  const describeAt = describeRequest(request, outputTime(project))
+  if (isCritiqueRequest(request) || describeAt !== null) {
+    await visionChat(request, project, replyId, describeAt, controller.signal)
+    controller = null
+    setAgent({ busy: false, progress: null, stream: null })
+    return
+  }
   try {
     const statuses = agentStore.get().statuses.length ? agentStore.get().statuses : await refreshProviders(opts.fetchImpl)
     const res = await runSwarm(request, project, {
@@ -159,8 +177,12 @@ export async function sendMessage(text: string, opts: { fetchImpl?: Parameters<t
       statuses,
       fetchImpl: opts.fetchImpl,
       signal: controller.signal,
-      onEvent: (e) => setAgent({ activity: [...agentStore.get().activity, e] }),
+      onEvent: (e) => setAgent({ activity: [...agentStore.get().activity, e], stream: null }),
       onProgress: (p) => setAgent({ progress: p }),
+      onToken: (role, text) => {
+        const cur = agentStore.get().stream
+        setAgent({ stream: { role, text: (cur?.role === role ? cur.text : '') + text } })
+      },
     })
     const ctx = toolContext()
     const fresh = getProject() ?? project
@@ -182,7 +204,51 @@ export async function sendMessage(text: string, opts: { fetchImpl?: Parameters<t
     setAgent({ messages: [...agentStore.get().messages, entry] })
   } finally {
     controller = null
-    setAgent({ busy: false, progress: null })
+    setAgent({ busy: false, progress: null, stream: null })
+  }
+}
+
+/** Playhead as output (edited) time, for "describe this frame". */
+function outputTime(p: Project): number {
+  const t = uiStore.get().time
+  const removed = p.autoCuts.filter((r) => r.end <= t).reduce((s, r) => s + (r.end - r.start), 0)
+  return Math.max(0, t - removed)
+}
+
+/** Overridable for tests: how the app gets its eyes. */
+let visionFactory: (signal: AbortSignal) => Promise<VisionContext & { close?(): void }> = async () => {
+  const { browserVision } = await import('../vision/browser')
+  const s = agentStore.get().settings
+  return browserVision({ ollamaUrl: s.ollamaUrl, allowBrowserVlm: s.browserConsent, onProgress: (p) => setAgent({ progress: p }) })
+}
+export function setVisionFactory(f: typeof visionFactory): void {
+  visionFactory = f
+}
+
+async function visionChat(request: string, project: Project, replyId: string, describeAt: number | null, signal: AbortSignal): Promise<void> {
+  let v: (VisionContext & { close?(): void }) | null = null
+  try {
+    v = await visionFactory(signal)
+    v.onProgress = (done, total) => setAgent({ progress: { stage: 'watch', progress: total ? done / total : 0 } })
+    if (describeAt !== null && !isCritiqueRequest(request)) {
+      const d = await runDescribe(project, { time_sec: describeAt, detail: /detail|বিস্তারিত|विस्तार/i.test(request) ? 'detailed' : 'short' }, v, signal)
+      setAgent({ messages: [...agentStore.get().messages, { id: replyId, who: 'agent', text: d.text, kind: 'describe', at: d.time }] })
+      return
+    }
+    const report = await runCritique(project, { samples: 16, vlm: !!v.review }, v, signal)
+    const ctx = toolContext()
+    const fresh = getProject() ?? project
+    const proposals = report.fixes.map((f) =>
+      preview(fresh, { tool: f.tool, args: f.args, reason: f.reason, role: getTool(f.tool)?.role ?? 'editor', by: `critic${report.vlm ? `+${report.vlm}` : ''}` }, replyId, ctx),
+    )
+    const useful = proposals.filter((p) => p.status === 'failed' || p.changes.length > 0)
+    const entry: ChatEntry = { id: replyId, who: 'agent', text: '', kind: 'critique', count: report.issues.length, sampled: report.sampled, facesChecked: report.facesChecked, issues: report.issues }
+    setAgent({ messages: [...agentStore.get().messages, entry], proposals: [...agentStore.get().proposals, ...useful] })
+  } catch (e) {
+    const entry: ChatEntry = { id: replyId, who: 'agent', text: signal.aborted ? '' : e instanceof Error ? e.message : String(e), kind: 'error' }
+    setAgent({ messages: [...agentStore.get().messages, entry] })
+  } finally {
+    v?.close?.()
   }
 }
 

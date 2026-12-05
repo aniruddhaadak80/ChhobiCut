@@ -70,6 +70,15 @@ export the edited timeline.
 
 Exit codes: `0` success, `1` failure (bad media, ffmpeg error, unknown style…), `2` usage error.
 
+### critique / describe
+
+```bash
+chhobicut critique talk.mp4 [--project talk.chhobicut.json] [--samples 16] [--vlm] [--apply] [--json]
+chhobicut describe talk.mp4 --at 12.5 [--detailed] [--vision-model moondream] [--ollama-url http://localhost:11434]
+```
+
+The vision critic reads frames with ffmpeg on this machine; `--vlm` and `describe` use a local Ollama vision model (localhost / LAN only). See [VISION.md](VISION.md).
+
 ## Examples
 
 ```bash

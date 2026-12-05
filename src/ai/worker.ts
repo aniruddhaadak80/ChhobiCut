@@ -3,7 +3,7 @@
  * LLM, via transformers.js. Separate from the Whisper worker so neither blocks the other
  * and each can be freed independently.
  */
-import { env, pipeline } from '@huggingface/transformers'
+import { env, pipeline, TextStreamer } from '@huggingface/transformers'
 import ortWasmMjs from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url'
 import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url'
 import type { Device, EngineProgress } from '../engine/types'
@@ -95,7 +95,18 @@ async function translate(req: Extract<AiRequest, { type: 'translate' }>): Promis
 async function generate(req: Extract<AiRequest, { type: 'generate' }>): Promise<string> {
   const { pipe } = await getGenerator(req.device, req.id, req.model ?? LLM_ID)
   ctx.postMessage({ id: req.id, type: 'progress', progress: { stage: 'generate', progress: 0 } })
-  const res = await pipe(req.messages, { max_new_tokens: req.maxNewTokens, do_sample: false })
+  const opts: Record<string, unknown> = { max_new_tokens: req.maxNewTokens, do_sample: false }
+  const tokenizer = (pipe as unknown as { tokenizer?: unknown }).tokenizer
+  if (req.stream && tokenizer) {
+    opts.streamer = new TextStreamer(tokenizer as never, {
+      skip_prompt: true,
+      skip_special_tokens: true,
+      callback_function: (text: string) => {
+        if (text) ctx.postMessage({ id: req.id, type: 'token', text })
+      },
+    })
+  }
+  const res = await pipe(req.messages, opts)
   const g = res[0]?.generated_text
   if (typeof g === 'string') return g
   return g?.[g.length - 1]?.content ?? ''
@@ -140,7 +151,8 @@ function isAiRequest(v: unknown): v is AiRequest {
     isChatMessages(v.messages) &&
     typeof v.maxNewTokens === 'number' &&
     Number.isFinite(v.maxNewTokens) &&
-    (v.model === undefined || isBrowserLlm(v.model))
+    (v.model === undefined || isBrowserLlm(v.model)) &&
+    (v.stream === undefined || typeof v.stream === 'boolean')
   )
 }
 

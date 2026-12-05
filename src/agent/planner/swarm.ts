@@ -49,6 +49,8 @@ export interface SwarmOptions {
   signal?: AbortSignal
   onEvent?: (e: SwarmEvent) => void
   onProgress?: (p: EngineProgress) => void
+  /** Model output as it streams; `role` changes when the next specialist starts. */
+  onToken?: (role: AgentRole, text: string) => void
 }
 
 const label = (c: ModelChoice | null) => (c ? `${c.provider}:${c.model}` : 'rules')
@@ -62,12 +64,12 @@ export function resolveRole(role: AgentRole, settings: AgentSettings, statuses: 
   return st?.available ? a : autoChoice(statuses, settings, role !== 'director')
 }
 
-function ask(choice: ModelChoice, messages: ChatMessage[], tools: OpenAiTool[] | undefined, o: SwarmOptions): Promise<ChatResponse> {
+function ask(role: AgentRole, choice: ModelChoice, messages: ChatMessage[], tools: OpenAiTool[] | undefined, o: SwarmOptions): Promise<ChatResponse> {
   const providers = o.providers ?? providerMap()
   const fetchImpl: FetchLike = o.fetchImpl ?? ((u, i) => fetch(u, i))
   return providers[choice.provider].chat(
     o.settings,
-    { model: choice.model, messages, tools: choice.provider === 'browser' ? undefined : tools, signal: o.signal, onProgress: o.onProgress, maxTokens: 400 },
+    { model: choice.model, messages, tools: choice.provider === 'browser' ? undefined : tools, signal: o.signal, onProgress: o.onProgress, onToken: o.onToken ? (t) => o.onToken!(role, t) : undefined, maxTokens: 400 },
     fetchImpl,
   )
 }
@@ -89,7 +91,7 @@ export async function runSwarm(request: string, project: Project | null, o: Swar
   if (director) {
     emit({ role: 'director', kind: 'start', by: label(director) })
     try {
-      const res = await ask(director, directorMessages({ request, project, roles: ROLE_DUTIES }), undefined, o)
+      const res = await ask('director', director, directorMessages({ request, project, roles: ROLE_DUTIES }), undefined, o)
       const plan = parseDirector(res.text, ROLES)
       if (!plan) throw new Error('no plan in the answer')
       reply = plan.reply
@@ -130,7 +132,7 @@ export async function runSwarm(request: string, project: Project | null, o: Swar
       emit({ role, kind: 'start', by: label(choice) })
       try {
         const ask_ = instruction === request ? request : `${instruction}\n(User asked: ${request})`
-        const res = await ask(choice, plannerMessages({ role, tools, request: ask_, project }), openAiTools(tools), o)
+        const res = await ask(role, choice, plannerMessages({ role, tools, request: ask_, project }), openAiTools(tools), o)
         const parsed = parsePlan(res, tools)
         if (!parsed.calls.length) throw new Error(parsed.errors[0] ?? 'no tool calls in the answer')
         got = parsed.calls

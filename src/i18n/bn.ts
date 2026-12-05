@@ -5,6 +5,7 @@ import { cleanupBn } from '../cleanup/i18n'
 import { motionBn } from '../motion/i18n/bn'
 import { collabBn } from '../collab/i18n'
 import { beatBn } from '../beat/i18n'
+import { visionBn } from '../vision/i18n'
 
 /** বাংলা (Bengali). Missing keys fall back to English at runtime; src/i18n/i18n.test.ts fails until every key is translated. */
 export const bn: Partial<Messages> = {
@@ -818,6 +819,7 @@ export const bn: Partial<Messages> = {
   ...motionBn,
   ...collabBn,
   ...beatBn,
+  ...visionBn,
   'agent.open': 'এজেন্ট',
   'agent.pending': '{count}টি এডিট রিভিউয়ের অপেক্ষায়',
   'agent.title': 'এডিট এজেন্ট',

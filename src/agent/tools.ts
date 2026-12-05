@@ -257,6 +257,29 @@ export const TOOLS: readonly AgentTool[] = [
     },
   },
   {
+    name: 'cut_range',
+    role: 'editor',
+    phase: 12,
+    description: 'Remove one stretch of the source video (e.g. black frames the critic found), in source seconds.',
+    parameters: obj(
+      {
+        start_sec: { type: 'number', description: 'Start of the stretch to remove, source seconds', minimum: 0, maximum: 86400 },
+        end_sec: { type: 'number', description: 'End of the stretch to remove, source seconds', minimum: 0, maximum: 86400 },
+      },
+      ['start_sec', 'end_sec'],
+    ),
+    touches: ['autoCuts', 'words'],
+    apply: (p, a) => {
+      const start = a.start_sec as number
+      const end = Math.min(a.end_sec as number, p.media?.duration ?? Infinity)
+      if (!(end - start >= 0.04)) throw new Error('end_sec must be after start_sec')
+      const before = editedDuration(p)
+      const words = p.words.map((w) => (w.start >= start - 0.01 && w.end <= end + 0.01 ? { ...w, cut: true } : w))
+      const next = { ...p, words, autoCuts: mergeRanges([...p.autoCuts, { start, end }]) }
+      return { project: next, note: `Removed ${fmt(start)}–${fmt(end)}: ${fmt(before)} → ${fmt(editedDuration(next))}` }
+    },
+  },
+  {
     name: 'restore_all_cuts',
     role: 'editor',
     phase: 5,

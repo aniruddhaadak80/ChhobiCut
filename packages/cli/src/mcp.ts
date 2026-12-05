@@ -30,6 +30,7 @@ import { createNodeRunner, defaultCacheDir, loadTranscript, transcribeFile } fro
 import { VERSION } from './version'
 import { CHAPTER_FORMATS, TIMELINE_FORMATS } from '../../../src/interop/index'
 import { checkProvenance, cliTools, exportChapters, exportTimeline, importTimeline, writeProvenance } from './interop'
+import { critiqueVideo, describeVideoFrame, type NodeVisionOptions } from './vision'
 
 export interface ServerOptions {
   /** Whisper backend factory (tests inject a fake). Runners are cached per model for the server's life. */
@@ -38,6 +39,8 @@ export interface ServerOptions {
   cwd?: string
   /** Dub model overrides (tests inject fakes). */
   dubModels?: DubModels
+  /** ffmpeg / fetch overrides for the vision tools (tests). */
+  vision?: Pick<NodeVisionOptions, 'runner' | 'fetchImpl'>
 }
 
 type Json = Record<string, unknown>
@@ -434,6 +437,69 @@ export function createServer(opts: ServerOptions = {}): McpServer {
         const res = applyCalls(project, calls)
         if (a.apply && res.steps.length) await writeProjectFile(path, res.project)
         return ok({ project: a.apply ? path : null, calls: calls.map(({ tool, args, reason }) => ({ tool, args, reason })), steps: res.steps, errors: res.errors })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  const visionArgs = {
+    input: z.string().describe('Source video'),
+    project: z.string().optional().describe('ChhobiCut project file: review the edit (cuts, captions, brand) instead of the raw video'),
+    ollama_url: z.string().optional().describe('Local Ollama URL for the vision model (localhost/LAN only, default http://localhost:11434)'),
+    vision_model: z.string().optional().describe('Ollama vision model (auto-detected: moondream, llava, qwen2.5vl, gemma3…)'),
+  }
+  const visionOpts = (a: { ollama_url?: string; vision_model?: string }): NodeVisionOptions => ({ ollamaUrl: a.ollama_url, ollamaModel: a.vision_model, ...opts.vision })
+
+  server.registerTool(
+    'critique',
+    {
+      title: 'Vision critic',
+      description:
+        'Watch sampled frames of a video or an edited project on this machine and flag black frames, jump cuts, captions covering faces, low caption contrast, shaky shots and off-brand colours, each with a timestamp and a suggested `edit_*` fix. Set apply (with project) to save the fixes.',
+      inputSchema: {
+        ...visionArgs,
+        samples: z.number().int().min(4).max(60).optional().describe('Frames to sample evenly (default 16)'),
+        vlm: z.boolean().optional().describe('Also ask the local vision-language model for notes'),
+        apply: z.boolean().optional().describe('Save the suggested fixes to the project file'),
+      },
+      annotations: { readOnlyHint: false },
+    },
+    async (a) => {
+      try {
+        const projectPath = a.project ? abs(a.project) : null
+        const project = projectPath ? await readProjectFile(projectPath) : null
+        const res = await critiqueVideo(abs(a.input), project, { samples: a.samples, vlm: a.vlm }, visionOpts(a))
+        let saved: string | null = null
+        if (a.apply) {
+          if (!projectPath) throw new Error('apply needs `project`')
+          const applied = applyCalls(res.project, res.fixes.map((f) => ({ tool: f.tool, args: f.args })))
+          await writeProjectFile(projectPath, applied.project)
+          saved = projectPath
+        }
+        return ok({ issues: res.issues as unknown as Json[], fixes: res.fixes as unknown as Json[], sampled: res.sampled, faces_checked: res.facesChecked, vlm: res.vlm, saved })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
+    'describe_frame',
+    {
+      title: 'Describe a frame',
+      description: 'Describe what is on screen at one moment (seconds of the edit when `project` is given) with a local Ollama vision model. The frame never leaves this machine.',
+      inputSchema: {
+        ...visionArgs,
+        time_sec: z.number().min(0).max(86400).describe('Moment to look at, seconds'),
+        detail: z.enum(['short', 'detailed']).optional(),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async (a) => {
+      try {
+        const project = a.project ? await readProjectFile(abs(a.project)) : null
+        return ok({ ...(await describeVideoFrame(abs(a.input), project, { time_sec: a.time_sec, detail: a.detail }, visionOpts(a))) })
       } catch (e) {
         return fail(e)
       }

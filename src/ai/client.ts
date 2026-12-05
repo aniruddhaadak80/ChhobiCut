@@ -7,7 +7,7 @@ import type { AiRequest, AiResponse, ChatMessage } from './protocol'
 import type { TranslationModel } from './translate'
 
 type Body = AiRequest extends infer R ? (R extends { id: number } ? Omit<R, 'id'> : never) : never
-type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void; onProgress?: ProgressCallback }
+type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void; onProgress?: ProgressCallback; onToken?: (text: string) => void }
 
 let worker: Worker | null = null
 let nextId = 1
@@ -21,6 +21,9 @@ function getWorker(): Worker {
     const p = pending.get(msg.id)
     if (!p) return
     if (msg.type === 'progress') p.onProgress?.(msg.progress)
+    else if (msg.type === 'token') {
+      if (typeof msg.text === 'string') p.onToken?.(msg.text)
+    }
     else {
       pending.delete(msg.id)
       if (msg.type === 'ok') p.resolve(msg.result)
@@ -37,11 +40,11 @@ function getWorker(): Worker {
   return worker
 }
 
-function call<T>(body: Body, onProgress?: ProgressCallback, signal?: AbortSignal): Promise<T> {
+function call<T>(body: Body, onProgress?: ProgressCallback, signal?: AbortSignal, onToken?: (text: string) => void): Promise<T> {
   if (signal?.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'))
   const id = nextId++
   return new Promise<T>((resolve, reject) => {
-    pending.set(id, { resolve: resolve as (v: unknown) => void, reject, onProgress })
+    pending.set(id, { resolve: resolve as (v: unknown) => void, reject, onProgress, onToken })
     signal?.addEventListener(
       'abort',
       () => {
@@ -65,12 +68,13 @@ export function translateTexts(model: TranslationModel, texts: string[], onProgr
 /** Run the small instruct LLM on a chat. Downloads it on first use. */
 export function generateText(
   messages: ChatMessage[],
-  opts: { device?: Device; maxNewTokens?: number; model?: string; onProgress?: ProgressCallback; signal?: AbortSignal } = {},
+  opts: { device?: Device; maxNewTokens?: number; model?: string; onProgress?: ProgressCallback; signal?: AbortSignal; onToken?: (text: string) => void } = {},
 ): Promise<string> {
   return call<string>(
-    { type: 'generate', device: opts.device ?? 'webgpu', messages, maxNewTokens: opts.maxNewTokens ?? 200, model: opts.model },
+    { type: 'generate', device: opts.device ?? 'webgpu', messages, maxNewTokens: opts.maxNewTokens ?? 200, model: opts.model, stream: !!opts.onToken },
     opts.onProgress,
     opts.signal,
+    opts.onToken,
   )
 }
 

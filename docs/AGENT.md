@@ -111,6 +111,10 @@ Local servers get the tools as native OpenAI `tools`; if a model rejects them (m
 do) the request is retried as plain chat and the agent reads JSON from the answer. The in-browser
 model always uses the JSON prompt.
 
+## Eyes: critique and describe_frame
+
+Two inspection tools look at the picture instead of changing it. *"Review my edit"* runs `critique` (black frames, jump cuts, captions over faces, low contrast, shake, off-brand colours) and queues its fixes here as normal proposals; *"describe the frame at 0:12"* runs `describe_frame` with a local vision model. While a model plans, its output streams token by token into the dock. Details in [VISION.md](VISION.md).
+
 ## Needs review
 
 - Each proposal shows its role, the model (or rules) that made it, the reason, and a

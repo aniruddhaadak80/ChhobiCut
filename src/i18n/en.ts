@@ -5,6 +5,7 @@ import { cleanupEn } from '../cleanup/i18n'
 import { motionEn } from '../motion/i18n/en'
 import { collabEn } from '../collab/i18n'
 import { beatEn } from '../beat/i18n'
+import { visionEn } from '../vision/i18n'
 
 export const en = {
   ...nleEn,
@@ -817,6 +818,7 @@ export const en = {
   ...motionEn,
   ...collabEn,
   ...beatEn,
+  ...visionEn,
   'agent.open': 'Agent',
   'agent.pending': '{count} edits need review',
   'agent.title': 'Edit agent',

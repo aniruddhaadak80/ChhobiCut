@@ -1,5 +1,4 @@
 /** Browser glue: dub the open project with on-device (or local Ollama) models. */
-import { translateTexts } from '../ai/client'
 import { pickTranslationModel } from '../ai/translate'
 import { downmix } from '../engine/audio'
 import type { EngineProgress } from '../engine/types'
@@ -47,6 +46,7 @@ export async function dubProject(o: DubProjectOptions): Promise<DubResult> {
       if (o.ollama) return ollamaTranslate(o.ollama, texts, src, tgt, { signal: o.signal, onProgress: (x) => o.onProgress({ stage: 'translate', progress: x }) })
       const model = pickTranslationModel(src, tgt)
       if (!model) throw new Error(`No on-device model for ${src} → ${tgt}`)
+      const { translateTexts } = await import('../ai/client')
       return translateTexts(model, texts, o.onProgress, o.signal)
     },
     synth: (text, voice) =>
