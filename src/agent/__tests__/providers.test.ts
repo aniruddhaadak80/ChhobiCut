@@ -52,7 +52,8 @@ describe('provider detection', () => {
     expect(byId(st, 'openai').available).toBe(false)
     const st2 = await detectProviders(settings({ allowCloud: true, keys: { openai: 'sk-test' } }), net, providers)
     expect(byId(st2, 'openai')).toMatchObject({ available: true, models: ['gpt-4o-mini'] })
-    expect(net.calls.some((u) => u.includes('openai.com'))).toBe(false)
+    expect(net.calls.some((u) => new URL(u).hostname === 'api.openai.com')).toBe(false)
+    expect(net.calls.every((u) => ['localhost', '127.0.0.1'].includes(new URL(u).hostname))).toBe(true)
   })
 
   it('in-browser model is available once cached or consented, 1.5B only with WebGPU', async () => {
