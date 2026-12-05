@@ -69,7 +69,11 @@ describe('undo tree', () => {
     expect(t.size).toBeLessThanOrEqual(10)
     const p = t.path(t.current)
     expect(p[0]).toBe(t.root)
-    expect(t.node(t.current)!.state).toBe(30)
+    // i = 30 is a multiple of 3: the last step undid 30 and branched to -30 next to it.
+    expect(t.node(t.current)!.state).toBe(-30)
+    expect(t.node(t.node(t.current)!.parent!)!.state).toBe(29)
+    // the whole current path survived pruning
+    expect(p.every((id) => t.node(id) !== undefined)).toBe(true)
   })
 })
 
