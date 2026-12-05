@@ -74,7 +74,7 @@ export interface NleUiState {
   snapping: boolean
   /** Pixels per second in the tracks view. */
   pps: number
-  dialog: null | 'lossless'
+  dialog: null | 'lossless' | 'beat'
 }
 
 export const nleUi = createStore<NleUiState>({ view: 'captions', selection: [], time: 0, playing: false, snapping: true, pps: 60, dialog: null })
