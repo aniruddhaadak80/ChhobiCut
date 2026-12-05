@@ -21,6 +21,7 @@ import { dubVideo, type DubModels } from './dub'
 import { DUB_LANGS } from '../../../src/dub/voices'
 import { TRANSITION_TYPES } from '../../../src/nle/schema'
 import { cutMedia, editedTranscript, planCuts } from './cuts'
+import { chaptersFor, planClean } from './publish'
 import { probe } from './media'
 import { ASPECT_IDS, captionVideo } from './render'
 import { listStyles } from './styles'
@@ -331,6 +332,92 @@ export function createServer(opts: ServerOptions = {}): McpServer {
       },
     )
   }
+
+  server.registerTool(
+    'clean_media',
+    {
+      title: 'Smart cleanup (fillers, pauses, retakes)',
+      description:
+        'Plan or render a smart cleanup: filler words (English, Bengali, Hindi, Hinglish: um, uh, matlab, mane, actually…), pauses longer than min_pause_sec, abandoned retakes (keeps the last take) and stutters. Every cut has an id; run with dry_run first, then pass ids to `skip` to keep those parts. Writes the trimmed media plus a re-timed transcript.',
+      inputSchema: {
+        input: z.string().max(4096).describe('Path to the source video or audio'),
+        output: z.string().max(4096).optional().describe('Output path (default <input>.clean.mp4)'),
+        transcript: transcriptArg,
+        fillers: z.boolean().optional().describe('Cut fillers (default true)'),
+        pauses: z.boolean().optional().describe('Cut long pauses (default true)'),
+        retakes: z.boolean().optional().describe('Cut abandoned attempts (default true)'),
+        repeats: z.boolean().optional().describe('Cut stutters and doubled words (default true)'),
+        min_pause_sec: z.number().min(0.15).max(5).optional().describe('Shortest pause to cut (default 0.6)'),
+        pad_sec: z.number().min(0).max(1).optional().describe('Breathing room kept around pause cuts (default 0.12)'),
+        extra_fillers: z.array(z.string().max(40)).max(50).optional().describe('More words to treat as fillers'),
+        skip: z.array(z.string().max(40)).max(2000).optional().describe('Cut ids from a dry run to keep in the edit'),
+        dry_run: z.boolean().optional().describe('Only return the plan, do not render'),
+        model,
+        language,
+      },
+    },
+    async (a) => {
+      try {
+        const t = await transcriptFor(a.input, a.transcript, a.model, a.language)
+        const plan = planClean(t, {
+          fillers: a.fillers,
+          pauses: a.pauses,
+          retakes: a.retakes,
+          repeats: a.repeats,
+          minPauseSec: a.min_pause_sec,
+          padSec: a.pad_sec,
+          extraFillers: a.extra_fillers,
+          skip: a.skip,
+        })
+        const result: Json = { stats: plan.stats, cuts: plan.cuts, kept: plan.kept }
+        if (!a.dry_run) {
+          const out = abs(a.output ?? siblingPath(a.input, `.clean${extname(a.input) || '.mp4'}`))
+          await cutMedia(abs(a.input), out, plan.kept)
+          const tOut = siblingPath(out, '.transcript.json')
+          await writeFile(tOut, toJSON(editedTranscript(t, plan)))
+          Object.assign(result, { output: out, transcript: tOut })
+        }
+        return ok(result)
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
+    'chapters',
+    {
+      title: 'Chapters + YouTube description',
+      description:
+        'Split a video into topic chapters (first at 0:00, YouTube rules checked) and build a YouTube kit: title ideas, a description with chapter timestamps, tags (<= 500 chars) and 3 hashtags. Pass the transcript of the final edit (e.g. from clean_media) so timestamps match. An optional local Ollama model names the chapters.',
+      inputSchema: {
+        input: z.string().max(4096).optional().describe('Path to the video or audio (transcribed when no transcript is given)'),
+        transcript: transcriptArg,
+        min_chapter_sec: z.number().min(10).max(600).optional().describe('Shortest chapter (default 30)'),
+        max_chapters: z.number().int().min(1).max(50).optional().describe('Most chapters (default 12)'),
+        tags: z.array(z.string().max(100)).max(50).optional().describe('Tags to always include first'),
+        ollama_model: z.string().max(200).optional().describe('Local Ollama model to name chapters, e.g. "qwen2.5:3b"'),
+        ollama_url: z.string().max(200).optional().describe('Ollama URL, localhost only (default http://localhost:11434)'),
+        model,
+        language,
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async (a) => {
+      try {
+        const t = await transcriptFor(a.input, a.transcript, a.model, a.language)
+        const res = await chaptersFor(t, {
+          minChapterSec: a.min_chapter_sec,
+          maxChapters: a.max_chapters,
+          extraTags: a.tags,
+          ollama: a.ollama_model ? { url: a.ollama_url ?? 'http://localhost:11434', model: a.ollama_model } : null,
+        })
+        return ok({ ...res })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
 
   server.registerTool(
     'plan_edit',
