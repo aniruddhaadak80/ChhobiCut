@@ -42,6 +42,8 @@ test('built app ships a strict CSP and runs with no violations', async ({ page }
   expect(csp).toContain("'wasm-unsafe-eval'")
   expect(csp).not.toContain("'unsafe-eval'")
   expect(csp).toContain("object-src 'none'")
+  expect(csp).toContain("require-trusted-types-for 'script'")
+  expect(csp).toContain('trusted-types default')
   await expect(page.getByTestId('dropzone')).toBeVisible()
 
   await page.getByTestId('file-input').setInputFiles('e2e/fixtures/tiny.mp4')
@@ -70,4 +72,49 @@ test('MediaPipe face tracking (main-thread WebAssembly) works under the CSP', as
   expect(await reported(page)).toEqual([])
   expect(violations).toEqual([])
   expect(errors).toEqual([])
+})
+
+test('Trusted Types refuse HTML, script text and foreign script URLs at every DOM sink', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.getByTestId('dropzone')).toBeVisible()
+  const result = await page.evaluate(() => {
+    const blocked = (fn: () => unknown) => {
+      try {
+        fn()
+        return false
+      } catch (e) {
+        return e instanceof TypeError
+      }
+    }
+    const div = document.createElement('div')
+    const payload = '<img src=x onerror="window.__pwned=1">'
+    const script = document.createElement('script')
+    const tt = (window as unknown as { trustedTypes?: { defaultPolicy?: unknown } }).trustedTypes
+    return {
+      defaultPolicy: !!tt?.defaultPolicy,
+      innerHTML: blocked(() => (div.innerHTML = payload)),
+      outerHTML: blocked(() => (document.createElement('p').appendChild(div).outerHTML = payload)),
+      insertAdjacentHTML: blocked(() => div.insertAdjacentHTML('beforeend', payload)),
+      srcdoc: blocked(() => document.createElement('iframe').setAttribute('srcdoc', payload)),
+      scriptText: blocked(() => (script.textContent = 'window.__pwned=1')),
+      foreignScript: blocked(() => (script.src = 'https://evil.example/x.js')),
+      foreignWorker: blocked(() => new Worker('https://evil.example/w.js')),
+      dataWorker: blocked(() => new Worker('data:text/javascript,postMessage(1)')),
+      sameOriginWorker: !blocked(() => new Worker(URL.createObjectURL(new Blob([''], { type: 'text/javascript' }))).terminate()),
+      pwned: (window as unknown as { __pwned?: number }).__pwned ?? 0,
+    }
+  })
+  expect(result).toEqual({
+    defaultPolicy: true,
+    innerHTML: true,
+    outerHTML: true,
+    insertAdjacentHTML: true,
+    srcdoc: true,
+    scriptText: true,
+    foreignScript: true,
+    foreignWorker: true,
+    dataWorker: true,
+    sameOriginWorker: true,
+    pwned: 0,
+  })
 })
