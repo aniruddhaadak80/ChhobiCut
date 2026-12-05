@@ -29,6 +29,9 @@ ChhobiCut was seeded from the [OpenCaptions](https://github.com/aniruddhaadak80/
 * **agent:** typed tool registry of 17 editor actions built on the existing engine (cut silences, remove fillers / bad takes, trim to length, caption style, highlights, emoji, position, censor, music, audio cleanup, SFX, reframe, auto-zoom, caption colours) with schema validation of every model output
 * **agent:** works with zero keys and zero models: rule planner for English, Bengali, Hindi and Hinglish (durations, negation, music moods, colours)
 * **mcp:** the agent's tool registry over MCP for Claude Code, Codex, Gemini CLI and others: `edit_tools`, `edit_<tool>` (17), `plan_edit` and `render_project` on `<video>.chhobicut.json` project files
+* **security:** Trusted Types enforced in the production build (`require-trusted-types-for 'script'`): a default policy, installed before any other module, refuses every HTML string and script text and allows script URLs only from the app's own origin or its `blob:` URLs, so workers, WebGPU / WebAssembly runtimes and the service worker keep working; CSP adds `frame-src 'none'`
+* **security:** SECURITY.md threat model (assets, STRIDE table per trust boundary, residual risks); README privacy table links to it
+* **ci:** `npm audit` must report zero known vulnerabilities at any severity (moderate `glob` / `minimatch` advisories under `workbox-build` fixed by an override to `glob` 15); CodeQL workflow gets a read-only top-level token; new `src/security/workflows.test.ts` fails if any action is not pinned to a full commit SHA, a workflow lacks a read-only top-level token, a write scope sits at workflow level, a checkout persists credentials or a run step interpolates untrusted event fields
 
 ### Resilience
 

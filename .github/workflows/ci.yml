@@ -31,8 +31,8 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Audit dependencies (high and critical)
-        run: npm audit --audit-level=high
+      - name: Audit dependencies (zero known vulnerabilities)
+        run: npm audit --audit-level=low
 
       # Expected package.json scripts: lint, typecheck, test, build
       - name: Lint
