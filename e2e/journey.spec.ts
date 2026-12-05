@@ -110,15 +110,21 @@ for (const run of RUNS) {
       await page.getByTestId('timeline-view-tracks').click()
       await expect(page.getByTestId('nle-tracks')).toBeVisible()
       const before = await page.getByTestId('nle-track').count()
+      // The ruler is 60 px per second at the default zoom; clicking it moves the playhead.
+      const ruler = (await page.getByTestId('nle-ruler').boundingBox())!
+      const seek = (seconds: number) => page.mouse.click(ruler.x + seconds * 60, ruler.y + ruler.height / 2)
+      // A new title lands at the playhead, so put it 1.5 s in: the lane before it stays empty.
+      await seek(1.5)
       await page.getByTestId('nle-add-text').click()
       await expect(page.getByTestId('nle-track')).toHaveCount(before + 1)
-      await expect(page.locator('[data-testid="nle-clip"][data-source="text"]')).toHaveCount(1)
+      const title = page.locator('[data-testid="nle-clip"][data-source="text"]')
+      await expect(title).toHaveCount(1)
+      expect(Number(await title.getAttribute('data-start'))).toBeGreaterThan(1)
       const mains = await page.locator('[data-testid="nle-clip"][data-source="main"]').count()
-      // Deselect the new title first (clicking an empty lane also moves the playhead), then put
-      // the playhead 1.5 s in on the ruler so the split lands inside the main clip.
-      await page.locator('[data-testid="nle-track"][data-kind="text"] [role="list"]').click({ position: { x: 5, y: 5 } })
-      const ruler = (await page.getByTestId('nle-ruler').boundingBox())!
-      await page.mouse.click(ruler.x + 90, ruler.y + ruler.height / 2)
+      // Deselect the new title by clicking an empty spot of its lane before it (this also moves the
+      // playhead), so the split applies to every track, then split the main edit at 1.5 s.
+      await page.locator('[data-testid="nle-track"][data-kind="text"] [role="list"]').click({ position: { x: 20, y: 5 } })
+      await seek(1.5)
       await page.getByTestId('nle-split').click()
       await expect.poll(() => page.locator('[data-testid="nle-clip"][data-source="main"]').count()).toBeGreaterThan(mains)
       await page.getByTestId('timeline-view-captions').click()
