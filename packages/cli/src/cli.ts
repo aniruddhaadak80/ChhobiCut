@@ -7,6 +7,8 @@ import type { StyleCategory } from '../../../src/captions/types'
 import { toJSON } from '../../../src/engine/exporters'
 import type { EngineProgress, ModelSize, Transcript } from '../../../src/engine/types'
 import type { AspectId } from '../../../src/render/frame'
+import { TRANSITION_TYPES } from '../../../src/nle/schema'
+import { analyzeFile, planMontageFiles, renderMontage, summarizeAnalysis, syncProjectFile } from './beats'
 import { findClips } from './clips'
 import { cutMedia, editedTranscript, planCuts, type CutOptions } from './cuts'
 import { siblingPath, startStdioServer } from './mcp'
@@ -37,6 +39,7 @@ Commands
   export <transcript|media>   Write subtitles: srt | vtt | ass | json
   styles [query]              List caption styles
   clips <transcript|media>    Find the best short-form clips
+  beat-sync <music>           Detect tempo + beats; snap a project to them or cut a highlight montage
   mcp                         Start the MCP server on stdio (for Claude Desktop, Cursor, …)
 
 Common options
@@ -62,11 +65,20 @@ export options
 clips options
   --min <sec> (15)  --max <sec> (60)  --count <n> (5)
 
+beat-sync options
+  --project <file.chhobicut.json>   Snap that project's active sequence to the beat (writes -o or <project>.beat.chhobicut.json)
+  --grid <beats|downbeats>  --max-shift <sec>  --offset <sec>  --no-markers  --no-snap
+  --transitions <retime|dissolve|dip|push|wipe|zoom>  --transition-beats <n>  --pulse
+  --montage <a.mp4,b.mp4,...>  --length <sec> (30)  --beats-per-shot <n> (4)  --order <chronological|energy>
+  --width <px> (1280)  --height <px> (720)  --dry-run (plan only)   --sensitivity <0..1>  --prefer-bpm <n>
+
 Examples
   chhobicut transcribe talk.mp4 -m tiny
   chhobicut caption talk.mp4 -t talk.transcript.json -s beast --aspect 9:16 --cut-all
   chhobicut export talk.transcript.json -f srt -o talk.srt
   chhobicut cut talk.mp4 --dry-run --json
+  chhobicut beat-sync song.mp3 --project edit.chhobicut.json --pulse --transitions dissolve
+  chhobicut beat-sync song.mp3 --montage a.mp4,b.mp4 --length 20 -o reel.mp4
 `
 
 const OPTIONS = {
@@ -99,6 +111,23 @@ const OPTIONS = {
   min: { type: 'string' },
   max: { type: 'string' },
   count: { type: 'string' },
+  project: { type: 'string' },
+  grid: { type: 'string' },
+  'max-shift': { type: 'string' },
+  offset: { type: 'string' },
+  markers: { type: 'boolean', default: true },
+  snap: { type: 'boolean', default: true },
+  transitions: { type: 'string' },
+  'transition-beats': { type: 'string' },
+  pulse: { type: 'boolean' },
+  montage: { type: 'string' },
+  length: { type: 'string' },
+  'beats-per-shot': { type: 'string' },
+  order: { type: 'string' },
+  width: { type: 'string' },
+  height: { type: 'string' },
+  sensitivity: { type: 'string' },
+  'prefer-bpm': { type: 'string' },
 } as const
 
 export class UsageError extends Error {
@@ -280,6 +309,50 @@ export async function runCli(argv: readonly string[], io: CliIO = defaultIO): Pr
             ? clips.map((c) => `${c.id}  ${c.start.toFixed(1)}–${c.end.toFixed(1)}s  score ${c.score}  "${c.hook}"\n    ${c.reason}`).join('\n')
             : 'No clips found (try --min/--max)',
         )
+        return 0
+      }
+      case 'beat-sync':
+      case 'beats': {
+        const music = rest[0]
+        if (!music) throw new UsageError('beat-sync: give a music or video file')
+        const grid = oneOf(o.grid, ['beats', 'downbeats'] as const, 'grid')
+        const trans = oneOf(o.transitions, ['retime', ...TRANSITION_TYPES] as const, 'transitions')
+        const order = oneOf(o.order, ['chronological', 'energy'] as const, 'order')
+        const syncOpts = {
+          grid,
+          maxShift: num(o['max-shift'], 'max-shift', 0.01, 10),
+          offset: num(o.offset, 'offset', -3600, 3600),
+          markers: o.markers,
+          snapCuts: o.snap,
+          transitions: trans === undefined ? (false as const) : trans === 'retime' ? ('retime' as const) : { add: trans },
+          transitionBeats: num(o['transition-beats'], 'transition-beats', 0.25, 16),
+          pulse: o.pulse,
+        }
+        const montageOpts = { targetDuration: num(o.length, 'length', 1, 600), beatsPerShot: num(o['beats-per-shot'], 'beats-per-shot', 1, 16), order }
+        const size = { width: num(o.width, 'width', 16, 3840), height: num(o.height, 'height', 16, 3840) }
+        const analysis = await analyzeFile(music, { sensitivity: num(o.sensitivity, 'sensitivity', 0, 1), preferBpm: num(o['prefer-bpm'], 'prefer-bpm', 40, 240) })
+        const result: Record<string, unknown> = { music, ...summarizeAnalysis(analysis) }
+        let human = analysis.bpm ? `${analysis.bpm} BPM (confidence ${analysis.confidence}), ${analysis.beats.length} beats, ${analysis.downbeats.length} bars` : 'No steady beat found'
+        if (o.project) {
+          const out = o.output ?? siblingPath(o.project.replace(/\.chhobicut\.json$/i, '.json'), '.beat.chhobicut.json')
+          const res = await syncProjectFile(o.project, out, analysis, syncOpts)
+          result.project = res
+          const r = res.report
+          human += `\nSnapped ${r.cutsSnapped} cuts, moved ${r.clipsMoved} clips, ${r.transitions} transitions, ${r.pulses} pops, ${r.markers} markers -> ${res.output}`
+        }
+        if (o.montage) {
+          const sources = o.montage.split(',').map((x) => x.trim()).filter(Boolean)
+          const plan = await planMontageFiles(analysis, { sources, ...montageOpts })
+          result.montage = plan
+          human += `\nMontage: ${plan.shots.length} shots, ${plan.duration}s from music ${plan.musicIn}s`
+          if (!o['dry-run']) {
+            const out = o.output && !o.project ? o.output : siblingPath(music, '.montage.mp4')
+            await renderMontage(plan, music, out, size)
+            result.output = out
+            human += ` -> ${out}`
+          }
+        }
+        print(result, human)
         return 0
       }
       case 'mcp':

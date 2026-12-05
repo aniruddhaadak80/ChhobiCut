@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import {
+  Music2,
   Eye,
   EyeOff,
   FileJson,
@@ -589,6 +590,7 @@ function Toolbar(props: {
       {tool('nle.zoomOut', <ZoomOut className="size-4" />, () => zoom(1 / 1.5))}
       {tool('nle.zoomIn', <ZoomIn className="size-4" />, () => zoom(1.5))}
       <span className="mx-1 h-5 w-px shrink-0 bg-line" />
+      {tool('beat.open', <Music2 className="size-4 text-sun" />, () => setNleUi({ dialog: 'beat' }), { 'data-testid': 'nle-open-beat' })}
       {tool('nle.lossless', <Scissors className="size-4 text-sun" />, () => setNleUi({ dialog: 'lossless' }), { 'data-testid': 'nle-open-lossless' })}
       {tool('nle.saveProject', <FileJson className="size-4" />, downloadProjectFile, { 'data-testid': 'nle-save-project' })}
       {tool('nle.openProject', <FolderOpen className="size-4" />, props.onOpenProject)}

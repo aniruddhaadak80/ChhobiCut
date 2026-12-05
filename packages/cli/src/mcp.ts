@@ -15,7 +15,9 @@ import { STYLE_CATEGORIES } from '../../../src/captions/presets'
 import { applyCalls, planRequest, projectFromTranscript, readProjectFile, renderEdit, toolList, writeProjectFile, zodShape } from './agent'
 import { TOOLS } from '../../../src/agent/tools'
 import type { Project } from '../../../src/state/project'
+import { analyzeFile, planMontageFiles, renderMontage, summarizeAnalysis, syncProjectFile } from './beats'
 import { findClips } from './clips'
+import { TRANSITION_TYPES } from '../../../src/nle/schema'
 import { cutMedia, editedTranscript, planCuts } from './cuts'
 import { probe } from './media'
 import { ASPECT_IDS, captionVideo } from './render'
@@ -357,6 +359,68 @@ export function createServer(opts: ServerOptions = {}): McpServer {
           edit,
         })
         return ok({ ...res })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
+    'beat_sync',
+    {
+      title: 'Beat sync and highlight montage',
+      description:
+        'Detect the tempo, beats and bars of a music (or any media) file on-device. Optionally snap a ChhobiCut project (.chhobicut.json) to the beat: cut points, transitions, text pops and beat markers. Optionally cut an energy-based highlight montage of video files to the music (planned, and rendered to MP4 unless dry_run).',
+      inputSchema: {
+        music: z.string().describe('Path to the music track (audio or video)'),
+        project: z.string().optional().describe('ChhobiCut project file to beat-sync (its active sequence)'),
+        project_output: z.string().optional().describe('Where to write the synced project (default <project>.beat.chhobicut.json)'),
+        grid: z.enum(['beats', 'downbeats']).optional().describe('Snap to every beat (default) or only to bar starts'),
+        offset_sec: z.number().min(-3600).max(3600).optional().describe('Where music time 0 sits on the sequence (default 0)'),
+        max_shift_sec: z.number().min(0.01).max(10).optional().describe('Farthest a cut may move (default half a beat)'),
+        markers: z.boolean().optional().describe('Add beat markers (default true)'),
+        snap_cuts: z.boolean().optional().describe('Move cuts and clip starts onto beats (default true)'),
+        transitions: z.enum(['retime', ...TRANSITION_TYPES] as [string, ...string[]]).optional().describe('retime existing transitions to the beat, or add this transition on every cut'),
+        transition_beats: z.number().min(0.25).max(16).optional().describe('Transition length in beats (default 1)'),
+        pulse: z.boolean().optional().describe('Scale pops on text clips on every beat'),
+        montage_sources: z.array(z.string()).max(50).optional().describe('Video files to cut a highlight montage from'),
+        length_sec: z.number().min(1).max(600).optional().describe('Montage length (default 30)'),
+        beats_per_shot: z.number().int().min(1).max(16).optional().describe('Beats per montage shot (default 4)'),
+        order: z.enum(['chronological', 'energy']).optional(),
+        output: z.string().optional().describe('Montage MP4 path (default <music>.montage.mp4)'),
+        width: z.number().int().min(16).max(3840).optional(),
+        height: z.number().int().min(16).max(3840).optional(),
+        dry_run: z.boolean().optional().describe('Plan the montage only, do not render'),
+        full: z.boolean().optional().describe('Return every beat time (default: the first 64)'),
+      },
+    },
+    async (a) => {
+      try {
+        const analysis = await analyzeFile(abs(a.music))
+        const result: Json = { music: abs(a.music), ...summarizeAnalysis(analysis, a.full) }
+        if (a.project) {
+          const out = abs(a.project_output ?? siblingPath(a.project.replace(/\.chhobicut\.json$/i, '.json'), '.beat.chhobicut.json'))
+          result.project = await syncProjectFile(abs(a.project), out, analysis, {
+            grid: a.grid,
+            offset: a.offset_sec,
+            maxShift: a.max_shift_sec,
+            markers: a.markers,
+            snapCuts: a.snap_cuts,
+            transitions: !a.transitions ? false : a.transitions === 'retime' ? 'retime' : { add: a.transitions as never },
+            transitionBeats: a.transition_beats,
+            pulse: a.pulse,
+          })
+        }
+        if (a.montage_sources?.length) {
+          const plan = await planMontageFiles(analysis, { sources: a.montage_sources.map(abs), targetDuration: a.length_sec, beatsPerShot: a.beats_per_shot, order: a.order })
+          result.montage = plan
+          if (!a.dry_run) {
+            const out = abs(a.output ?? siblingPath(a.music, '.montage.mp4'))
+            await renderMontage(plan, abs(a.music), out, { width: a.width, height: a.height })
+            result.output = out
+          }
+        }
+        return ok(result)
       } catch (e) {
         return fail(e)
       }

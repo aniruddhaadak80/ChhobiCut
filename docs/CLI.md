@@ -101,3 +101,12 @@ chhobicut clips talk.mp4 -t talk.transcript.json --min 20 --max 45 --count 3 --j
 - **Cuts are frame-accurate**, so `cut` and `caption --cut-*` re-encode (H.264 + AAC).
 - **Programmatic use:** `packages/cli/dist/index.mjs` exports `transcribeFile`, `captionVideo`,
   `planCuts`, `cutMedia`, `exportSubtitles`, `listStyles`, `findClips` and `createServer`.
+
+## beat-sync
+
+Detect the beat of a song on-device, snap a `.chhobicut.json` project to it (`--project`), or cut an energy-based highlight montage (`--montage a.mp4,b.mp4 --length 20`). See [BEAT_SYNC.md](BEAT_SYNC.md) for every option.
+
+```bash
+chhobicut beat-sync song.mp3 --project edit.chhobicut.json --pulse --transitions dissolve
+chhobicut beat-sync song.mp3 --montage a.mp4,b.mp4 --length 20 --beats-per-shot 2 -o reel.mp4
+```

@@ -141,6 +141,7 @@ ChhobiCut is **built on the [OpenCaptions](https://github.com/aniruddhaadak80/Op
 | 👁️ **Vision** | Semantic footage search, shot detection, highlights, a local critic that reviews renders | 🚧 |
 | 🎨 **Motion & grade** | Canvas motion graphics identical in preview and export (title cards, lower thirds, callouts, chapter bars, kinetic type, counters, stat cards, bar-chart race, Bengali / Hindi safe); **14 style packs** (Bollywood Masala, Kolkata Film Noir…); **"Edit mine like this"** matches a reference reel's pacing and look; `.cube` LUTs, camera-log presets, wheels, curves and WebGL waveform / vectorscope / histogram ([docs](docs/MOTION.md)) | ✅ |
 | 🔁 **Interop & trust** | FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates | 🚧 |
+| 🥁 **Beat-synced auto-cut** | On-device beat / tempo / bar detection (no upload, no GPL code): snap cuts, transitions and title pops to the beat with beat markers, or cut an energy-based highlight montage to a song; also `chhobicut beat-sync` and the `beat_sync` MCP tool ([docs](docs/BEAT_SYNC.md)) | ✅ |
 | ⚡ **Lossless mode** | LosslessCut-style trim, merge and remux without re-encoding (MP4 / MOV / MKV / WebM), keyframe warnings with snap-to-keyframe, chapter export (WebVTT, FFmetadata, YouTube) ([docs](docs/NLE.md#lossless-cut)) | ✅ |
 
 ✅ shipped on `main` · 🚧 being built now (see the [roadmap](#-roadmap)). The 🚧 rows are not available yet; this table is updated as each lands.

@@ -1,6 +1,7 @@
 import type { Messages } from './en'
 import { nleBn } from './nle'
 import { motionBn } from '../motion/i18n/bn'
+import { beatBn } from '../beat/i18n'
 
 /** বাংলা (Bengali). Missing keys fall back to English at runtime; src/i18n/i18n.test.ts fails until every key is translated. */
 export const bn: Partial<Messages> = {
@@ -714,6 +715,7 @@ export const bn: Partial<Messages> = {
   'palette.brollSuggest': 'গুরুত্বপূর্ণ শব্দে বি-রোল সাজেস্ট করুন',
   'palette.censor': 'অশ্লীল শব্দ ফিল্টার চালু/বন্ধ (গালাগালি বিপ)',
   ...motionBn,
+  ...beatBn,
   'agent.open': 'এজেন্ট',
   'agent.pending': '{count}টি এডিট রিভিউয়ের অপেক্ষায়',
   'agent.title': 'এডিট এজেন্ট',

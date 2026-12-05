@@ -10,6 +10,7 @@ ChhobiCut was seeded from the [OpenCaptions](https://github.com/aniruddhaadak80/
 
 ### Features
 
+* **beat:** beat-synced auto-cut: on-device tempo, beat, bar, onset and energy detection (own MIT spectral-flux + dynamic-programming tracker, Web Audio decode in a validated Web Worker); snap cuts, transitions, title pops and beat markers to the beat in one undo step; energy-based highlight montage to a music track; `chhobicut beat-sync` CLI and `beat_sync` MCP tool ([docs](docs/BEAT_SYNC.md))
 * **brand:** ChhobiCut (ছবিকাট) identity as a local-first AI video editor: new logo (the Bengali letter ছ sliced by a cut, from Noto Sans Bengali), favicon, PWA and Apple icons, a dedicated maskable icon and a 32 px PNG favicon fallback (`npm run icons`)
 * **brand:** new title, description, Open Graph / Twitter tags and JSON-LD (alternate name ছবিকাট, editor feature list, CLI / MCP) on the home page in English, Bengali and Hindi; regenerated Open Graph cards (`npm run og`), `og.jpg`, README hero and social preview art
 * **landing:** new hero ("The AI video editor that never uploads"), a "Five promises" section (local AI, agent-native, Indic-first, motion graphics, lossless) with an honest status per promise, editor-wide copy for the steps, features and call to action, and a "Built on the OpenCaptions engine" credit in the footer; all in English, Bengali and Hindi
