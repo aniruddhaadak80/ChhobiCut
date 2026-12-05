@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -9,7 +9,10 @@ function Bomb({ explode }: { explode: boolean }) {
 }
 
 describe('ErrorBoundary', () => {
-  afterEach(() => vi.restoreAllMocks())
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
 
   it('shows a friendly panel card and recovers on retry', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})

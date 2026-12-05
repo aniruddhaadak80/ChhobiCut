@@ -37,6 +37,7 @@ describe('crash-restore session marker', () => {
     window.dispatchEvent(new Event('pagehide'))
     expect(readMarker()).toBeNull()
     stop()
+    loadProject(null)
     // Simulate a crash: the marker survives because no pagehide ran.
     localStorage.setItem('cc:session', JSON.stringify({ id: p.id, name: 'Talk', at: Date.now() }))
     __resetSessionForTests()
