@@ -6,6 +6,9 @@ import { isBeatRequest, type BeatResponse } from './protocol'
 const scope = self as unknown as DedicatedWorkerGlobalScope
 
 scope.onmessage = (e: MessageEvent<unknown>) => {
+  // Only the page that spawned this worker may drive it.
+  const origin = e.origin
+  if (origin !== '' && origin !== self.location.origin) return
   const m = e.data
   if (!isBeatRequest(m)) return
   let res: BeatResponse
