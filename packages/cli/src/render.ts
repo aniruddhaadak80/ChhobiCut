@@ -41,6 +41,8 @@ export interface CaptionVideoOptions {
    * caption-visible words in source time, per-word meta and framing. Overrides `cuts`.
    */
   edit?: { kept: TimeRange[]; words: Word[]; meta?: Record<string, WordMeta>; reframe?: Partial<Reframe> }
+  /** Burn a visible AI-disclosure badge with this text (e.g. "AI-edited"). */
+  badge?: string
   onProgress?: (p: { frame: number; frames: number }) => void
 }
 
@@ -143,6 +145,7 @@ export async function captionVideo(opts: CaptionVideoOptions): Promise<CaptionVi
     reframe: { ...DEFAULT_REFRAME, ...opts.edit?.reframe, aspect, fit: opts.fit ?? opts.edit?.reframe?.fit ?? 'fill' },
     language: opts.transcript.language,
     captions: true,
+    badge: opts.badge ? { text: opts.badge } : undefined,
   }
   const frames = frameCount(plan)
 

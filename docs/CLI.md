@@ -35,7 +35,9 @@ Once it is published, `npx chhobicut <command>` will work with no clone.
 | `transcribe <media>` | Whisper transcription with word timestamps and filler marking → ChhobiCut JSON (or `--format srt\|vtt\|ass\|txt`) |
 | `caption <video>` | Burn animated captions into an MP4. Can reframe (`--aspect 9:16`) and cut silences, fillers and bad takes in the same pass |
 | `cut <media>` | Remove pauses, filler words and **bad takes** (abandoned sentence attempts; the last take is kept). Writes the trimmed media and a transcript re-timed to it |
-| `export <transcript\|media>` | Subtitles: `srt`, `vtt` (optional per-word timestamps), `ass` (karaoke, coloured like the style), `json` |
+| `export <transcript\|media>` | Subtitles: `srt`, `vtt` (optional per-word timestamps), `ass` (karaoke, coloured like the style), `json`. NLE timelines: `fcpxml` (Final Cut / Resolve), `xmeml` (Premiere XML), `edl` (CMX3600), `otio` (OpenTimelineIO), with `--fps`, `--aspect` and chapter markers. `chapters` with `--chapter-format youtube\|vtt\|ffmetadata\|json` ([INTEROP.md](INTEROP.md)) |
+| `import <file.otio\|file.edl>` | Read a cut made in another editor; `--media <video>` matches clips by file name, `-o plan.json` saves the kept ranges, `-o video.mp4` renders the cut |
+| `provenance <file>` | Show and verify Content Credentials (embedded MP4 manifest or `<file>.c2pa.json`). Exit 1 when missing or the file changed since export ([RESPONSIBLE_AI.md](RESPONSIBLE_AI.md)) |
 | `styles [query]` | List the caption styles (`--category bold\|boxed\|karaoke\|neon\|fun\|clean`) |
 | `clips <transcript\|media>` | Find the best short-form moments (hook, completeness, keywords, pace, energy) |
 | `dub <video>` | Translate and re-voice the speech on-device (MMS-TTS), each line fitted to the original timing, original audio ducked. Needs `--to <lang>` and `--consent` (plus `--accept-license` for MMS voices). See [DUBBING.md](DUBBING.md) |
@@ -88,6 +90,22 @@ chhobicut styles --json | jq -r '.styles[].id'
 
 # Best 3 clips between 20 and 45 seconds
 chhobicut clips talk.mp4 -t talk.transcript.json --min 20 --max 45 --count 3 --json
+```
+
+## Content Credentials
+
+`caption`, `cut` and `import -o video.mp4` attach a C2PA-style provenance manifest to what they render:
+embedded in the MP4 and written next to it as `<output>.c2pa.json`, listing the AI tools used (Whisper
+when this run transcribed, silence / filler cutting). `--ai-badge` (with optional `--badge-text`)
+also burns a visible “AI-edited” badge into `caption` output. `--no-provenance` turns it off.
+
+```bash
+chhobicut caption talk.mp4 -s beast --aspect 9:16 --ai-badge
+chhobicut provenance talk.captioned.mp4
+#   Content Credentials (embedded, unsigned): ChhobiCut/0.1.0
+#     intact (hash matches)
+#     AI used: yes
+#     - onnx-community/whisper-base_timestamped (transcription, local)
 ```
 
 ## Notes

@@ -284,6 +284,8 @@ export function CommandPalette() {
             toast(on ? t('censor.on') : t('censor.off'), { kind: 'success', action: { label: t('common.undo'), run: undo } })
           },
         },
+        { id: 'voice', label: t('palette.voice'), group: g.actions, icon: Mic, keys: ['V'], keywords: 'voice speak talk push to talk command microphone বলুন बोलें', run: () => clickTestId('voice-button') },
+        { id: 'consent', label: t('consent.registry'), group: g.nav, icon: ShieldAlert, keywords: 'consent voice clone face swap avatar lip sync likeness rights responsible ai', run: () => setUi({ dialog: 'consent' }) },
         { id: 'shortcuts', label: t('nav.shortcuts'), group: g.nav, icon: Keyboard, keys: ['?'], run: () => setUi({ dialog: 'shortcuts' }) },
         { id: 'home', label: t('palette.home'), group: g.nav, icon: ArrowLeft, keywords: 'projects dashboard close', run: closeProject },
       )

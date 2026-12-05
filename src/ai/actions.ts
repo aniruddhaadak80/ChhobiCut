@@ -10,6 +10,7 @@ import { saveMedia, saveProject } from '../state/persist'
 import type { Project } from '../state/project'
 import { getProject, loadProject, setUi, updateProject } from '../state/store'
 import type { EditorWord } from '../timeline/edit'
+import { recordAiUse } from '../trust/project-tools'
 import { clipProject, outsideRange } from './batch'
 import { blendLlmScores, clipRatingPrompt, findClips, parseRating, type Clip } from './clips'
 import { generateText, translateTexts } from './client'
@@ -131,6 +132,7 @@ export async function translateCaptions(
     signal,
   )
   const stamp = Date.now().toString(36)
+  recordAiUse({ tool: 'translation', task: `translation ${source}→${target}`, model: model.id, kind: 'ai-model', runtime: 'local' })
   if (mode === 'bilingual') {
     updateProject((pp) => ({ ...pp, subtitles: buildSubCues(segs, out) }))
     return

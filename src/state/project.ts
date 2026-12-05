@@ -11,6 +11,7 @@ import type { MotionSettings } from '../motion/types'
 import { DEFAULT_REFRAME, type Reframe } from '../render/frame'
 import type { EditorWord } from '../timeline/edit'
 import type { Timeline } from '../nle/schema'
+import type { AiToolUse } from '../trust/provenance'
 
 export interface MediaInfo {
   name: string
@@ -59,6 +60,8 @@ export interface Project {
   timeline?: Timeline
   /** Motion graphics, style pack, colour grade and finishing look (Motion panel). */
   motion?: MotionSettings
+  /** AI tools and models that touched this edit (Content Credentials on export). */
+  aiLog?: AiToolUse[]
 }
 
 export const DEFAULT_CUTS: CutSettings = { silences: true, fillers: true, minGapSec: 0.5, padSec: 0.1 }

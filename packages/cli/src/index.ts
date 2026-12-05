@@ -16,3 +16,4 @@ export { dubVideo, resolveVoice, type DubVideoOptions, type DubVideoResult, type
 export { VOICES, voicesFor, type Voice } from '../../../src/dub/voices'
 export { createServer, startStdioServer } from './mcp'
 export { VERSION } from './version'
+export { exportTimeline, exportChapters, importTimeline, writeProvenance, checkProvenance, cliTools, chaptersFor, type TimelineExportOptions } from './interop'

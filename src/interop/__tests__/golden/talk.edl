@@ -1,0 +1,14 @@
+TITLE: Talk & <Demo>
+FCM: NON-DROP FRAME
+
+001  AX       AA/V  C        00:00:00:15 00:00:02:08 00:00:00:00 00:00:01:23
+* FROM CLIP NAME: talk take 1.mp4
+* LOC: 00:00:00:00 PURPLE  Intro & "hello"
+
+002  AX       AA/V  C        00:00:03:00 00:00:06:03 00:00:01:23 00:00:04:26
+* FROM CLIP NAME: talk take 1.mp4
+* LOC: 00:00:04:00 PURPLE  Part two
+
+003  AX       AA/V  C        00:00:07:00 00:00:09:15 00:00:04:26 00:00:07:11
+* FROM CLIP NAME: talk take 1.mp4
+* LOC: 00:00:06:15 YELLOW  Check this

@@ -26,6 +26,9 @@ import { assetBlobsFor } from '../broll/assets'
 import { usesNle } from '../nle/project'
 import { buildMotionPlan, motionFamilies } from '../motion/render'
 import { motionOf } from '../motion/types'
+import { attachProvenance } from '../trust/project-manifest'
+import type { ProvenanceManifest } from '../trust/provenance'
+import { DEFAULT_BADGE_TEXT } from '../trust/badge'
 
 export type { ExportProgress, ExportProgressFn, ExportFormat, EncoderId } from './types'
 export { DEFAULT_EXPORT, DEFAULT_QUALITY, EXPORT_PRESETS, applyPreset, type ExportOptions, type ExportPreset, type ExportPresetId } from './presets'
@@ -85,6 +88,7 @@ export function buildPlan(p: Project, opts: ExportOptions): RenderPlan {
     broll: format === 'webm-overlay' ? undefined : planBroll(p),
     // A transparent overlay keeps the motion graphics but has no video to grade.
     motion: motion && format === 'webm-overlay' ? (motion.items.length ? { ...motion, grade: null, look: null, cuts: [] } : undefined) : motion,
+    badge: opts.aiBadge ? { text: opts.aiBadgeText || DEFAULT_BADGE_TEXT } : undefined,
   }
 }
 
@@ -110,6 +114,8 @@ export interface ExportResult {
   /** Rendered in the export worker (true) or on the main thread. */
   worker: boolean
   stats: PipelineResult['stats']
+  /** Content Credentials: the manifest (also embedded in MP4 files when `embedded`). */
+  provenance?: { manifest: ProvenanceManifest; embedded: boolean }
 }
 
 function workerSupported(): boolean {
@@ -230,8 +236,21 @@ export async function exportVideo(p: Project, media: Blob, opts: ExportOptions, 
       for (const it of plan.motion?.items ?? []) await document.fonts.load(fontString(it.font.family, it.font.weight, 48, it.font.italic)).catch(() => undefined)
     result = await runPipeline(job, media, onProgress, signal)
   }
+  let bytes: Uint8Array<ArrayBuffer> = new Uint8Array(result.buffer)
+  let provenance: ExportResult['provenance']
+  if (opts.provenance !== false) {
+    try {
+      const out = await attachProvenance(p, bytes, { title: `${p.name}.${EXTENSION[format]}`, format: MIME[format], badge: !!plan.badge })
+      bytes = out.bytes as Uint8Array<ArrayBuffer>
+      provenance = { manifest: out.manifest, embedded: out.embedded }
+    } catch (e) {
+      // Never fail an export over its credentials (e.g. no Web Crypto on plain http).
+      console.warn('[export] provenance skipped:', (e as Error).message)
+    }
+  }
   return {
-    blob: new Blob([result.buffer], { type: MIME[format] }),
+    provenance,
+    blob: new Blob([bytes], { type: MIME[format] }),
     encoder,
     format,
     mime: MIME[format],

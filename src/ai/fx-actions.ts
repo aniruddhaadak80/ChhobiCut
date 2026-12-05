@@ -1,6 +1,7 @@
 import { getMedia } from '../state/media'
 import { getProject, updateProject } from '../state/store'
 import { fxOf, type AiFx } from './fx'
+import { recordAiUse } from '../trust/project-tools'
 
 /** Patch the project's AI effect settings (one undo step; slider drags coalesce by `key`). */
 export function setFx(patch: Partial<AiFx> | ((fx: AiFx) => Partial<AiFx>), key?: string): void {
@@ -34,5 +35,6 @@ export async function runFaceTracking(onProgress: (p: number) => void, signal?: 
     reframe: { ...pp.reframe, aspect: '9:16', fit: 'fill', x: 0.5, y: 0.5 },
     fx: { ...fxOf(pp), track, faceTrack: track.coverage > 0 },
   }))
+  recordAiUse({ tool: 'mediapipe-face', task: 'face-tracking reframe', model: 'MediaPipe BlazeFace', kind: 'ai-model', runtime: 'local' })
   return { coverage: track.coverage, points: track.points.length }
 }
