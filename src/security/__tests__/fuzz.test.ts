@@ -275,7 +275,7 @@ describe('fuzz: brand kits, LUTs and stored settings', () => {
   it(
     'parseKitFile never throws',
     () => {
-      const kitish = fc.record({ kind: fc.constantFrom('chhobicut.brand-kit', 'opencaptions.brand-kit', 'x'), kits: fc.array(fc.record({ name: fc.anything(), brand: fc.object(), fonts: fc.anything() }, { requiredKeys: [] })) }, { requiredKeys: [] })
+      const kitish = fc.record({ kind: fc.constantFrom('chhobicut/brand-kit', 'opencaptions/brand-kit', 'x'), kits: fc.array(fc.record({ name: fc.anything(), brand: fc.object(), fonts: fc.anything() }, { requiredKeys: [] })) }, { requiredKeys: [] })
       fc.assert(
         fc.property(fc.oneof(fc.json(), fc.string(), kitish.map((k) => JSON.stringify(k))), (text) => {
           const r = parseKitFile(text)
