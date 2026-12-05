@@ -104,7 +104,7 @@ export function InteropSection({ fps: exportFps }: { fps: number }) {
         <input
           ref={fileInput}
           type="file"
-          accept=".otio,.edl,application/json,text/plain"
+          accept=".otio,.edl,.fcpxml,.xml,application/json,application/xml,text/xml,text/plain"
           className="sr-only"
           tabIndex={-1}
           aria-hidden

@@ -231,7 +231,7 @@ export const en = {
   'interop.hint': 'Send the cut to Final Cut, Resolve or Premiere. Media relinks by file name.',
   'interop.fps': 'Timeline frame rate',
   'interop.chapters': 'Chapters',
-  'interop.import': 'Import OTIO / EDL cut',
+  'interop.import': 'Import cut (OTIO / EDL / FCPXML / Premiere XML)',
   'interop.import.done': 'Imported {count} clips from {name}',
   'interop.import.warn': '{count} notes: {first}',
   'interop.import.error': 'Could not import: {message}',

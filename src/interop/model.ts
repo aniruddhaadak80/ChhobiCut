@@ -170,7 +170,7 @@ export interface ImportedClip {
 }
 
 export interface ImportedTimeline {
-  format: 'otio' | 'edl'
+  format: 'otio' | 'edl' | 'fcpxml' | 'xmeml'
   name: string
   fps: number
   clips: ImportedClip[]

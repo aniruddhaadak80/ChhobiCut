@@ -10,6 +10,9 @@ import { toFCPXML } from './fcpxml'
 import type { ImportedTimeline, InteropTimeline } from './model'
 import { parseOTIO, toOTIO, type OtioOptions } from './otio'
 import { toXMEML } from './xmeml'
+import { parseFCPXML, parseXMEML } from './import-xml'
+import { validateImported } from './schema'
+import { assertTextSize, LIMITS } from '../security/limits'
 
 export * from './model'
 export * from './timecode'
@@ -18,6 +21,9 @@ export { toFCPXML, FCPXML_VERSION } from './fcpxml'
 export { toXMEML } from './xmeml'
 export { toEDL, parseEDL } from './edl'
 export { toOTIO, parseOTIO } from './otio'
+export { parseFCPXML, parseXMEML } from './import-xml'
+export { XmlError } from './xml'
+export { TimelineImportError, importedTimelineSchema, validateImported } from './schema'
 
 export type TimelineFormat = 'fcpxml' | 'xmeml' | 'edl' | 'otio'
 export const TIMELINE_FORMATS: readonly TimelineFormat[] = ['fcpxml', 'xmeml', 'edl', 'otio']
@@ -47,15 +53,28 @@ export function writeTimeline(tl: InteropTimeline, format: TimelineFormat, opts:
 }
 
 /** Largest interchange file we will parse (a 10 000-event EDL is ~1 MB). */
-export const MAX_IMPORT_BYTES = 8 * 1024 * 1024
+export const MAX_IMPORT_BYTES = LIMITS.timelineChars
 
-/** Parse an .otio or .edl file by name (falls back to sniffing the content). */
+/** File extensions the importer reads. */
+export const IMPORT_EXTENSIONS = ['.otio', '.edl', '.fcpxml', '.xml'] as const
+
+/**
+ * Parse an .otio, .edl, .fcpxml or Premiere .xml file by name (falls back to sniffing the
+ * content). Size-limited, and every result is validated with zod (`validateImported`).
+ */
 export function parseTimeline(fileName: string, text: string, opts: { fps?: number } = {}): ImportedTimeline {
-  if (text.length > MAX_IMPORT_BYTES) throw new Error('Timeline file is too large to import')
+  assertTextSize(text, MAX_IMPORT_BYTES, 'Timeline file')
   const ext = fileName.toLowerCase().split('.').pop() ?? ''
-  if (ext === 'otio' || (ext !== 'edl' && text.trimStart().startsWith('{'))) return parseOTIO(text)
-  if (ext === 'edl' || /^\s*(TITLE:|FCM:|\d{3})/m.test(text)) return parseEDL(text, opts)
-  throw new Error('Unsupported timeline file: use .otio or .edl')
+  const head = text.slice(0, 4096)
+  const trimmed = head.replace(/^\uFEFF/, '').trimStart()
+  const isXml = trimmed.startsWith('<')
+  let raw: ImportedTimeline
+  if (ext === 'fcpxml' || (isXml && head.includes('<fcpxml'))) raw = parseFCPXML(text)
+  else if ((ext === 'xml' && !head.includes('<fcpxml')) || (isXml && head.includes('<xmeml'))) raw = parseXMEML(text)
+  else if (ext === 'otio' || (ext !== 'edl' && trimmed.startsWith('{'))) raw = parseOTIO(text)
+  else if (ext === 'edl' || /^\s*(TITLE:|FCM:|\d{3})/m.test(head)) raw = parseEDL(text, opts)
+  else throw new Error('Unsupported timeline file: use .otio, .edl, .fcpxml or Premiere .xml')
+  return validateImported(raw)
 }
 
 export interface ImportPlan {

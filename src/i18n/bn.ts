@@ -232,7 +232,7 @@ export const bn: Partial<Messages> = {
   'interop.hint': 'কাটটি Final Cut, Resolve বা Premiere-এ পাঠান। ফাইলের নাম দিয়ে মিডিয়া রিলিঙ্ক হয়।',
   'interop.fps': 'টাইমলাইনের ফ্রেম রেট',
   'interop.chapters': 'অধ্যায়',
-  'interop.import': 'OTIO / EDL কাট ইমপোর্ট',
+  'interop.import': 'কাট ইমপোর্ট (OTIO / EDL / FCPXML / Premiere XML)',
   'interop.import.done': '{name} থেকে {count}টি ক্লিপ ইমপোর্ট হয়েছে',
   'interop.import.warn': '{count}টি নোট: {first}',
   'interop.import.error': 'ইমপোর্ট করা গেল না: {message}',

@@ -12,6 +12,7 @@
  * certificate in a local-first app. Sign it with `c2patool` and your own certificate when you need
  * a verifiable C2PA claim. Pure and DOM-free (Web Crypto only), shared with the CLI.
  */
+import { LIMITS } from '../security/limits'
 
 export const PROVENANCE_SCHEMA = 'chhobicut.provenance/1'
 
@@ -230,6 +231,8 @@ export function findProvenanceBox(file: Uint8Array): { offset: number; json: str
     } else if (size === 0) size = file.byteLength - off
     if (size < header || off + size > file.byteLength) break
     if (type === 'uuid' && size >= header + 16 && want.every((b, i) => file[off + header + i] === b)) {
+      // Never decode a hostile multi-gigabyte box: anything over the limit is reported as too large.
+      if (size - header - 16 > LIMITS.provenanceChars * 4) return { offset: off, json: ' '.repeat(LIMITS.provenanceChars + 1) }
       return { offset: off, json: new TextDecoder().decode(file.subarray(off + header + 16, off + size)) }
     }
     off += size
@@ -269,6 +272,7 @@ export async function readProvenance(file: Uint8Array, sidecar?: string): Promis
     const box = findProvenanceBox(file)
     if (box) covered = file.subarray(0, box.offset)
   }
+  if (json.length > LIMITS.provenanceChars) return { found: true, problems: ['manifest is too large'] }
   let manifest: ProvenanceManifest
   try {
     manifest = JSON.parse(json) as ProvenanceManifest

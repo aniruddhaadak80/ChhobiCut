@@ -232,7 +232,7 @@ export const hi: Partial<Messages> = {
   'interop.hint': 'कट को Final Cut, Resolve या Premiere में भेजें। मीडिया फ़ाइल के नाम से रीलिंक होता है।',
   'interop.fps': 'टाइमलाइन फ़्रेम रेट',
   'interop.chapters': 'चैप्टर',
-  'interop.import': 'OTIO / EDL कट इम्पोर्ट',
+  'interop.import': 'कट इम्पोर्ट (OTIO / EDL / FCPXML / Premiere XML)',
   'interop.import.done': '{name} से {count} क्लिप इम्पोर्ट हुईं',
   'interop.import.warn': '{count} नोट: {first}',
   'interop.import.error': 'इम्पोर्ट नहीं हो सका: {message}',

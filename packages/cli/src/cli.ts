@@ -43,7 +43,7 @@ Commands
   cut <media>                 Remove silences, filler words and bad takes (keeps the last take)
   export <transcript|media>   Write subtitles (srt | vtt | ass | json), an NLE timeline
                               (fcpxml | xmeml | edl | otio) or chapters
-  import <file.otio|file.edl> Read a cut list from Final Cut / Resolve / Premiere (OTIO or EDL);
+  import <file.otio|.edl|.fcpxml|.xml> Read a cut list from Final Cut / Resolve / Premiere;
                               with -o video.mp4 and --media, render that cut
   provenance <file>           Show and verify a file's Content Credentials
   styles [query]              List caption styles
@@ -459,7 +459,7 @@ export async function runCli(argv: readonly string[], io: CliIO = defaultIO): Pr
       }
       case 'import': {
         const file = rest[0]
-        if (!file) throw new UsageError('import: give an .otio or .edl file')
+        if (!file) throw new UsageError('import: give an .otio, .edl, .fcpxml or Premiere .xml file')
         const plan = await importTimeline(file, { media: o.media, fps: num(o.fps, 'fps', 1, 240) })
         const result: Record<string, unknown> = { ...plan }
         let human = `${plan.used} of ${plan.clips} clips from ${plan.format.toUpperCase()} "${plan.name}" → ${plan.kept.length} kept ranges`

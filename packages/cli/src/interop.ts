@@ -81,7 +81,7 @@ export function exportChapters(t: Transcript, format: ChapterFormat, cuts?: CutO
   return { chapters, ...formatChapters(chapters, format, title) }
 }
 
-/** Read an .otio / .edl and plan the cut for `media` (name match + duration clamp). */
+/** Read an .otio / .edl / .fcpxml / Premiere .xml and plan the cut for `media` (name match + duration clamp). */
 export async function importTimeline(file: string, opts: { media?: string; fps?: number } = {}): Promise<ImportPlan & { name: string; format: string; fps: number; clips: number }> {
   const text = await readFile(file, 'utf8')
   if (text.length > MAX_IMPORT_BYTES) throw new Error('Timeline file is too large')
