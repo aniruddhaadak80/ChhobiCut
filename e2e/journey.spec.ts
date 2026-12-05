@@ -145,7 +145,10 @@ for (const run of RUNS) {
         const path = test.info().outputPath(`subs.${f}`)
         await file.saveAs(path)
         const text = readFileSync(path, 'utf8')
-        expect(text).toContain('ChhobiCut')
+        // ASS bakes the style pack's text case into the events (ASS has no text-transform), and
+        // Kolkata Noir is all caps, so match that format case-insensitively.
+        if (f === 'ass') expect(text).toMatch(/ChhobiCut/i)
+        else expect(text).toContain('ChhobiCut')
         if (f === 'vtt') expect(text.startsWith('WEBVTT')).toBe(true)
         if (f === 'ass') expect(text).toContain('[Script Info]')
         if (f === 'json') expect(() => JSON.parse(text)).not.toThrow()
@@ -161,7 +164,7 @@ for (const run of RUNS) {
   })
 }
 
-test('crash restore: a killed tab offers the autosaved project back', async ({ page, context, browser }) => {
+test('crash restore: a killed tab offers the autosaved project back', async ({ page, context }) => {
   await skipTour(page)
   const errors = watchErrors(page)
   await page.goto('./')
@@ -171,14 +174,15 @@ test('crash restore: a killed tab offers the autosaved project back', async ({ p
   // Let the debounced autosave land (the tab is then treated as killed: no pagehide, like an OOM kill).
   await page.waitForTimeout(1500)
   expect(await page.evaluate(() => localStorage.getItem('cc:session'))).toContain('"id"')
-  // Snapshot storage (localStorage + IndexedDB) exactly as a killed tab leaves it: no pagehide,
-  // no clean-exit flag. The "next start" runs in a fresh context seeded with that snapshot.
-  // (CDP Page.crash is not used: on CI's headless Chromium it tears down the browser context and
-  // the next newContext() hangs until the test times out.)
-  const state = await context.storageState({ indexedDB: true })
+  // Freeze the tab instead of crashing it: a frozen page runs no JavaScript, so like a killed
+  // renderer it never fires pagehide and never clears the session marker. CDP Page.crash is not
+  // used because on CI's headless Chromium it took the whole browser context down, and a fresh
+  // context seeded with storageState() cannot carry the media Blob stored in IndexedDB.
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Page.setWebLifecycleState', { state: 'frozen' })
 
-  const nextContext = await browser.newContext({ storageState: state, viewport: page.viewportSize() ?? undefined })
-  const next = await nextContext.newPage()
+  // The "next start" is a new tab in the same profile.
+  const next = await context.newPage()
   await next.goto('./')
   const banner = next.getByTestId('restore-banner')
   await expect(banner).toBeVisible({ timeout: 15_000 })
@@ -193,5 +197,4 @@ test('crash restore: a killed tab offers the autosaved project back', async ({ p
   await expect(next.getByTestId('dropzone')).toBeVisible()
   await expect(next.getByTestId('restore-banner')).toHaveCount(0)
   expect(errors.filter((e) => !/crash/i.test(e))).toEqual([])
-  await nextContext.close()
 })
