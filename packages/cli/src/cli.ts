@@ -21,6 +21,8 @@ import { getTranscript, type TranscribeFileOptions } from './transcript'
 import { VERSION } from './version'
 import { CHAPTER_FORMATS, isTimelineFormat, TIMELINE_FORMATS, type ChapterFormat } from '../../../src/interop/index'
 import { checkProvenance, cliTools, exportChapters, exportTimeline, importTimeline, writeProvenance } from './interop'
+import { applyCalls, readProjectFile, writeProjectFile } from './agent'
+import { critiqueVideo, describeVideoFrame } from './vision'
 import type { WhisperRunner } from '../../../src/engine/pipeline'
 
 export interface CliIO {
@@ -30,6 +32,9 @@ export interface CliIO {
   runner?: WhisperRunner
   /** Dub model overrides (tests). */
   dubModels?: DubModels
+  /** ffmpeg runner + fetch overrides for the vision commands (tests). */
+  visionRunner?: (bin: string, args: readonly string[]) => Promise<Buffer>
+  fetchImpl?: (input: string, init?: RequestInit) => Promise<Response>
 }
 
 const defaultIO: CliIO = { stdout: (s) => process.stdout.write(s), stderr: (s) => process.stderr.write(s) }
@@ -53,6 +58,8 @@ Commands
   clips <transcript|media>    Find the best short-form clips
   beat-sync <music>           Detect tempo + beats; snap a project to them or cut a highlight montage
   dub <video>                 Translate + re-voice on-device (TTS), timed to the original, original ducked
+  critique <video>            Vision critic: black frames, jump cuts, captions over faces, contrast, shake, off-brand colour
+  describe <video> --at <s>   Describe one frame with a local vision model (Ollama: moondream, llava, qwen2.5vl…)
   mcp                         Start the MCP server on stdio (for Claude Desktop, Cursor, …)
 
 Common options
@@ -109,6 +116,11 @@ dub options
   --consent                   Required: you own the content (or have permission) and will label it AI-dubbed
   --accept-license            Required for MMS-TTS voices (CC-BY-NC-4.0, non-commercial)
   --no-srt                    Do not write the dubbed-lines .srt next to the output
+
+critique / describe options
+  --project <file.chhobicut.json>   Review that edit (cuts, captions, brand) instead of the raw video
+  --samples <n> (16)  --vlm (add local vision-model notes)  --apply (save the suggested fixes to --project)
+  --at <sec>  --detailed  --vision-model <name>  (Ollama URL from --ollama-url, localhost/LAN only)
 
 Examples
   chhobicut transcribe talk.mp4 -m tiny
@@ -200,6 +212,12 @@ const OPTIONS = {
   'max-chapters': { type: 'string' },
   'target-chapter': { type: 'string' },
   tags: { type: 'string' },
+  samples: { type: 'string' },
+  vlm: { type: 'boolean' },
+  apply: { type: 'boolean' },
+  at: { type: 'string' },
+  detailed: { type: 'boolean' },
+  'vision-model': { type: 'string' },
 } as const
 
 export class UsageError extends Error {
@@ -600,6 +618,40 @@ export async function runCli(argv: readonly string[], io: CliIO = defaultIO): Pr
           ].join('\n'),
         )
         return c.problems.length ? 1 : 0
+      }
+      case 'critique': {
+        const input = rest[0]
+        if (!input) throw new UsageError('critique: give a video file')
+        const project = o.project ? await readProjectFile(o.project) : null
+        const vo = { ollamaUrl: o['ollama-url'], ollamaModel: o['vision-model'], runner: io.visionRunner, fetchImpl: io.fetchImpl }
+        const res = await critiqueVideo(input, project, { samples: num(o.samples, 'samples', 4, 60), vlm: !!o.vlm }, vo)
+        let saved: string | null = null
+        if (o.apply) {
+          if (!o.project) throw new UsageError('critique: --apply needs --project')
+          const applied = applyCalls(res.project, res.fixes.map((f) => ({ tool: f.tool, args: f.args })))
+          await writeProjectFile(o.project, applied.project)
+          saved = o.project
+        }
+        const lines = res.issues.map((i) => `  [${i.severity}] ${i.message}${i.fix ? `  → ${i.fix.tool} ${JSON.stringify(i.fix.args)}` : ''}`)
+        print(
+          { issues: res.issues, fixes: res.fixes, sampled: res.sampled, vlm: res.vlm, saved },
+          `${res.issues.length ? `${res.issues.length} issue(s) in ${res.sampled} frames:\n${lines.join('\n')}` : `No issues in ${res.sampled} frames.`}${saved ? `\nSaved fixes to ${saved}` : ''}`,
+        )
+        return 0
+      }
+      case 'describe': {
+        const input = rest[0]
+        if (!input) throw new UsageError('describe: give a video file')
+        const at = num(o.at, 'at', 0, 86400) ?? 0
+        const project = o.project ? await readProjectFile(o.project) : null
+        const res = await describeVideoFrame(input, project, { time_sec: at, detail: o.detailed ? 'detailed' : 'short' }, {
+          ollamaUrl: o['ollama-url'],
+          ollamaModel: o['vision-model'],
+          runner: io.visionRunner,
+          fetchImpl: io.fetchImpl,
+        })
+        print(res, `${res.time} (${res.model}): ${res.text}`)
+        return 0
       }
       case 'mcp':
         await startStdioServer()

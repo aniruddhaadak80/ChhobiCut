@@ -13,7 +13,12 @@ import type { EditorWord } from '../timeline/edit'
 import { recordAiUse } from '../trust/project-tools'
 import { clipProject, outsideRange } from './batch'
 import { blendLlmScores, clipRatingPrompt, findClips, parseRating, type Clip } from './clips'
-import { generateText, translateTexts } from './client'
+import type * as AiClient from './client'
+
+/** The AI worker client is loaded on first use, in its own chunk (opening a panel costs nothing). */
+const aiClient = (): Promise<typeof AiClient> => import('./client')
+const generateText: typeof AiClient.generateText = async (...a) => (await aiClient()).generateText(...a)
+const translateTexts: typeof AiClient.translateTexts = async (...a) => (await aiClient()).translateTexts(...a)
 import { applyEmojiMeta, applyEmphasisMeta, pickEmoji, pickEmphasis } from './emphasis'
 import { energyTrack, type EnergyTrack } from './energy'
 import { suggestMetadata, titlePrompt, withLlmTitle, type ClipMetadata } from './metadata'

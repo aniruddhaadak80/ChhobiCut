@@ -109,6 +109,15 @@ exposed over MCP: they need the in-app consent dialog ([RESPONSIBLE_AI.md](RESPO
 Whisper is loaded once per model and kept for the life of the server, so repeated calls are fast.
 Pass `transcript` (the path `transcribe` returned) to skip transcription entirely.
 
+### Vision
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `critique` | `input`, `project?`, `samples?` (4–60), `vlm?`, `apply?`, `ollama_url?`, `vision_model?` | Samples frames locally (ffmpeg) and flags black frames, jump cuts, low caption contrast, shake and off-brand colours with timestamps and suggested `edit_*` fixes; `apply` saves them to `project` |
+| `describe_frame` | `input`, `time_sec`, `project?`, `detail?`, `ollama_url?`, `vision_model?` | Describes one frame with a local Ollama vision model (moondream, llava, qwen2.5vl…) |
+
+See [VISION.md](VISION.md).
+
 ## Example prompts
 
 - "Transcribe `~/Videos/talk.mp4`, cut the bad takes and fillers, and make a 9:16 version with the Beast style."

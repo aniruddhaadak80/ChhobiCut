@@ -79,7 +79,7 @@ describe('tools on a project', () => {
   it('every tool runs on a copy and never mutates the input', () => {
     const snapshot = JSON.stringify(base)
     for (const t of TOOLS) {
-      const required = Object.fromEntries((t.parameters.required ?? []).map((k) => [k, k === 'seconds' ? 20 : k === 'style' ? 'neon' : k === 'aspect' ? '9:16' : 'top']))
+      const required = Object.fromEntries((t.parameters.required ?? []).map((k) => [k, k === 'start_sec' ? 1 : k === 'end_sec' ? 3 : k === 'seconds' ? 20 : k === 'style' ? 'neon' : k === 'aspect' ? '9:16' : 'top']))
       const res = runCall(base, { tool: t.name, args: required })
       expect(res.project, t.name).toBeTruthy()
       expect(res.note.length, t.name).toBeGreaterThan(0)
@@ -129,7 +129,7 @@ describe('tools on a project', () => {
 
   it('declares the fields it touches', () => {
     for (const t of TOOLS) {
-      const res = runCall(base, { tool: t.name, args: Object.fromEntries((t.parameters.required ?? []).map((k) => [k, k === 'seconds' ? 20 : k === 'style' ? 'karaoke' : k === 'aspect' ? '1:1' : 'middle'])) })
+      const res = runCall(base, { tool: t.name, args: Object.fromEntries((t.parameters.required ?? []).map((k) => [k, k === 'start_sec' ? 1 : k === 'end_sec' ? 3 : k === 'seconds' ? 20 : k === 'style' ? 'karaoke' : k === 'aspect' ? '1:1' : 'middle'])) })
       for (const key of Object.keys(res.project) as (keyof typeof res.project)[]) {
         if (key === 'updatedAt') continue
         if (JSON.stringify(res.project[key]) !== JSON.stringify(base[key])) expect(getTool(t.name)!.touches, `${t.name} changed ${key}`).toContain(key)

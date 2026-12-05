@@ -117,7 +117,7 @@ export interface BrowserDeps {
   cachedModels(): Promise<string[]>
   generate(
     messages: ChatMessage[],
-    opts: { model: string; device: Device; maxNewTokens: number; onProgress?: (p: EngineProgress) => void; signal?: AbortSignal },
+    opts: { model: string; device: Device; maxNewTokens: number; onProgress?: (p: EngineProgress) => void; signal?: AbortSignal; onToken?: (text: string) => void },
   ): Promise<string>
 }
 
@@ -180,6 +180,7 @@ export function browserProvider(deps: BrowserDeps = realBrowserDeps): Provider {
         maxNewTokens: req.maxTokens ?? 300,
         onProgress: req.onProgress,
         signal: req.signal,
+        onToken: req.onToken,
       })
       return { text, toolCalls: [] }
     },

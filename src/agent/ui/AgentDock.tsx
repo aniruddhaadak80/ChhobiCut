@@ -3,14 +3,15 @@ import { Bot, Loader2, Send, Settings2, Square, X } from 'lucide-react'
 import { useT, type MessageKey, type t as T } from '../../i18n'
 import { cx } from '../../lib/cx'
 import { Button, IconButton } from '../../components/ui'
-import { useProject } from '../../state/store'
+import { setUi, useProject } from '../../state/store'
+import { fmtTime, type Issue } from '../../vision/critic'
 import type { ChatEntry } from '../store'
 import { keepAll, refreshProviders, rejectAll, sendMessage, setAgent, stopAgent, syncAgentProject, useAgent } from '../store'
 import { AgentSettingsDialog } from './AgentSettings'
 import { ProposalCard } from './ProposalCard'
 import type { SwarmEvent } from '../planner/swarm'
 
-const EXAMPLES: MessageKey[] = ['agent.example.1', 'agent.example.2', 'agent.example.3', 'agent.example.4']
+const EXAMPLES: MessageKey[] = ['agent.example.1', 'agent.example.2', 'agent.example.3', 'agent.example.4', 'agent.example.review']
 
 /** Top-bar button that opens the agent, with the number of edits waiting for review. */
 export function AgentButton() {
@@ -51,6 +52,9 @@ function eventText(t: typeof T, e: SwarmEvent): string {
 
 function agentText(t: typeof T, m: ChatEntry): string {
   if (m.kind === 'no-project') return t('agent.reply.noProject')
+  if (m.kind === 'describe') return t('agent.reply.describe', { time: m.at ?? '', text: m.text })
+  if (m.kind === 'critique')
+    return m.count ? t('agent.reply.critique', { sampled: m.sampled ?? 0, count: m.count }) : t('agent.reply.critiqueClean', { sampled: m.sampled ?? 0 })
   if (m.kind === 'nothing') return m.text || t('agent.reply.nothing')
   if (m.kind === 'error') return m.text ? t('agent.reply.error', { message: m.text }) : t('agent.reply.stopped')
   const head = m.text ? `${m.text} ` : ''
@@ -69,6 +73,7 @@ export function AgentDock() {
   const busy = useAgent((s) => s.busy)
   const activity = useAgent((s) => s.activity)
   const progress = useAgent((s) => s.progress)
+  const stream = useAgent((s) => s.stream)
   const statusesLoaded = useAgent((s) => s.statuses.length > 0)
   const projectId = useProject((p) => p.id)
   const [draft, setDraft] = useState('')
@@ -86,7 +91,7 @@ export function AgentDock() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, statusesLoaded])
-  useEffect(() => endRef.current?.scrollIntoView?.({ block: 'end' }), [messages.length, proposals.length, activity.length])
+  useEffect(() => endRef.current?.scrollIntoView?.({ block: 'end' }), [messages.length, proposals.length, activity.length, stream?.text.length])
 
   if (!open) return <AgentSettingsDialog />
 
@@ -150,6 +155,8 @@ export function AgentDock() {
               >
                 {m.who === 'user' ? m.text : agentText(t, m)}
                 {m.who === 'agent' && m.rulesOnly && m.kind === 'planned' && <p className="mt-1 text-[11px] text-muted">{t('agent.reply.rulesOnly')}</p>}
+                {m.kind === 'critique' && !!m.issues?.length && <IssueList t={t} issues={m.issues} />}
+                {m.kind === 'critique' && m.facesChecked === false && <p className="mt-1 text-[11px] text-muted">{t('agent.reply.noFaces')}</p>}
               </div>
             </div>
           ))}
@@ -161,7 +168,11 @@ export function AgentDock() {
                 <span className="flex-1 text-muted">
                   {progress && progress.stage === 'download'
                     ? t('agent.status.download', { pct: Math.round(progress.progress * 100) })
-                    : activity.length
+                    : progress?.stage === 'watch'
+                      ? t('agent.status.watching', { done: Math.round(progress.progress * 100), total: 100 })
+                      : stream
+                        ? t('agent.status.streaming', { role: t(`agent.role.${stream.role}` as MessageKey) })
+                        : activity.length
                       ? eventText(t, activity[activity.length - 1])
                       : t('agent.status.thinking')}
                 </span>
@@ -169,6 +180,15 @@ export function AgentDock() {
                   <Square className="size-3" />
                 </IconButton>
               </div>
+              {stream?.text && (
+                <pre
+                  className="oc-scroll max-h-32 overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-snug text-fg/80"
+                  aria-label={t('agent.stream.label')}
+                  data-testid="agent-stream"
+                >
+                  {stream.text.slice(-1200)}
+                </pre>
+              )}
               {progress?.stage === 'download' && (
                 <div className="h-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress.progress * 100)} aria-label={t('agent.status.downloadLabel')}>
                   <div className="h-full bg-sun transition-[width]" style={{ width: `${Math.round(progress.progress * 100)}%` }} />
@@ -236,5 +256,39 @@ export function AgentDock() {
       </aside>
       <AgentSettingsDialog />
     </>
+  )
+}
+
+const KIND_KEY: Record<Issue['kind'], MessageKey> = {
+  black: 'vision.issue.black',
+  jumpCut: 'vision.issue.jumpCut',
+  captionFace: 'vision.issue.captionFace',
+  lowContrast: 'vision.issue.lowContrast',
+  shaky: 'vision.issue.shaky',
+  offBrand: 'vision.issue.offBrand',
+  vlm: 'vision.issue.vlm',
+}
+
+/** Timestamped issues from the vision critic; clicking one seeks the preview there. */
+function IssueList({ t, issues }: { t: typeof T; issues: Issue[] }) {
+  return (
+    <ul className="mt-2 space-y-1" aria-label={t('vision.issue.list')} data-testid="agent-issues">
+      {issues.slice(0, 20).map((i) => (
+        <li key={i.id}>
+          <button
+            type="button"
+            onClick={() => setUi({ time: i.sourceAt })}
+            className="flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left text-xs hover:bg-fg/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sun"
+          >
+            <span className={cx('mt-1 size-2 shrink-0 rounded-full', i.severity === 'high' ? 'bg-cut' : i.severity === 'medium' ? 'bg-sun' : 'bg-muted')} aria-hidden />
+            <span className="flex-1">
+              <span className="font-medium">{t(KIND_KEY[i.kind])}</span> <span className="text-muted">{t('vision.issue.at', { time: fmtTime(i.at) })}</span>
+              {i.kind === 'vlm' && i.detail && <span className="block text-muted">{i.detail}</span>}
+              {!i.fix && i.kind !== 'vlm' && <span className="block text-muted">{t('vision.issue.noFix')}</span>}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }

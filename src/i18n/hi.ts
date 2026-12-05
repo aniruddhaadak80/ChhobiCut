@@ -5,6 +5,7 @@ import { cleanupHi } from '../cleanup/i18n'
 import { motionHi } from '../motion/i18n/hi'
 import { collabHi } from '../collab/i18n'
 import { beatHi } from '../beat/i18n'
+import { visionHi } from '../vision/i18n'
 
 /** हिन्दी (Hindi). Missing keys fall back to English at runtime; src/i18n/i18n.test.ts fails until every key is translated. */
 export const hi: Partial<Messages> = {
@@ -818,6 +819,7 @@ export const hi: Partial<Messages> = {
   ...motionHi,
   ...collabHi,
   ...beatHi,
+  ...visionHi,
   'agent.open': 'एजेंट',
   'agent.pending': '{count} एडिट रिव्यू के लिए बाकी',
   'agent.title': 'एडिट एजेंट',

@@ -75,7 +75,7 @@ export async function chatCompletions(
     messages: req.messages,
     temperature: 0,
     max_tokens: req.maxTokens ?? 600,
-    stream: false,
+    stream: !!req.onToken,
   }
   if (req.tools?.length) {
     body.tools = req.tools
@@ -105,5 +105,67 @@ export async function chatCompletions(
     }
     throw new ProviderError(`HTTP ${res.status}${detail ? `: ${detail}` : ''}`, res.status)
   }
+  if (req.onToken && res.body && /event-stream/i.test(res.headers.get('content-type') ?? '')) return readStream(res.body, req.onToken)
   return readChoice(await res.json())
+}
+
+interface StreamDelta {
+  content?: unknown
+  tool_calls?: { index?: unknown; function?: { name?: unknown; arguments?: unknown } }[]
+}
+
+/**
+ * Read an OpenAI-style server-sent-event stream: text deltas go to `onToken` as they arrive,
+ * tool-call fragments are stitched per index. Malformed lines are skipped, never thrown.
+ */
+export async function readStream(body: ReadableStream<Uint8Array>, onToken: (text: string) => void): Promise<ChatResponse> {
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let buf = ''
+  let text = ''
+  const calls: { name: string; args: string }[] = []
+  const take = (line: string): boolean => {
+    const l = line.trim()
+    if (!l.startsWith('data:')) return false
+    const data = l.slice(5).trim()
+    if (data === '[DONE]') return true
+    let json: { choices?: { delta?: StreamDelta }[] }
+    try {
+      json = JSON.parse(data)
+    } catch {
+      return false
+    }
+    const d = json?.choices?.[0]?.delta
+    if (typeof d?.content === 'string' && d.content) {
+      text += d.content
+      onToken(d.content)
+    }
+    for (const tc of Array.isArray(d?.tool_calls) ? d.tool_calls : []) {
+      const i = typeof tc?.index === 'number' && tc.index >= 0 && tc.index < 32 ? tc.index : calls.length
+      calls[i] ??= { name: '', args: '' }
+      if (typeof tc.function?.name === 'string') calls[i].name += tc.function.name
+      if (typeof tc.function?.arguments === 'string') calls[i].args += tc.function.arguments
+    }
+    return false
+  }
+  let done = false
+  while (!done) {
+    const r = await reader.read()
+    if (r.done) break
+    buf += decoder.decode(r.value, { stream: true })
+    if (buf.length > 4_000_000) throw new ProviderError('Response too large')
+    let nl: number
+    while ((nl = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, nl)
+      buf = buf.slice(nl + 1)
+      if (take(line)) {
+        done = true
+        break
+      }
+    }
+  }
+  if (!done && buf) take(buf)
+  reader.cancel().catch(() => undefined)
+  const toolCalls: RawToolCall[] = calls.filter((c) => c?.name).map((c) => ({ name: c.name, arguments: parseArgs(c.args) }))
+  return { text, toolCalls }
 }

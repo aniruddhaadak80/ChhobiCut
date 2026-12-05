@@ -28,6 +28,8 @@ export interface ChatRequest {
   maxTokens?: number
   signal?: AbortSignal
   onProgress?: (p: EngineProgress) => void
+  /** Stream output text as it is generated (token by token where the provider can). */
+  onToken?: (text: string) => void
 }
 
 export interface RawToolCall {
