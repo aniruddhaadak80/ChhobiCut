@@ -25,6 +25,7 @@ import { useEdit } from '../app/useEdit'
 import { useT, type MessageKey } from '../i18n'
 import { formatTime } from '../lib/media'
 import { onSaveStatus, type SaveStatus } from '../state/persist'
+import { StorageWarning } from './StorageWarning'
 import { redo, setUi, undo, updateProject, useHistoryState, useProject, useUi, type UiState } from '../state/store'
 import { ExportDialog } from './ExportDialog'
 import { Logo } from './Logo'
@@ -192,7 +193,9 @@ export function Editor() {
       <ConsentDialog />
       <CollabRoot />
       <Onboarding />
-      <AgentDock />
+      <ErrorBoundary name={t('crash.part.agent')} className="fixed bottom-4 right-4 z-50 max-w-sm shadow-xl">
+        <AgentDock />
+      </ErrorBoundary>
     </div>
   )
 }
@@ -323,8 +326,11 @@ function TopBar() {
       <span className="hidden font-mono text-[10px] text-muted md:inline" aria-live="polite">
         {status === 'saving' ? t('common.saving') : status === 'saved' ? `● ${t('common.saved')}` : ''}
       </span>
+      <StorageWarning />
       <div className="ml-auto flex items-center gap-0.5">
-        <AgentButton />
+        <ErrorBoundary name={t('crash.part.agent')} fallback={null}>
+          <AgentButton />
+        </ErrorBoundary>
         <VoiceButton />
         <CollabButton />
         <HistoryButton />
