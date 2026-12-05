@@ -194,6 +194,7 @@ export function Editor() {
       <CollabRoot />
       <Onboarding />
       <ErrorBoundary name={t('crash.part.agent')} className="fixed bottom-4 right-4 z-50 max-w-sm shadow-xl">
+        <CrashTest part="agent" />
         <AgentDock />
       </ErrorBoundary>
     </div>

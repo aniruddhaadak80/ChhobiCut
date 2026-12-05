@@ -41,3 +41,28 @@ test('a crashing timeline or panel is contained and recovers', async ({ page }) 
   await expect(page.getByTestId('transcript')).toContainText('Americans')
   expect(pageErrors).toEqual([])
 })
+
+test('a crashing Agent dock is contained: the editor and the rest of the top bar keep working', async ({ page }) => {
+  await skipTour(page)
+  const pageErrors: string[] = []
+  page.on('pageerror', (e) => pageErrors.push(e.message))
+  await page.goto('./')
+  await page.getByTestId('open-sample').click()
+  await expect(page.getByTestId('transcript')).toContainText('Americans', { timeout: 60_000 })
+  await page.getByTestId('agent-open').click()
+  await expect(page.getByTestId('agent-dock')).toBeVisible()
+
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('chhobicut:crash-test', { detail: 'agent' })))
+  const card = page.getByTestId('panel-error')
+  await expect(card).toBeVisible()
+  await expect(card).toContainText('The Agent hit a problem')
+  await expect(page.getByTestId('agent-dock')).toHaveCount(0)
+  // Everything else is untouched.
+  await expect(page.getByTestId('preview-canvas')).toBeVisible()
+  await expect(page.getByTestId('transcript')).toContainText('Americans')
+  await page.getByTestId('panel-motion').click()
+  await expect(page.getByTestId('motion-panel')).toBeVisible()
+  await card.getByTestId('error-retry').click()
+  await expect(page.getByTestId('panel-error')).toHaveCount(0)
+  expect(pageErrors).toEqual([])
+})

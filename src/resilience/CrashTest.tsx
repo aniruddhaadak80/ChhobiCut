@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-export type CrashPart = 'panel' | 'preview' | 'timeline' | 'app'
-const PARTS: readonly CrashPart[] = ['panel', 'preview', 'timeline', 'app']
+export type CrashPart = 'panel' | 'preview' | 'timeline' | 'app' | 'agent'
+const PARTS: readonly CrashPart[] = ['panel', 'preview', 'timeline', 'app', 'agent']
 
 /**
  * Development-only fault injection for the error boundaries: dispatch
