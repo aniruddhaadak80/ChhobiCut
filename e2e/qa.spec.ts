@@ -99,7 +99,7 @@ test.describe('error states', () => {
     await expect(page.getByTestId('dropzone')).toBeVisible()
   })
 
-  test('model download failure is actionable, and the no-WebGPU path is explained', async ({ page }) => {
+  test('model download failure is actionable, and the no-WebGPU path is explained', async ({ page, context }) => {
     await page.addInitScript(() => {
       try {
         Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined, configurable: true })
@@ -108,7 +108,9 @@ test.describe('error states', () => {
         /* ignore */
       }
     })
-    await page.route(/huggingface\.co|\.hf\.co|cdn\.jsdelivr\.net/, (r) => r.abort())
+    // The model is fetched from the Whisper worker: route at context level so worker requests are
+    // blocked too (page.route alone let CI runners download the real model).
+    await context.route(/huggingface\.co|\.hf\.co|cdn\.jsdelivr\.net/, (r) => r.abort())
     await page.goto('./')
     await page.getByTestId('file-input').setInputFiles('e2e/fixtures/tiny.mp4')
     await page.getByTestId('transcribe-cta').click()

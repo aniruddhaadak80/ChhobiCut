@@ -19,6 +19,7 @@ import {
   type ProviderId,
   type ProviderStatus,
 } from './types'
+import { hasWebGPU } from '../../lib/webgpu'
 
 export { ProviderError }
 
@@ -121,15 +122,7 @@ export interface BrowserDeps {
   ): Promise<string>
 }
 
-async function realWebGPU(): Promise<boolean> {
-  const gpu = (globalThis.navigator as { gpu?: { requestAdapter(): Promise<unknown> } } | undefined)?.gpu
-  if (!gpu) return false
-  try {
-    return (await gpu.requestAdapter()) != null
-  } catch {
-    return false
-  }
-}
+const realWebGPU = (): Promise<boolean> => hasWebGPU()
 
 async function realCached(): Promise<string[]> {
   if (typeof caches === 'undefined') return []

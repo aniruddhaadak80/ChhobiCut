@@ -114,9 +114,11 @@ for (const run of RUNS) {
       await expect(page.getByTestId('nle-track')).toHaveCount(before + 1)
       await expect(page.locator('[data-testid="nle-clip"][data-source="text"]')).toHaveCount(1)
       const mains = await page.locator('[data-testid="nle-clip"][data-source="main"]').count()
+      // Deselect the new title first (clicking an empty lane also moves the playhead), then put
+      // the playhead 1.5 s in on the ruler so the split lands inside the main clip.
+      await page.locator('[data-testid="nle-track"][data-kind="text"] [role="list"]').click({ position: { x: 5, y: 5 } })
       const ruler = (await page.getByTestId('nle-ruler').boundingBox())!
       await page.mouse.click(ruler.x + 90, ruler.y + ruler.height / 2)
-      await page.locator('[data-testid="nle-track"][data-kind="text"] [role="list"]').click({ position: { x: 5, y: 5 } })
       await page.getByTestId('nle-split').click()
       await expect.poll(() => page.locator('[data-testid="nle-clip"][data-source="main"]').count()).toBeGreaterThan(mains)
       await page.getByTestId('timeline-view-captions').click()
@@ -153,7 +155,7 @@ for (const run of RUNS) {
   })
 }
 
-test('crash restore: a killed tab offers the autosaved project back', async ({ page, context }) => {
+test('crash restore: a killed tab offers the autosaved project back', async ({ page, context, browser }) => {
   await skipTour(page)
   const errors = watchErrors(page)
   await page.goto('./')
@@ -163,10 +165,15 @@ test('crash restore: a killed tab offers the autosaved project back', async ({ p
   // Let the debounced autosave land, then crash the renderer (no pagehide, like an OOM kill).
   await page.waitForTimeout(1500)
   expect(await page.evaluate(() => localStorage.getItem('cc:session'))).toContain('"id"')
+  // Snapshot storage (localStorage + IndexedDB) as the killed tab left it, then crash the renderer.
+  // Headless Chromium cannot open a new page in a context whose renderer crashed, so the
+  // "next start" runs in a fresh context seeded with that storage.
+  const state = await context.storageState({ indexedDB: true })
   const cdp = await context.newCDPSession(page)
   await cdp.send('Page.crash').catch(() => undefined)
 
-  const next = await context.newPage()
+  const nextContext = await browser.newContext({ storageState: state, viewport: page.viewportSize() ?? undefined })
+  const next = await nextContext.newPage()
   await next.goto('./')
   const banner = next.getByTestId('restore-banner')
   await expect(banner).toBeVisible({ timeout: 15_000 })
@@ -181,4 +188,5 @@ test('crash restore: a killed tab offers the autosaved project back', async ({ p
   await expect(next.getByTestId('dropzone')).toBeVisible()
   await expect(next.getByTestId('restore-banner')).toHaveCount(0)
   expect(errors.filter((e) => !/crash/i.test(e))).toEqual([])
+  await nextContext.close()
 })

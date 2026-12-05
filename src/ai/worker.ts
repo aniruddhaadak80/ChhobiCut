@@ -11,6 +11,7 @@ import { isBrowserLlm, LLM_ID, llmDtype, TRANSLATION_DTYPE } from './models'
 import { isIdRequest, isRecord, isStringArray } from '../lib/worker-message'
 import type { AiRequest, AiResponse, ChatMessage } from './protocol'
 import type { TranslationModel } from './translate'
+import { hasWebGPU } from '../lib/webgpu'
 
 const ctx = self as unknown as {
   postMessage(msg: AiResponse): void
@@ -41,15 +42,6 @@ function progress(id: number, stage: string) {
   }
 }
 
-async function hasWebGPU(): Promise<boolean> {
-  const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu
-  if (!gpu) return false
-  try {
-    return (await gpu.requestAdapter()) != null
-  } catch {
-    return false
-  }
-}
 
 async function getTranslator(model: TranslationModel, id: number): Promise<Translator> {
   if (translator?.key === model.id) return translator.pipe

@@ -74,6 +74,8 @@ ChhobiCut was seeded from the [OpenCaptions](https://github.com/aniruddhaadak80/
 
 ### Bug Fixes
 
+* **webgpu:** `navigator.gpu.requestAdapter()` that never settles (GPU-less headless Chromium, some drivers) hung the Agent's provider detection and in-browser model loading; it now times out after 4 s and falls back to WASM / built-in rules (`src/lib/webgpu.ts`)
+* **e2e:** specs that had never run in CI fixed against real runs: journey split set the playhead before clicking an empty lane (which moves it back to 0), crash restore reopens in a fresh context seeded with the crashed tab's storage, the model-download-failure test blocks worker requests at context level, and the B-roll worker/main parity check tolerates decoder noise on the split-screen video
 * **autosave:** edits made in the last 0.7 s before closing the tab or switching apps on a phone were lost; the pending autosave is now written on `pagehide` / `visibilitychange`
 * **copy:** "an ChhobiCut" grammar left by the rename, in the brand-kit error, the JSON import error and the CLI / MCP transcript descriptions
 * **brand:** leftover "OpenCaptions" wordmarks in the app header, footer, guide pages, Open Graph cards, README hero and social preview
