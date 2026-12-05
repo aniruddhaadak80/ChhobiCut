@@ -76,6 +76,10 @@
     "mediabunny": "^1.66.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "y-indexeddb": "^9.0.12",
+    "y-protocols": "^1.0.7",
+    "y-webrtc": "^10.3.0",
+    "yjs": "^13.6.33",
     "zod": "^4.6.7"
   },
   "devDependencies": {
