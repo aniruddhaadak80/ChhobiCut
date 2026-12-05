@@ -1,3 +1,5 @@
+// Trusted Types default policy first: nothing may reach a DOM sink before it exists.
+import './security/trusted-types'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/index.css'
