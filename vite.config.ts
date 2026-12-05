@@ -25,6 +25,9 @@ const PAGE_PATHS = new RegExp(`^${escapeRe(base)}(?:${ROUTES.filter((r) => r.pat
  * - Workers are same-origin module files; blob: covers runtimes that spawn helper workers.
  * - The edit agent talks to local LLM servers (Ollama :11434, LM Studio :1234, any localhost port)
  *   and, only when the user adds a key, to OpenRouter / OpenAI / Gemini.
+ * - Trusted Types: every DOM XSS sink (innerHTML, script src, new Worker, ...) goes through the
+ *   default policy in src/security/trusted-types.ts: HTML and script strings are refused, script
+ *   URLs must be same-origin or blob:.
  * frame-ancestors cannot be set from a meta tag; vercel.json sends X-Frame-Options: DENY instead.
  */
 function contentSecurityPolicy(): Plugin {
@@ -63,6 +66,11 @@ function contentSecurityPolicy(): Plugin {
           "object-src 'none'",
           "base-uri 'self'",
           "form-action 'self'",
+          "frame-src 'none'",
+          // DOM XSS sinks only take values from the default policy in src/security/trusted-types.ts.
+          // MediaPipe creates its own "goog#html" policy for its self-hosted loader script URL.
+          "require-trusted-types-for 'script'",
+          'trusted-types default goog#html',
         ].join('; ')
         const anchor = '<meta charset="UTF-8" />'
         if (!html.includes(anchor)) throw new Error('index.html: <meta charset> not found, cannot place the CSP')
