@@ -5,14 +5,12 @@ import { InputLimitError, LIMITS } from './limits'
  * app's own origin or a short allowlist of well-known public hosts, over HTTPS, without
  * credentials in the URL. Everything else is refused before any request is made, so a crafted
  * link can never make the app talk to a private network address or an arbitrary server.
+ * The list mirrors the Content-Security-Policy `connect-src`, so the two never disagree.
  */
 export const REMOTE_IMPORT_HOSTS: readonly string[] = [
   'huggingface.co',
   'cdn-lfs.huggingface.co',
   'cdn-lfs-us-1.huggingface.co',
-  'raw.githubusercontent.com',
-  'objects.githubusercontent.com',
-  'media.githubusercontent.com',
 ]
 
 export class ImportUrlError extends Error {
