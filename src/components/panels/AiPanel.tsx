@@ -26,6 +26,7 @@ import { formatReason } from '../../ai/reason'
 import { BatchExport } from '../../ai/ui/BatchExport'
 import { FxSection } from '../../ai/ui/FxSection'
 import { ViralityCard } from '../../ai/ui/ViralityCard'
+import { DubSection } from '../../dub/DubSection'
 import type { JobKind, RunFn } from '../../ai/ui/types'
 import { Button, SectionLabel, Segmented, Slider, Toggle } from '../ui'
 
@@ -212,6 +213,9 @@ export function AiPanel() {
           )}
         </div>
       </section>
+
+      {/* ── Dub & voiceover ── */}
+      <DubSection disabled={busy} />
 
       {/* ── Emphasis & emoji ── */}
       <section className="space-y-3">

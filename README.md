@@ -128,11 +128,12 @@ ChhobiCut is **built on the [OpenCaptions](https://github.com/aniruddhaadak80/Op
 | 📐 **Reframe** | 9:16, 1:1, 4:5, 16:9 or original; **face-tracking auto-reframe** (MediaPipe BlazeFace, on-device) with a smoothed crop path; **auto-zoom** punch-ins on key words | ✅ |
 | 🎯 **AI clips** | Finds the strongest 15–60 s moments by hook, completeness, keywords, vocal energy and pace, with a virality breakdown, hook titles, hashtags and batch export | ✅ |
 | 🌐 **Translation** | On-device caption translation (Opus-MT / NLLB) as a dual-line subtitle or a replacement | ✅ |
+| 🗣️ **Dubbing & voiceover** | Translate and re-voice speech on-device (MMS-TTS for বাংলা, हिन्दी, English and 9 more; WebGPU with WASM fallback; or local Ollama for translation), every line fitted to the original timing with pitch-kept speed-up, original audio ducked underneath, consent gate and licence notice; CLI `dub` and MCP `dub` ([docs](docs/DUBBING.md)) | ✅ |
 | 🎙️ **Pro audio** | RNNoise noise removal, loudness normalisation to −14 / −16 LUFS with a true-peak limiter, a music bed that ducks under speech, auto sound effects on cuts and zooms | ✅ |
 | 🖼️ **B-roll** | Images, GIFs and clips as full screen, picture-in-picture or split screen, with transitions and Ken Burns; **Suggest B-roll** marks slots at key words | ✅ |
 | 🤬 **Auto censor** | Bleep, mute or star swear words in English, Hindi and Bengali (native script and romanised), in audio, captions and subtitle files | ✅ |
 | 📦 **Export** | MP4 with burned-in captions, looping GIF, transparent captions-only WebM overlay, SRT / VTT / ASS / JSON; TikTok / Reels / Shorts presets; rendering in a Web Worker (WebCodecs + Mediabunny, ffmpeg.wasm fallback) | ✅ |
-| 🤖 **Agents** | `chhobicut` CLI and stdio MCP server: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips` | ✅ |
+| 🤖 **Agents** | `chhobicut` CLI and stdio MCP server: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips`, `dub` | ✅ |
 | 🇮🇳 **Languages** | English, বাংলা and हिन्दी UI and landing pages, self-hosted Noto Sans Bengali / Devanagari | ✅ |
 | 📴 **Offline & private** | Installable PWA; projects in IndexedDB; no accounts, analytics, cookies or third-party scripts | ✅ |
 | 🛟 **Crash-safe** | Autosave to IndexedDB (flushed when the tab is hidden or closed), **crash restore** after a killed tab or out-of-memory, and error boundaries that contain a broken panel with a friendly retry instead of a blank screen ([docs](docs/RESILIENCE.md)) | ✅ |
@@ -194,7 +195,7 @@ ChhobiCut studied 16 open-source video editing projects (README and licence read
 | Works offline | 🟢 Yes (PWA) | No | No | Partly | No |
 | Open source, self-hostable | 🟢 MIT | No | No | No | No |
 
-<sub>US list prices read on the vendors' own pricing pages on 2026-12-04: <a href="https://www.submagic.co/pricing">submagic.co/pricing</a>, <a href="https://www.opus.pro/pricing">opus.pro/pricing</a>, <a href="https://www.descript.com/pricing">descript.com/pricing</a>, <a href="https://www.captions.ai/pricing">captions.ai/pricing</a>. Prices change and differ by country. Paid tools also do things ChhobiCut doesn't yet (voice dubbing, eye-contact fix, stock libraries, team workspaces).</sub>
+<sub>US list prices read on the vendors' own pricing pages on 2026-12-04: <a href="https://www.submagic.co/pricing">submagic.co/pricing</a>, <a href="https://www.opus.pro/pricing">opus.pro/pricing</a>, <a href="https://www.descript.com/pricing">descript.com/pricing</a>, <a href="https://www.captions.ai/pricing">captions.ai/pricing</a>. Prices change and differ by country. Paid tools also do things ChhobiCut doesn't yet (voice cloning and lip-sync, eye-contact fix, stock libraries, team workspaces).</sub>
 
 <p align="center"><img src="docs/assets/divider.svg" width="100%" alt=""/></p>
 
@@ -318,7 +319,7 @@ claude mcp add chhobicut -- node /absolute/path/to/ChhobiCut/packages/cli/dist/m
 }
 ```
 
-Tools: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips`, plus the in-app edit agent's typed tool registry: `edit_tools`, `edit_<tool>` (17 editor actions), `plan_edit` and `render_project` on `<video>.chhobicut.json` project files ([docs/AGENT.md](docs/AGENT.md)). Try: *"Transcribe ~/Videos/talk.mp4, cut the bad takes and fillers, and make a 9:16 version with the Beast style."*
+Tools: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips`, `dub`, plus the in-app edit agent's typed tool registry: `edit_tools`, `edit_<tool>` (17 editor actions), `plan_edit` and `render_project` on `<video>.chhobicut.json` project files ([docs/AGENT.md](docs/AGENT.md)). Try: *"Transcribe ~/Videos/talk.mp4, cut the bad takes and fillers, and make a 9:16 version with the Beast style."*
 
 **CLI** (needs `ffmpeg` on `PATH`):
 
@@ -326,6 +327,7 @@ Tools: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_sub
 node packages/cli/dist/cli.mjs transcribe talk.mp4 -m small -l bn
 node packages/cli/dist/cli.mjs caption talk.mp4 -t talk.transcript.json -s beast --aspect 9:16 --cut-all -o short.mp4
 node packages/cli/dist/cli.mjs clips talk.mp4 -t talk.transcript.json --min 20 --max 45 --count 3 --json
+node packages/cli/dist/cli.mjs dub talk.mp4 -t talk.transcript.json --to bn --consent --accept-license
 ```
 
 Full guides: [docs/MCP.md](docs/MCP.md) and [docs/CLI.md](docs/CLI.md). The package is not on npm yet.
@@ -361,7 +363,7 @@ Being built now (wave 1, each in its own pull request):
 - [x] 🎨 **Motion & style:** HTML / canvas motion templates, kinetic type, named style packs, "edit mine like this", LUT grading and scopes
 - [ ] 🔁 **Interop & trust:** FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates, offline voice commands, CLI / MCP parity
 
-Later: live collaboration (Yjs / WebRTC), Indic dubbing and lip-sync, multicam sync, beat-synced cuts, object removal, a Tauri desktop build, a plugin system and a low-end Android profile. Details in [docs/ROADMAP.md](docs/ROADMAP.md).
+Later: live collaboration (Yjs / WebRTC), lip-sync for dubs, multicam sync, beat-synced cuts, object removal, a Tauri desktop build, a plugin system and a low-end Android profile. Details in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## 🤝 Contributing
 
