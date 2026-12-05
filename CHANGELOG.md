@@ -23,7 +23,6 @@ ChhobiCut was seeded from the [OpenCaptions](https://github.com/aniruddhaadak80/
 * **nle:** versioned, diffable project file (`*.chhobicut.json`): zod schema, stable ids, sorted keys, rounded numbers, one word / keyframe per line, step-by-step migrations (inherited v1 projects open as v2)
 * **nle:** Lossless cut: cut, merge and remux segments without re-encoding (Mediabunny packet copy, MP4 / MOV / MKV / WebM), keyframe-aware with a warning and snap-to-keyframe, segment list with chapter names, chapters export as WebVTT, FFmpeg metadata and YouTube timestamps
 * **nle:** public, pure timeline API (`src/nle/ops.ts`, `applyOp` / serialisable op log, standalone undo history) for the agent and MCP layers, documented in docs/NLE.md
-
 * **agent:** chat-to-edit agent (Agent button in the editor): describe an edit in English, Bengali or Hindi and get proposals in a **Needs review** queue with before → after (length, cuts, style, frame, music, zoom…, mini cut timelines), keep / reject / keep all, and per-proposal revert; each keep is one undo step (docs/AGENT.md)
 * **agent:** local-first providers with auto-detection: in-browser LLM (transformers.js, WebGPU with WASM fallback; SmolLM2 360M, Qwen2.5 0.5B / 1.5B, Qwen3 0.6B; opt-in download with progress, cached), Ollama (`localhost:11434`), LM Studio or any OpenAI-compatible local server, and optional BYOK OpenRouter / OpenAI / Gemini (off by default, keys stored only in this browser)
 * **agent:** agent swarm: a Director plans, Editor / Captioner / Sound / Colorist specialists call their own tools, each role assignable its own model (or rules); any failing model falls back to the rule planner for that role only
@@ -31,8 +30,14 @@ ChhobiCut was seeded from the [OpenCaptions](https://github.com/aniruddhaadak80/
 * **agent:** works with zero keys and zero models: rule planner for English, Bengali, Hindi and Hinglish (durations, negation, music moods, colours)
 * **mcp:** the agent's tool registry over MCP for Claude Code, Codex, Gemini CLI and others: `edit_tools`, `edit_<tool>` (17), `plan_edit` and `render_project` on `<video>.chhobicut.json` project files
 
+### Resilience
+
+* **resilience:** React error boundaries around the editor's panels, preview, timeline, transcript and dialogs with a friendly, translated recovery card (Try again / Reload and restore); a crashed or killed tab now offers its autosaved project back on the next start (IndexedDB + a validated session marker)
+* **e2e:** full-journey Playwright suite (`e2e/journey.spec.ts`): import, transcription with a mocked Whisper worker, multi-track edit, motion style pack and every export format (MP4, GIF, WebM overlay, SRT, VTT, ASS, JSON) on desktop and phone, dark and light, plus crash-restore and error-boundary tests
+
 ### Bug Fixes
 
+* **autosave:** edits made in the last 0.7 s before closing the tab or switching apps on a phone were lost; the pending autosave is now written on `pagehide` / `visibilitychange`
 * **copy:** "an ChhobiCut" grammar left by the rename, in the brand-kit error, the JSON import error and the CLI / MCP transcript descriptions
 * **brand:** leftover "OpenCaptions" wordmarks in the app header, footer, guide pages, Open Graph cards, README hero and social preview
 

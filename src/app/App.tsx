@@ -6,6 +6,9 @@ import { Editor } from '../components/Editor'
 import { Landing } from '../components/Landing'
 import { PwaToast } from '../components/PwaToast'
 import { Toaster } from '../components/Toaster'
+import { ErrorBoundary } from '../components/ErrorBoundary'
+import { RestoreBanner } from '../components/RestoreBanner'
+import { startSessionTracking } from '../resilience/session'
 import { startAutosave } from '../state/persist'
 import { useHasProject } from '../state/store'
 
@@ -13,6 +16,7 @@ import { useHasProject } from '../state/store'
 export function App({ page }: { page?: ReactNode } = {}) {
   const hasProject = useHasProject()
   useEffect(() => startAutosave(), [])
+  useEffect(() => startSessionTracking(), [])
   // Each view starts at the top (opening a project from far down the landing page).
   const first = useRef(true)
   const [switched, setSwitched] = useState(false)
@@ -28,8 +32,9 @@ export function App({ page }: { page?: ReactNode } = {}) {
     <>
       {/* Cross-fade between landing and editor, but never delay the first paint. */}
       <div key={hasProject ? 'editor' : 'landing'} className={switched ? 'animate-fade' : undefined}>
-        {hasProject ? <Editor /> : (page ?? <Landing />)}
+        <ErrorBoundary scope="app">{hasProject ? <Editor /> : (page ?? <Landing />)}</ErrorBoundary>
       </div>
+      {!hasProject && <RestoreBanner />}
       <CommandPalette />
       <Toaster />
       <PwaToast />
