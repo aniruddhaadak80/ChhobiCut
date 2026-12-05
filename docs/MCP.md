@@ -87,6 +87,7 @@ All tools return JSON text (and `structuredContent`). Failures come back as tool
 | `export_chapters` | `format?` (youtube/vtt/ffmetadata/json), `transcript?` or `input?`, `output?`, `cut_*?` | Titled chapters and the file content |
 | `import_timeline` | `file` (.otio/.edl/.fcpxml/.xml), `media?`, `fps?`, `output?` | Kept source ranges for `media`, warnings (re-ordered clips, other media); renders the cut when `output` is given |
 | `read_provenance` | `file`, `sidecar?` | Content Credentials: AI tools and models used, intact (hash) check, problems |
+| `index_footage` | `files` (≤ 2000), `output`, `interval_sec?`, `max_frames?` | A `.footage.json` semantic index of local clips (on-device CLIP). Use it as `footage_index` for `edit_find_footage` / `edit_auto_broll`. See [SEMANTIC_SEARCH.md](SEMANTIC_SEARCH.md) |
 
 ### Edit tools (shared with the in-app agent)
 
