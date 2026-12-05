@@ -15,6 +15,7 @@ import { runSwarm, type SwarmCall, type SwarmEvent } from './planner/swarm'
 import { diffStats, editStats, type EditStats, type StatChange } from './diff'
 import { loadSettings, saveSettings } from './settings'
 import { getTool, runCall, type Role, type ToolContext } from './tools'
+import { footageContext, prepareForAgent } from '../footage/library'
 import type { Args } from './schema'
 import { describeRequest, isCritiqueRequest, runCritique, runDescribe, type VisionContext } from './inspect'
 import type { Issue } from '../vision/critic'
@@ -107,7 +108,7 @@ let seq = 0
 const uid = (p: string) => `${p}${Date.now().toString(36)}${(seq++).toString(36)}`
 
 function toolContext(): ToolContext {
-  return { samples: getMedia()?.samples ?? null, energy: currentEnergy() }
+  return { samples: getMedia()?.samples ?? null, energy: currentEnergy(), footage: footageContext() }
 }
 
 export async function refreshProviders(fetchImpl?: Parameters<typeof detectProviders>[1]): Promise<ProviderStatus[]> {
@@ -184,8 +185,14 @@ export async function sendMessage(text: string, opts: { fetchImpl?: Parameters<t
         setAgent({ stream: { role, text: (cur?.role === role ? cur.text : '') + text } })
       },
     })
-    const ctx = toolContext()
     const fresh = getProject() ?? project
+    const footageCalls = res.calls.filter((c) => c.tool === 'find_footage' || c.tool === 'auto_broll')
+    if (footageCalls.length) {
+      // Embed the queries / transcript sentences once, so the tools (and Keep later) run synchronously.
+      const queries = footageCalls.map((c) => c.args.query).filter((q): q is string => typeof q === 'string')
+      await prepareForAgent(fresh, queries, controller.signal).catch(() => null)
+    }
+    const ctx = toolContext()
     const proposals = res.calls.map((c) => preview(fresh, c, replyId, ctx))
     const useful = proposals.filter((p) => p.status === 'failed' || p.changes.length > 0)
     const entry: ChatEntry = {
@@ -312,4 +319,17 @@ export function rejectAll(): void {
 export function syncAgentProject(projectId: string | null): void {
   const s = agentStore.get()
   if (s.proposals.some((p) => p.projectId !== projectId)) setAgent({ proposals: s.proposals.filter((p) => p.projectId === projectId), messages: projectId ? s.messages : [] })
+}
+
+/**
+ * Queue one tool call from a panel (not the chat) for review, e.g. Auto B-roll from the Footage
+ * search section. Returns the proposal (status 'failed' with a readable error when it cannot run).
+ */
+export function proposeCall(tool: string, args: Args, reason: string): Proposal | null {
+  const project = getProject()
+  const def = getTool(tool)
+  if (!project || !def) return null
+  const pr = preview(project, { tool, args, role: def.role, reason, by: 'panel' } as SwarmCall, uid('m'))
+  setAgent({ proposals: [...agentStore.get().proposals, pr], open: true })
+  return pr
 }

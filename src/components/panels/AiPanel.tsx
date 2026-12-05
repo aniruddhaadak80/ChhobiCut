@@ -27,6 +27,7 @@ import { BatchExport } from '../../ai/ui/BatchExport'
 import { FxSection } from '../../ai/ui/FxSection'
 import { ViralityCard } from '../../ai/ui/ViralityCard'
 import { DubSection } from '../../dub/DubSection'
+import { FootageSection } from '../../footage/FootageSection'
 import type { JobKind, RunFn } from '../../ai/ui/types'
 import { Button, SectionLabel, Segmented, Slider, Toggle } from '../ui'
 
@@ -216,6 +217,9 @@ export function AiPanel() {
 
       {/* ── Dub & voiceover ── */}
       <DubSection disabled={busy} />
+
+      {/* ── Footage search & auto B-roll ── */}
+      <FootageSection disabled={busy} />
 
       {/* ── Emphasis & emoji ── */}
       <section className="space-y-3">

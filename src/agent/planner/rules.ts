@@ -170,6 +170,19 @@ const RULES: Rule[] = [
     re: /zoom|punch.?ins?|dynamic|জুম|ज़ूम|जूम/,
     args: (t) => ({ enabled: !new RegExp(`${OFF}[^.]*(zoom|punch)`).test(t), intensity: /subtle|light|little|slight|হালকা|हल्का/.test(t) ? 0.3 : /strong|big|lots|more|বেশি|ज़्यादा/.test(t) ? 0.8 : 0.5 }),
   },
+  {
+    tool: 'auto_broll',
+    re: /b[- ]?roll|cutaways?|cover (the )?(shots?|footage)|from my (library|clips|footage)|বি[- ]?রোল|বি-রোল|बी[- ]?रोल/,
+    args: (t) => ({ max_shots: /more|lots|many|বেশি|ज़्यादा/.test(t) ? 10 : 6 }),
+  },
+  {
+    tool: 'find_footage',
+    re: /(find|search|look for|show me) (a |the |some )?(shot|clip|footage|scene)s? (of|with|where|showing) /,
+    args: (t) => {
+      const m = /(?:shot|clip|footage|scene)s? (?:of|with|where|showing) (.{2,120}?)(?:[.!?]|$)/.exec(t)
+      return m ? { query: m[1].trim() } : null
+    },
+  },
   { tool: 'caption_colors', re: /colou?r|#[0-9a-f]{6}|রং|रंग|yellow|red|green|blue|pink|orange|purple|white|হলুদ|लाल|पीला/, args: (t) => colorsIn(t) },
 ]
 

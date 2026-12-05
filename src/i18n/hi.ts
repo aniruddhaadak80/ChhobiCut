@@ -2,6 +2,7 @@ import type { Messages } from './en'
 import { nleHi } from './nle'
 import { dubHi } from '../dub/i18n'
 import { cleanupHi } from '../cleanup/i18n'
+import { footageHi } from '../footage/i18n'
 import { motionHi } from '../motion/i18n/hi'
 import { collabHi } from '../collab/i18n'
 import { beatHi } from '../beat/i18n'
@@ -12,6 +13,7 @@ export const hi: Partial<Messages> = {
   ...nleHi,
   ...dubHi,
   ...cleanupHi,
+  ...footageHi,
   'app.tagline': 'लोकल-फ़र्स्ट AI वीडियो एडिटर।',
   'hero.eyebrow': 'ओपन सोर्स · MIT · लोकल-फ़र्स्ट AI वीडियो एडिटर',
   'hero.title.1': 'वह AI वीडियो एडिटर',
@@ -897,6 +899,7 @@ export const hi: Partial<Messages> = {
   'agent.stat.censor': 'सेंसर',
   'agent.stat.captionsY': 'कैप्शन की जगह',
   'agent.stat.colors': 'रंग',
+  'agent.stat.broll': 'बी-रोल शॉट',
   'agent.settings.title': 'एजेंट मॉडल',
   'agent.settings.providers': 'AI कहाँ चलता है',
   'agent.settings.detect': 'फिर से खोजें',

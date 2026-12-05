@@ -2,6 +2,7 @@ import type { Messages } from './en'
 import { nleBn } from './nle'
 import { dubBn } from '../dub/i18n'
 import { cleanupBn } from '../cleanup/i18n'
+import { footageBn } from '../footage/i18n'
 import { motionBn } from '../motion/i18n/bn'
 import { collabBn } from '../collab/i18n'
 import { beatBn } from '../beat/i18n'
@@ -12,6 +13,7 @@ export const bn: Partial<Messages> = {
   ...nleBn,
   ...dubBn,
   ...cleanupBn,
+  ...footageBn,
   'app.tagline': 'লোকাল-ফার্স্ট AI ভিডিও এডিটর।',
   'hero.eyebrow': 'ওপেন সোর্স · MIT · লোকাল-ফার্স্ট AI ভিডিও এডিটর',
   'hero.title.1': 'যে AI ভিডিও এডিটর',
@@ -897,6 +899,7 @@ export const bn: Partial<Messages> = {
   'agent.stat.censor': 'সেন্সর',
   'agent.stat.captionsY': 'ক্যাপশন অবস্থান',
   'agent.stat.colors': 'রং',
+  'agent.stat.broll': 'বি-রোল শট',
   'agent.settings.title': 'এজেন্ট মডেল',
   'agent.settings.providers': 'AI কোথায় চলে',
   'agent.settings.detect': 'আবার খুঁজুন',
