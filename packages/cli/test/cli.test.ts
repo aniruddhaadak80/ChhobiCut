@@ -182,3 +182,21 @@ describe('chhobicut CLI: clips', () => {
     expect(some.clips[0]).toHaveProperty('reason')
   })
 })
+
+describe('chhobicut CLI: beat-sync', () => {
+  it('detects the beat of a click track, plans and renders a montage', async () => {
+    const song = join(dir, 'click.wav')
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', "aevalsrc='if(lt(mod(t,0.5),0.02),sin(2*PI*1000*t),0)':s=22050:d=8", song])
+    const plan = await cli(['beat-sync', song, '--montage', video, '--length', '2', '--dry-run', '--json'])
+    expect(plan.code).toBe(0)
+    const j = plan.json()
+    expect(Math.abs(j.bpm - 120)).toBeLessThan(3)
+    expect(j.montage.shots.length).toBeGreaterThan(0)
+    const out = join(dir, 'reel.mp4')
+    const r = await cli(['beat-sync', song, '--montage', video, '--length', '2', '--width', '160', '--height', '90', '-o', out, '--json'])
+    expect(r.code).toBe(0)
+    expect(existsSync(out)).toBe(true)
+    expect(Number(probeJson(out).format.duration)).toBeGreaterThan(1.5)
+    expect((await cli(['beat-sync', song, '--grid', 'nope'])).code).toBe(2)
+  })
+})
