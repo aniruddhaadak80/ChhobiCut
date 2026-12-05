@@ -2,6 +2,7 @@
 import { nleEn } from './nle'
 import { dubEn } from '../dub/i18n'
 import { cleanupEn } from '../cleanup/i18n'
+import { footageEn } from '../footage/i18n'
 import { motionEn } from '../motion/i18n/en'
 import { collabEn } from '../collab/i18n'
 import { beatEn } from '../beat/i18n'
@@ -11,6 +12,7 @@ export const en = {
   ...nleEn,
   ...dubEn,
   ...cleanupEn,
+  ...footageEn,
   'app.tagline': 'The local-first AI video editor.',
   'hero.eyebrow': 'Open source · MIT · local-first AI video editor',
   'hero.title.1': 'The AI video editor',

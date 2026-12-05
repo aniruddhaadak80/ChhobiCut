@@ -505,13 +505,17 @@ export const TOOLS: readonly AgentTool[] = [
         place: { type: 'boolean', description: 'Also place the best match on the V2 track', default: false },
         at_sec: { type: 'number', description: 'Sequence time for the placed shot, seconds', minimum: 0, maximum: 86400, default: 0 },
         length_sec: { type: 'number', description: 'Placed shot length, seconds', minimum: 0.5, maximum: 30, default: 3 },
+        media_id: { type: 'string', description: 'Only consider this library clip (bin id)', maxLength: 80, pattern: '^[A-Za-z0-9_.:-]+$' },
       },
       ['query'],
     ),
     touches: ['timeline'],
     apply: (p, a, ctx) => {
       const f = needFootage(ctx)
-      const hits = searchFootage(f, a.query as string, { topK: a.top_k as number })
+      const only = typeof a.media_id === 'string' ? a.media_id : null
+      const hits = only
+        ? searchFootage(f, a.query as string, { topK: FOOTAGE_LIMITS.maxTopK, minScore: -1 }).filter((h) => h.mediaId === only).slice(0, a.top_k as number)
+        : searchFootage(f, a.query as string, { topK: a.top_k as number })
       const list = hits.map((h) => `${h.name} @ ${fmt(h.t)} (${h.score})`).join('; ')
       if (!a.place) return { project: p, note: hits.length ? `${hits.length} match(es): ${list}` : `No footage matches "${a.query}"` }
       const best = hits[0]
