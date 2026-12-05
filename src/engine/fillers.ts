@@ -27,16 +27,16 @@ const HARD_WORDS: Record<string, string[]> = {
 
 /** Single-word soft fillers per language (romanised Hinglish/Banglish included). */
 const SOFT_WORDS: Record<string, string[]> = {
-  en: ['like', 'basically', 'actually', 'literally', 'so', 'well', 'right', 'okay', 'ok', 'anyway', 'totally'],
-  hi: ['मतलब', 'यानी', 'यानि', 'अच्छा', 'वो', 'तो', 'बस', 'matlab', 'yaani', 'yani', 'acha', 'accha', 'achha', 'toh', 'bas'],
-  bn: ['মানে', 'আসলে', 'তো', 'আচ্ছা', 'তাই', 'mane', 'asole', 'achha'],
+  en: ['like', 'basically', 'actually', 'literally', 'so', 'well', 'right', 'okay', 'ok', 'anyway', 'totally', 'honestly', 'seriously'],
+  hi: ['मतलब', 'यानी', 'यानि', 'अच्छा', 'वो', 'तो', 'बस', 'matlab', 'yaani', 'yani', 'acha', 'accha', 'achha', 'toh', 'bas', 'basically', 'actually', 'arey', 'arre'],
+  bn: ['মানে', 'আসলে', 'তো', 'আচ্ছা', 'তাই', 'মানেটা', 'যাকগে', 'mane', 'asole', 'ashole', 'achha', 'acha', 'jakge'],
 }
 
 /** Multi-word soft fillers (matched on consecutive normalised tokens). */
 const SOFT_PHRASES: Record<string, string[][]> = {
   en: [['you', 'know'], ['i', 'mean'], ['kind', 'of'], ['sort', 'of'], ['you', 'see']],
-  hi: [['क्या', 'बोलते', 'हैं'], ['क्या', 'कहते', 'हैं'], ['kya', 'bolte', 'hain'], ['kya', 'kehte', 'hain']],
-  bn: [['কী', 'বলে'], ['কি', 'বলে'], ['ki', 'bole']],
+  hi: [['क्या', 'बोलते', 'हैं'], ['क्या', 'कहते', 'हैं'], ['kya', 'bolte', 'hain'], ['kya', 'kehte', 'hain'], ['matlab', 'ki'], ['मतलब', 'कि'], ['you', 'know', 'na']],
+  bn: [['কী', 'বলে'], ['কি', 'বলে'], ['ki', 'bole'], ['কী', 'বলব'], ['ki', 'bolbo'], ['মানে', 'হল'], ['mane', 'holo']],
 }
 
 export interface MarkFillersOptions {
@@ -57,7 +57,7 @@ export function normalizeToken(text: string): string {
 /** Soft words that are fillers only when surrounded by breaks ("..., so, ..." but not "I think so,"). */
 const NEEDS_BOTH_SIDES = new Set(['so', 'well', 'right', 'okay', 'ok', 'kind of', 'sort of', 'toh', 'তো', 'तो', 'वो'])
 /** Soft words that are fillers when they open a sentence, comma or not. */
-const SENTENCE_OPENERS = new Set(['basically', 'literally', 'i mean', 'matlab', 'मतलब', 'mane', 'মানে', 'asole', 'আসলে'])
+const SENTENCE_OPENERS = new Set(['basically', 'literally', 'honestly', 'i mean', 'matlab', 'मतलब', 'matlab ki', 'मतलब कि', 'mane', 'মানে', 'mane holo', 'মানে হল', 'asole', 'ashole', 'আসলে'])
 
 const SENTENCE_END = /[.!?।॥…]["'”’)]*$/u
 const CLAUSE_BREAK = /[,;:—–-]["'”’)]*$/u

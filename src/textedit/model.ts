@@ -5,7 +5,13 @@
  * expressed with the existing cut model (`EditorWord.cut` + `Project.autoCuts`), so the
  * preview, the timeline and every exporter follow it with no extra wiring.
  */
-import { detectSilences, joinWords, mergeRanges, normalizeToken, type CaptionPage, type TimeRange } from '../engine'
+// Direct engine imports (not '../engine'): keeps this module free of the worker client so the
+// Node CLI / MCP server can share it.
+import { mergeRanges } from '../engine/cutlist'
+import { normalizeToken } from '../engine/fillers'
+import { joinWords } from '../engine/regroup'
+import { detectSilences } from '../engine/silence'
+import type { CaptionPage, TimeRange } from '../engine/types'
 import { isRemoved, type EditorWord } from '../timeline/edit'
 
 export const round3 = (x: number) => Math.round(x * 1000) / 1000
