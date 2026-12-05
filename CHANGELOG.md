@@ -30,8 +30,14 @@ ChhobiCut was seeded from the [OpenCaptions](https://github.com/aniruddhaadak80/
 * **agent:** works with zero keys and zero models: rule planner for English, Bengali, Hindi and Hinglish (durations, negation, music moods, colours)
 * **mcp:** the agent's tool registry over MCP for Claude Code, Codex, Gemini CLI and others: `edit_tools`, `edit_<tool>` (17), `plan_edit` and `render_project` on `<video>.chhobicut.json` project files
 
+### Resilience
+
+* **resilience:** React error boundaries around the editor's panels, preview, timeline, transcript and dialogs with a friendly, translated recovery card (Try again / Reload and restore); a crashed or killed tab now offers its autosaved project back on the next start (IndexedDB + a validated session marker)
+* **e2e:** full-journey Playwright suite (`e2e/journey.spec.ts`): import, transcription with a mocked Whisper worker, multi-track edit, motion style pack and every export format (MP4, GIF, WebM overlay, SRT, VTT, ASS, JSON) on desktop and phone, dark and light, plus crash-restore and error-boundary tests
+
 ### Bug Fixes
 
+* **autosave:** edits made in the last 0.7 s before closing the tab or switching apps on a phone were lost; the pending autosave is now written on `pagehide` / `visibilitychange`
 * **copy:** "an ChhobiCut" grammar left by the rename, in the brand-kit error, the JSON import error and the CLI / MCP transcript descriptions
 * **brand:** leftover "OpenCaptions" wordmarks in the app header, footer, guide pages, Open Graph cards, README hero and social preview
 
