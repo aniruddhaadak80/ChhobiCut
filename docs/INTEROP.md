@@ -11,8 +11,10 @@ flowchart LR
   T --> X[xmeml v4<br/>Premiere · Resolve · Avid · Kdenlive]
   T --> E[CMX3600 EDL<br/>any NLE]
   T --> O[OpenTimelineIO .otio<br/>Resolve · Premiere · Nuke · Hiero]
-  O -->|re-cut there| I[Import OTIO / EDL]
+  O -->|re-cut there| I[Import OTIO / EDL / FCPXML / xmeml]
   E --> I
+  F --> I
+  X --> I
   I -->|kept ranges| A
 ```
 
@@ -48,11 +50,13 @@ duration ÷ 6, at least 45 s, never shorter than 10 s) titled by their opening l
 
 The same chapters are added as markers to every timeline export.
 
-## Import an OTIO / EDL cut
+## Import a cut (OTIO, EDL, FCPXML, Premiere XML)
 
-**Export → Import OTIO / EDL cut** reads a cut list made elsewhere and applies it to the open video:
+**Export → Import cut** reads a cut list made elsewhere and applies it to the open video:
 
-* the first video track (OTIO) or all video events (EDL) are read; audio-only twins and black
+* the first video track (OTIO, Premiere XML), the primary storyline (FCPXML: `asset-clip` and
+  `clip`, gaps advance time, connected clips on lanes are skipped with a note) or all video
+  events (EDL) are read; audio-only twins and black
   (`BL`) events are ignored; sequences starting at `01:00:00:00` are rebased;
 * clips that reference another file are skipped (matched by file name); when nothing matches
   by name (EDL reels often have none) every clip is used;
@@ -61,6 +65,16 @@ The same chapters are added as markers to every timeline export.
 * the import replaces the current cuts (one undo step).
 
 EDLs store no frame rate: set **Timeline frame rate** first.
+
+### Safety
+
+Every import is size-limited (8 MB) and its result is validated with zod before it touches the
+project (`src/interop/schema.ts`). FCPXML and Premiere XML are read by a small XML reader
+(`src/interop/xml.ts`) that refuses any DTD internal subset, external id or `<!ENTITY>`, so
+XXE and entity-expansion ("billion laughs") attacks cannot work; it decodes only the five XML
+built-in entities and numeric references, caps elements, depth, attributes and text, and walks
+without recursion. fast-check fuzz properties cover all four importers
+([INPUT_VALIDATION.md](INPUT_VALIDATION.md)).
 
 ## CLI and MCP
 
@@ -76,6 +90,8 @@ chhobicut export talk.transcript.json -f chapters --chapter-format youtube
 # Import a cut from Resolve / Premiere and render it
 chhobicut import resolve.otio --media talk.mp4 --json                # kept ranges
 chhobicut import premiere.edl --media talk.mp4 --fps 29.97 -o talk.recut.mp4
+chhobicut import final-cut.fcpxml --media talk.mp4 -o talk.recut.mp4
+chhobicut import premiere.xml --media talk.mp4 --json
 ```
 
 MCP tools: `export_timeline`, `export_chapters`, `import_timeline` (see [MCP.md](MCP.md)).

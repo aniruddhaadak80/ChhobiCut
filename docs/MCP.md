@@ -83,7 +83,7 @@ All tools return JSON text (and `structuredContent`). Failures come back as tool
 | `dub` | `input`, `target` (en/bn/hi/es/fr/de/pt/ru/ar/vi/ko/ro), `consent` (must be true), `accept_license?` (MMS voices), `output?`, `transcript?`, `voice?`, `duck?`, `max_rate?`, `ollama_model?`, `ollama_url?` | Dubbed MP4 (or WAV) + SRT and a per-line report (speed-up, trimming). Refuses without consent. See [DUBBING.md](DUBBING.md) |
 | `export_timeline` | `format` (fcpxml/xmeml/edl/otio), `input?`, `transcript?`, `output?`, `fps?`, `aspect?`, `chapters?`, `cut_*?` | Timeline for Final Cut, Resolve, Premiere or any NLE, with the cuts as clip events and chapter markers |
 | `export_chapters` | `format?` (youtube/vtt/ffmetadata/json), `transcript?` or `input?`, `output?`, `cut_*?` | Titled chapters and the file content |
-| `import_timeline` | `file` (.otio/.edl), `media?`, `fps?`, `output?` | Kept source ranges for `media`, warnings (re-ordered clips, other media); renders the cut when `output` is given |
+| `import_timeline` | `file` (.otio/.edl/.fcpxml/.xml), `media?`, `fps?`, `output?` | Kept source ranges for `media`, warnings (re-ordered clips, other media); renders the cut when `output` is given |
 | `read_provenance` | `file`, `sidecar?` | Content Credentials: AI tools and models used, intact (hash) check, problems |
 
 ### Edit tools (shared with the in-app agent)
