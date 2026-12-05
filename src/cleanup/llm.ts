@@ -5,7 +5,8 @@
  * rule-based result. Replies are always validated by the caller (parseChapterTitles / parseLlmTitle).
  */
 import { agentStore, refreshProviders } from '../agent/store'
-import { autoChoice, providerMap, type ChatMessage, type ModelChoice } from '../agent/providers'
+import { autoChoice, providerMap, type ModelChoice } from '../agent/providers'
+import type { ChatMessage } from '../ai/protocol'
 import type { EngineProgress } from '../engine/types'
 
 export async function pickModel(): Promise<ModelChoice | null> {

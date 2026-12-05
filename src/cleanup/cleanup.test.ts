@@ -31,7 +31,7 @@ function speak(script: string, t0 = 0): EditorWord[] {
       t += tok === '|' ? 1.2 : 3
       continue
     }
-    out.push({ text: tok, start: +t.toFixed(3), end: +(t + 0.26).toFixed(3) })
+    out.push({ id: `w${out.length}`, text: tok, start: +t.toFixed(3), end: +(t + 0.26).toFixed(3) })
     t += 0.3
   }
   return out
