@@ -128,7 +128,10 @@ export function planImport(imported: ImportedTimeline, mediaName: string, mediaD
   if (reordered) warnings.push('Clips were re-ordered in the other editor; ChhobiCut keeps them in source order')
   if (overlapping) warnings.push('Some clips reuse the same source material; they were merged')
   return {
-    kept: mergeRanges(sorted, 1e-3).map((r) => ({ start: round3(r.start), end: round3(r.end) })),
+    // Rounding can collapse sub-millisecond slivers (found by fuzzing): drop them.
+    kept: mergeRanges(sorted, 1e-3)
+      .map((r) => ({ start: round3(r.start), end: round3(r.end) }))
+      .filter((r) => r.end > r.start),
     used: used.length,
     skippedOtherMedia: imported.clips.length - fallback.length,
     reordered,

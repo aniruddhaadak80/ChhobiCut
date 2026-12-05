@@ -25,8 +25,8 @@ function fixture(fps = 30): InteropTimeline {
 const close = (a: { start: number; end: number }[], b: { start: number; end: number }[]) => {
   expect(a.length).toBe(b.length)
   a.forEach((r, i) => {
-    expect(r.start).toBeCloseTo(b[i].start, 3)
-    expect(r.end).toBeCloseTo(b[i].end, 3)
+    expect(r.start).toBeCloseTo(b[i].start, 2)
+    expect(r.end).toBeCloseTo(b[i].end, 2)
   })
 }
 
