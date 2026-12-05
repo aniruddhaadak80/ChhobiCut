@@ -46,6 +46,8 @@ test('a crashing Agent dock is contained: the editor and the rest of the top bar
   await skipTour(page)
   const pageErrors: string[] = []
   page.on('pageerror', (e) => pageErrors.push(e.message))
+  const warnings: string[] = []
+  page.on('console', (m) => m.type() !== 'log' && warnings.push(`${m.type()}: ${m.text()}`))
   await page.goto('./')
   await page.getByTestId('open-sample').click()
   await expect(page.getByTestId('transcript')).toContainText('Americans', { timeout: 60_000 })
@@ -63,6 +65,9 @@ test('a crashing Agent dock is contained: the editor and the rest of the top bar
   await page.getByTestId('panel-motion').click()
   await expect(page.getByTestId('motion-panel')).toBeVisible()
   await card.getByTestId('error-retry').click()
-  await expect(page.getByTestId('panel-error')).toHaveCount(0)
+  await page.waitForTimeout(500)
+  const left = await page.getByTestId('panel-error').allInnerTexts()
+  expect(left, `still crashed after retry:\n${left.join('\n')}\n${warnings.join('\n')}`).toEqual([])
+  await expect(page.getByTestId('agent-dock')).toBeVisible()
   expect(pageErrors).toEqual([])
 })
