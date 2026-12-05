@@ -1,5 +1,6 @@
 /** English UI strings. Add a locale by copying this file and registering it in ./index.ts. */
 import { nleEn } from './nle'
+import { motionEn } from '../motion/i18n/en'
 
 export const en = {
   ...nleEn,
@@ -403,7 +404,7 @@ export const en = {
   'pillars.lossless': 'Lossless when it can be',
   'pillars.lossless.d': 'Trim, merge and remux without re-encoding, so rough cuts of long recordings are instant and keep full quality.',
   'pillars.motion': 'Motion graphics',
-  'pillars.motion.d': '{count} kinetic caption styles, title cards, progress bars, auto-zoom and Ken Burns today; keyframes and motion templates are on the way.',
+  'pillars.motion.d': '{count} kinetic caption styles, motion-graphics templates, 14 one-click style packs, LUT colour grading with scopes, auto-zoom and Ken Burns; keyframes are on the way.',
   'compare.kicker': 'Compare',
   'compare.lede': 'Same captions, cuts and reframing. No upload, no account, no watermark, no bill.',
   'compare.from': 'from {price}/mo',
@@ -711,6 +712,7 @@ export const en = {
   'palette.brollAdd': 'Add B-roll media (image, GIF, video)…',
   'palette.brollSuggest': 'Suggest B-roll at key words',
   'palette.censor': 'Toggle profanity filter (bleep swear words)',
+  ...motionEn,
 } as const
 
 export type MessageKey = keyof typeof en

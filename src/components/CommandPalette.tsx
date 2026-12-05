@@ -63,7 +63,7 @@ interface Command {
   run: () => void | Promise<void>
 }
 
-const PANELS: UiState['panel'][] = ['style', 'brand', 'format', 'cuts', 'ai', 'audio', 'broll']
+const PANELS: UiState['panel'][] = ['style', 'brand', 'format', 'cuts', 'ai', 'audio', 'broll', 'motion']
 
 /** Open the text-edit transcript view (on phones: close any sheet so the transcript shows). */
 function openTextEdit() {
@@ -241,6 +241,14 @@ export function CommandPalette() {
             openPanel('brand')
             setTimeout(() => document.querySelector('[data-testid="brand-kits"]')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 50)
           },
+        },
+        {
+          id: 'motion',
+          label: t('palette.motion'),
+          group: g.actions,
+          icon: Wand2,
+          keywords: 'motion graphics style pack look lut grade colour color scopes title lower third counter chart',
+          run: () => openPanel('motion'),
         },
         {
           id: 'broll-add',

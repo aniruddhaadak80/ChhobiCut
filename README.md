@@ -111,7 +111,7 @@ ChhobiCut makes five promises, and is honest about where each one stands today:
 | 🧠 **Local AI, zero API keys** | Whisper, translation, clip scoring and face tracking run in the browser on WebGPU or WebAssembly. Models download once, are cached by the service worker and then work offline. | ✅ Available |
 | 🤖 **Agent-native** | A `chhobicut` CLI and a stdio **MCP server** give Claude, Cursor or any MCP client the same engine: transcribe, cut, caption, find clips, export. On your machine. | ✅ Available |
 | 🇮🇳 **Indic-first** | The whole UI in English, বাংলা and हिन्दी, Noto fonts bundled for correct conjuncts, filler / censor / keyword rules for Bengali, Hindi, Hinglish and Banglish. | ✅ Available |
-| ✨ **Motion graphics** | 37 kinetic caption styles, title cards, progress bars, auto-zoom punch-ins, Ken Burns. Keyframes with easing live in the multi-track timeline; HTML motion templates are next. | 🟡 Partly |
+| ✨ **Motion graphics** | 37 kinetic caption styles, 10 motion-graphics templates that render the same in preview and export, 14 one-click style packs, colour grading with LUTs and scopes, auto-zoom punch-ins, Ken Burns. Keyframes are next. | ✅ Available |
 | ⚡ **Lossless when it can be** | Trim, merge and remux without re-encoding, for instant rough cuts of long recordings at full quality. | ✅ Available |
 
 ChhobiCut is **built on the [OpenCaptions](https://github.com/aniruddhaadak80/OpenCaptions) engine** (same author, MIT), which supplies the captioning, timing, rendering and export core. ChhobiCut grows it into a full editor.
@@ -139,7 +139,7 @@ ChhobiCut is **built on the [OpenCaptions](https://github.com/aniruddhaadak80/Op
 | 🎞️ **Multi-track timeline** | Unlimited video / audio / text tracks as layers; move, trim, split, **ripple** and **snap**; track lock / mute / solo / hide; **keyframes** with easing; dissolve, dip, push, wipe and zoom **transitions**; 16:9 and 9:16 **sequences** in one project; undo / redo; one compositor for preview and export; versioned, diffable JSON project file ([docs](docs/NLE.md)) | ✅ |
 | 🧩 **Local agent panel** | In-app agent on WebLLM / transformers.js, Ollama or LM Studio (optional bring-your-own-key cloud), proposals you review before they apply | 🚧 |
 | 👁️ **Vision** | Semantic footage search, shot detection, highlights, a local critic that reviews renders | 🚧 |
-| 🎨 **Motion & grade** | HTML / canvas motion templates, kinetic type, named style packs, LUT (.cube) grading and scopes | 🚧 |
+| 🎨 **Motion & grade** | Canvas motion graphics identical in preview and export (title cards, lower thirds, callouts, chapter bars, kinetic type, counters, stat cards, bar-chart race, Bengali / Hindi safe); **14 style packs** (Bollywood Masala, Kolkata Film Noir…); **"Edit mine like this"** matches a reference reel's pacing and look; `.cube` LUTs, camera-log presets, wheels, curves and WebGL waveform / vectorscope / histogram ([docs](docs/MOTION.md)) | ✅ |
 | 🔁 **Interop & trust** | FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates | 🚧 |
 | ⚡ **Lossless mode** | LosslessCut-style trim, merge and remux without re-encoding (MP4 / MOV / MKV / WebM), keyframe warnings with snap-to-keyframe, chapter export (WebVTT, FFmetadata, YouTube) ([docs](docs/NLE.md#lossless-cut)) | ✅ |
 
@@ -335,7 +335,7 @@ Being built now (wave 1, each in its own pull request):
 - [x] 🎞️ **NLE core:** multi-track timeline (video / audio tracks, layers, keyframes, transitions), 16:9 + 9:16 sequences, diffable JSON project format, lossless trim / merge / remux
 - [ ] 🧩 **Local brain:** in-app agent panel on WebLLM / transformers.js (WebGPU), Ollama, LM Studio, optional OpenRouter key; reviewable proposals; the same tools over MCP
 - [ ] 👁️ **Vision:** semantic footage search (CLIP), shot detection, highlights, local critic of renders, subject-aware reframe that avoids captions
-- [ ] 🎨 **Motion & style:** HTML / canvas motion templates, kinetic type, named style packs, "edit mine like this", LUT grading and scopes
+- [x] 🎨 **Motion & style:** HTML / canvas motion templates, kinetic type, named style packs, "edit mine like this", LUT grading and scopes
 - [ ] 🔁 **Interop & trust:** FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates, offline voice commands, CLI / MCP parity
 
 Later: live collaboration (Yjs / WebRTC), Indic dubbing and lip-sync, multicam sync, beat-synced cuts, object removal, a Tauri desktop build, a plugin system and a low-end Android profile. Details in [docs/ROADMAP.md](docs/ROADMAP.md).

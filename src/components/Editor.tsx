@@ -33,6 +33,7 @@ import { AudioPanel } from '../audio/ui/AudioPanel'
 import { FormatPanel } from './panels/FormatPanel'
 import { StylePanel } from './panels/StylePanel'
 import { BrollPanel } from './panels/BrollPanel'
+import { MotionPanel } from '../motion/ui/MotionPanel'
 import { Preview } from './Preview'
 import { ShortcutsDialog } from './ShortcutsDialog'
 import { Timeline } from './Timeline'
@@ -51,7 +52,7 @@ import { LosslessDialog } from '../nle/ui/LosslessDialog'
 import { setNleUi, useNleUi, useSequenceDuration, useUsesNle } from '../nle/state'
 
 type Panel = UiState['panel']
-const PANELS: Panel[] = ['style', 'brand', 'format', 'cuts', 'ai', 'audio', 'broll']
+const PANELS: Panel[] = ['style', 'brand', 'format', 'cuts', 'ai', 'audio', 'broll', 'motion']
 
 export function Editor() {
   const t = useT()
@@ -80,6 +81,8 @@ export function Editor() {
       <AudioPanel />
     ) : p === 'broll' ? (
       <BrollPanel />
+    ) : p === 'motion' ? (
+      <MotionPanel />
     ) : (
       <AiPanel />
     )
@@ -186,7 +189,7 @@ function TimelineSwitch() {
 function PanelTabs({ value, onChange }: { value: Panel; onChange: (p: Panel) => void }) {
   const t = useT()
   return (
-    <div className="flex gap-1 border-b border-line p-2" role="tablist" aria-label={t('editor.panels')}>
+    <div className="flex flex-wrap gap-1 border-b border-line p-2" role="tablist" aria-label={t('editor.panels')}>
       {PANELS.map((p, i) => (
         <button
           key={p}
@@ -197,7 +200,7 @@ function PanelTabs({ value, onChange }: { value: Panel; onChange: (p: Panel) => 
           data-testid={`panel-${p}`}
           onClick={() => onChange(p)}
           className={cx(
-            'flex-1 rounded-xl py-2 text-[13px] font-medium transition-colors',
+            'flex-auto whitespace-nowrap rounded-xl px-2 py-2 text-[13px] font-medium transition-colors',
             value === p ? 'bg-raised text-fg shadow-sm' : 'text-muted hover:text-fg',
           )}
         >

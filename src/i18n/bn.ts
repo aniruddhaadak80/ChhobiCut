@@ -1,5 +1,6 @@
 import type { Messages } from './en'
 import { nleBn } from './nle'
+import { motionBn } from '../motion/i18n/bn'
 
 /** বাংলা (Bengali). Missing keys fall back to English at runtime; src/i18n/i18n.test.ts fails until every key is translated. */
 export const bn: Partial<Messages> = {
@@ -404,7 +405,7 @@ export const bn: Partial<Messages> = {
   'pillars.lossless': 'যেখানে সম্ভব, লসলেস',
   'pillars.lossless.d': 'রি-এনকোড না করেই ট্রিম, জোড়া আর রিমাক্স, তাই লম্বা রেকর্ডিংয়ের রাফ কাট হয় মুহূর্তে, পুরো কোয়ালিটি বজায় রেখে।',
   'pillars.motion': 'মোশন গ্রাফিক্স',
-  'pillars.motion.d': '{count}টি কাইনেটিক ক্যাপশন স্টাইল, টাইটেল কার্ড, প্রগ্রেস বার, অটো-জুম আর কেন বার্নস আজই; কিফ্রেম আর মোশন টেমপ্লেট আসছে।',
+  'pillars.motion.d': '{count}টি কাইনেটিক ক্যাপশন স্টাইল, মোশন গ্রাফিক্স টেমপ্লেট, ১৪টি এক-ক্লিক স্টাইল প্যাক, স্কোপ সহ LUT কালার গ্রেডিং, অটো-জুম আর কেন বার্নস; কিফ্রেম আসছে।',
   'compare.kicker': 'তুলনা',
   'compare.lede': 'একই ক্যাপশন, কাট আর রিফ্রেম। আপলোড নেই, অ্যাকাউন্ট নেই, ওয়াটারমার্ক নেই, বিল নেই।',
   'compare.from': '{price}/মাস থেকে',
@@ -712,4 +713,5 @@ export const bn: Partial<Messages> = {
   'palette.brollAdd': 'বি-রোল মিডিয়া যোগ করুন (ছবি, GIF, ভিডিও)…',
   'palette.brollSuggest': 'গুরুত্বপূর্ণ শব্দে বি-রোল সাজেস্ট করুন',
   'palette.censor': 'অশ্লীল শব্দ ফিল্টার চালু/বন্ধ (গালাগালি বিপ)',
+  ...motionBn,
 }

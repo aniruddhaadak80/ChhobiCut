@@ -26,6 +26,9 @@ import { addBrollFiles, clipAt, updateClip } from '../broll/actions'
 import { drawBrollGuides } from '../broll/guides'
 import { CensorPreview } from '../censor/preview'
 import { audioEffect, censorRanges } from '../censor'
+import { buildMotionPlan, drawMotionBase, drawMotionGraphics } from '../motion/render'
+import { motionOf } from '../motion/types'
+import { setScopeSource } from '../motion/scope-source'
 
 /**
  * Live preview: the <video> plays hidden, and every animation frame is composed onto a
@@ -62,6 +65,13 @@ export function Preview({ skipCuts }: { skipCuts: boolean }) {
     },
     [],
   )
+
+  // Grade, look, transitions and motion graphics: the same plan the exporter builds.
+  const motionState = useProject((p) => p.motion)
+  const motionRef = useRef<ReturnType<typeof buildMotionPlan>>(undefined)
+  useEffect(() => {
+    motionRef.current = buildMotionPlan(motionOf({ motion: motionState }), edit.kept.length ? edit.kept : [{ start: 0, end: media?.duration ?? 0 }])
+  }, [motionState, edit.kept, media?.duration])
 
   const out = media ? outputSize(reframe.aspect, media.width, media.height, 1080) : { width: 1080, height: 1920 }
   const ratio = out.width / out.height
@@ -172,6 +182,11 @@ export function Preview({ skipCuts }: { skipCuts: boolean }) {
           brollFrames.current.sync(broll, time, e.kept, !!v && !v.paused)
           drawBroll(ctx, { broll, frames: brollFrames.current, time, kept: e.kept, width: W, height: H, video: ready ? v : null, srcW: p.media.width, srcH: p.media.height, reframe })
         }
+        const motion = motionRef.current
+        const editedNow = sourceToEditedTime(time, e.kept.length ? e.kept : [{ start: 0, end: p.media.duration }]) ?? 0
+        if (motion) drawMotionBase(ctx, motion, editedNow, W, H)
+        // Scopes read the graded picture before captions and graphics go on top.
+        setScopeSource(canvas)
         boundsRef.current = drawCaptions(ctx, {
           pages: e.pages,
           time,
@@ -198,6 +213,7 @@ export function Preview({ skipCuts }: { skipCuts: boolean }) {
             settled: !v || v.paused,
           })
         }
+        if (motion) drawMotionGraphics(ctx, motion, editedNow, W, H)
         if (p.brand.showSafeZone && H > W) drawSafeGuides(ctx, p.brand.safeZone, W, H)
         // Editor-only: B-roll placeholders and the selected picture-in-picture handles (never exported).
         if (broll.clips.length) drawBrollGuides(ctx, { broll, time, width: W, height: H, selectedId: uiStore.get().brollId, label: brollLabel.current })
