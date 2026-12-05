@@ -135,7 +135,10 @@ test('B-roll (image + Ken Burns, GIF PiP, video split) renders identically in th
   expect(m.worker).toBe(false)
   const pw = save(w, 'broll-worker')
   const pm = save(m, 'broll-main')
-  for (const d of drift(pw, pm, TIMES)) expect(d).toBeLessThan(1.5)
+  // Mean grey-level difference out of 255. The split-screen video clip is decoded separately in the
+  // worker and on the main thread, and software decoders on CI runners can land on a neighbouring
+  // source frame, so allow ~1% instead of the 0.6% that holds for stills and captions.
+  for (const d of drift(pw, pm, TIMES)) expect(d).toBeLessThan(2.5)
   // Each clip really drew: full screen covers most of the frame, PiP a window, split half the frame.
   expect(coverage(pw, plain, 0.6)).toBeGreaterThan(0.3)
   const pip = coverage(pw, plain, 1.5)

@@ -54,6 +54,10 @@ ChhobiCut was seeded from the [OpenCaptions](https://github.com/aniruddhaadak80/
 * **resilience:** React error boundaries around the editor's panels, preview, timeline, transcript and dialogs with a friendly, translated recovery card (Try again / Reload and restore); a crashed or killed tab now offers its autosaved project back on the next start (IndexedDB + a validated session marker)
 * **e2e:** full-journey Playwright suite (`e2e/journey.spec.ts`): import, transcription with a mocked Whisper worker, multi-track edit, motion style pack and every export format (MP4, GIF, WebM overlay, SRT, VTT, ASS, JSON) on desktop and phone, dark and light, plus crash-restore and error-boundary tests
 
+* **resilience:** the Agent dock (and its top-bar button) now sit in their own error boundary, so a bug in the agent can no longer take down the editor
+* **storage:** storage-full warning: when the browser refuses an autosave, video, music or B-roll write with a quota error the top bar shows *Not saved: storage full* and a toast explains how to free space; an *almost full* badge appears above 90 % of the origin's quota (`navigator.storage.estimate()`); clears itself on the next successful save; English, Bengali and Hindi
+* **ci:** every Playwright spec in `e2e/` now runs on each pull request (Chromium, production build + Vite dev server, 3 shards, one worker each) with the HTML report and traces uploaded as `e2e-report-shard-N` artifacts; new `e2e/storage.spec.ts` and an Agent-dock crash test
+
 ### Security
 
 * **inputs:** every untrusted input is size-limited and validated with zod before it reaches app state: SRT/WebVTT (bounded timestamps, cue count and cue length), ChhobiCut transcript JSON (strict schema, unknown keys dropped), project files (size cap, bounded word lists, no coercion of the version field), brand kit files, the saved brand kit in `localStorage`, caption/project files checked by size before they are read, and bounded CLI/MCP tool arguments
@@ -70,6 +74,9 @@ ChhobiCut was seeded from the [OpenCaptions](https://github.com/aniruddhaadak80/
 
 ### Bug Fixes
 
+* **agent:** the Agent dock crashed whenever it unmounted (closing a project, or recovering from an error) in current Chromium, where `scrollIntoView()` returns a Promise that the dock's effect handed back to React as its cleanup; found by the new Agent-dock boundary e2e test
+* **webgpu:** `navigator.gpu.requestAdapter()` that never settles (GPU-less headless Chromium, some drivers) hung the Agent's provider detection and in-browser model loading; it now times out after 4 s and falls back to WASM / built-in rules (`src/lib/webgpu.ts`)
+* **e2e:** specs that had never run in CI fixed against real runs: journey split set the playhead before clicking an empty lane (which moves it back to 0), crash restore reopens in a fresh context seeded with the crashed tab's storage, the model-download-failure test blocks worker requests at context level, and the B-roll worker/main parity check tolerates decoder noise on the split-screen video
 * **autosave:** edits made in the last 0.7 s before closing the tab or switching apps on a phone were lost; the pending autosave is now written on `pagehide` / `visibilitychange`
 * **copy:** "an ChhobiCut" grammar left by the rename, in the brand-kit error, the JSON import error and the CLI / MCP transcript descriptions
 * **brand:** leftover "OpenCaptions" wordmarks in the app header, footer, guide pages, Open Graph cards, README hero and social preview

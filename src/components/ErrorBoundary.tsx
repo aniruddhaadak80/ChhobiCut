@@ -15,6 +15,8 @@ interface Props {
   /** Changing any of these clears the error (e.g. switching panel tabs). */
   resetKeys?: readonly unknown[]
   className?: string
+  /** Render this instead of the crash card (e.g. `null` to hide a broken toolbar button). */
+  fallback?: ReactNode
 }
 
 interface State {
@@ -57,6 +59,7 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     const { error } = this.state
     if (!error) return this.props.children
+    if (this.props.fallback !== undefined) return this.props.fallback
     const app = this.props.scope === 'app'
     const detail = String(error.message || error.name || 'Error').slice(0, 300)
     return (

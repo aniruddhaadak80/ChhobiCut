@@ -110,13 +110,21 @@ for (const run of RUNS) {
       await page.getByTestId('timeline-view-tracks').click()
       await expect(page.getByTestId('nle-tracks')).toBeVisible()
       const before = await page.getByTestId('nle-track').count()
+      // The ruler is 60 px per second at the default zoom; clicking it moves the playhead.
+      const ruler = (await page.getByTestId('nle-ruler').boundingBox())!
+      const seek = (seconds: number) => page.mouse.click(ruler.x + seconds * 60, ruler.y + ruler.height / 2)
+      // A new title lands at the playhead, so put it 1.5 s in: the lane before it stays empty.
+      await seek(1.5)
       await page.getByTestId('nle-add-text').click()
       await expect(page.getByTestId('nle-track')).toHaveCount(before + 1)
-      await expect(page.locator('[data-testid="nle-clip"][data-source="text"]')).toHaveCount(1)
+      const title = page.locator('[data-testid="nle-clip"][data-source="text"]')
+      await expect(title).toHaveCount(1)
+      expect(Number(await title.getAttribute('data-start'))).toBeGreaterThan(1)
       const mains = await page.locator('[data-testid="nle-clip"][data-source="main"]').count()
-      const ruler = (await page.getByTestId('nle-ruler').boundingBox())!
-      await page.mouse.click(ruler.x + 90, ruler.y + ruler.height / 2)
-      await page.locator('[data-testid="nle-track"][data-kind="text"] [role="list"]').click({ position: { x: 5, y: 5 } })
+      // Deselect the new title by clicking an empty spot of its lane before it (this also moves the
+      // playhead), so the split applies to every track, then split the main edit at 1.5 s.
+      await page.locator('[data-testid="nle-track"][data-kind="text"] [role="list"]').click({ position: { x: 20, y: 5 } })
+      await seek(1.5)
       await page.getByTestId('nle-split').click()
       await expect.poll(() => page.locator('[data-testid="nle-clip"][data-source="main"]').count()).toBeGreaterThan(mains)
       await page.getByTestId('timeline-view-captions').click()
@@ -137,7 +145,10 @@ for (const run of RUNS) {
         const path = test.info().outputPath(`subs.${f}`)
         await file.saveAs(path)
         const text = readFileSync(path, 'utf8')
-        expect(text).toContain('ChhobiCut')
+        // ASS bakes the style pack's text case into the events (ASS has no text-transform), and
+        // Kolkata Noir is all caps, so match that format case-insensitively.
+        if (f === 'ass') expect(text).toMatch(/ChhobiCut/i)
+        else expect(text).toContain('ChhobiCut')
         if (f === 'vtt') expect(text.startsWith('WEBVTT')).toBe(true)
         if (f === 'ass') expect(text).toContain('[Script Info]')
         if (f === 'json') expect(() => JSON.parse(text)).not.toThrow()
@@ -160,12 +171,17 @@ test('crash restore: a killed tab offers the autosaved project back', async ({ p
   await page.getByTestId('file-input').setInputFiles('e2e/fixtures/tiny.mp4')
   await page.getByTestId('import-captions').setInputFiles('e2e/fixtures/tiny.srt')
   await expect(page.getByTestId('transcript')).toContainText('ChhobiCut')
-  // Let the debounced autosave land, then crash the renderer (no pagehide, like an OOM kill).
+  // Let the debounced autosave land (the tab is then treated as killed: no pagehide, like an OOM kill).
   await page.waitForTimeout(1500)
   expect(await page.evaluate(() => localStorage.getItem('cc:session'))).toContain('"id"')
+  // Freeze the tab instead of crashing it: a frozen page runs no JavaScript, so like a killed
+  // renderer it never fires pagehide and never clears the session marker. CDP Page.crash is not
+  // used because on CI's headless Chromium it took the whole browser context down, and a fresh
+  // context seeded with storageState() cannot carry the media Blob stored in IndexedDB.
   const cdp = await context.newCDPSession(page)
-  await cdp.send('Page.crash').catch(() => undefined)
+  await cdp.send('Page.setWebLifecycleState', { state: 'frozen' })
 
+  // The "next start" is a new tab in the same profile.
   const next = await context.newPage()
   await next.goto('./')
   const banner = next.getByTestId('restore-banner')

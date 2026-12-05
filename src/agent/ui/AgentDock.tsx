@@ -80,7 +80,9 @@ export function AgentDock() {
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => syncAgentProject(projectId), [projectId])
+  useEffect(() => {
+    syncAgentProject(projectId)
+  }, [projectId])
   useEffect(() => {
     if (!open) return
     inputRef.current?.focus()
@@ -91,7 +93,11 @@ export function AgentDock() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, statusesLoaded])
-  useEffect(() => endRef.current?.scrollIntoView?.({ block: 'end' }), [messages.length, proposals.length, activity.length, stream?.text.length])
+  // Braces matter: Chromium's scrollIntoView() now returns a Promise, and an effect that returns
+  // anything but a cleanup function crashes React on unmount ("destroy is not a function").
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ block: 'end' })
+  }, [messages.length, proposals.length, activity.length, stream?.text.length])
 
   if (!open) return <AgentSettingsDialog />
 

@@ -5,6 +5,7 @@
 import { env, pipeline, Tensor } from '@huggingface/transformers'
 import { dtypeFor, MODEL_IDS } from './models'
 import type { Device, ModelSize, ProgressCallback, Word } from './types'
+import { hasWebGPU } from '../lib/webgpu'
 
 /** Structural type of the bits of the ASR pipeline we use (keeps us off library-internal types). */
 interface AsrChunk {
@@ -30,16 +31,7 @@ export interface WhisperHandle {
 
 env.allowLocalModels = false
 
-/** True when a WebGPU adapter is obtainable in this context. */
-export async function hasWebGPU(): Promise<boolean> {
-  const gpu = (globalThis.navigator as { gpu?: { requestAdapter(): Promise<unknown> } } | undefined)?.gpu
-  if (!gpu) return false
-  try {
-    return (await gpu.requestAdapter()) != null
-  } catch {
-    return false
-  }
-}
+export { hasWebGPU }
 
 function progressAdapter(onProgress?: ProgressCallback) {
   return (info: { status: string; progress?: number; file?: string }) => {

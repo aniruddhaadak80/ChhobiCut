@@ -1,6 +1,7 @@
 import { createStore as createIdb, del, get, keys, set } from 'idb-keyval'
 import type { Project } from './project'
 import { projectStore } from './store'
+import { checkStorageHeadroom, reportStorageError, reportStorageOk } from './storage-health'
 
 const db = typeof indexedDB !== 'undefined' ? createIdb('chhobicut', 'kv') : undefined
 
@@ -49,6 +50,7 @@ export async function saveMedia(id: string, blob: Blob): Promise<void> {
     await set(`media:${id}`, blob, db)
   } catch (err) {
     // Quota exceeded: the project still saves, the video just has to be re-dropped.
+    reportStorageError(err)
     console.warn('[chhobicut] could not store media', err)
   }
 }
@@ -61,6 +63,7 @@ export async function saveMusic(id: string, blob: Blob): Promise<void> {
   try {
     await set(`music:${id}`, blob, db)
   } catch (err) {
+    reportStorageError(err)
     console.warn('[chhobicut] could not store music', err)
   }
 }
@@ -118,8 +121,15 @@ export function startAutosave(delay = 700): () => void {
     pending = null
     if (!p) return
     saveProject(p)
-      .then(() => setStatus('saved'))
-      .catch(() => setStatus('error'))
+      .then(() => {
+        reportStorageOk()
+        setStatus('saved')
+        void checkStorageHeadroom()
+      })
+      .catch((err) => {
+        reportStorageError(err)
+        setStatus('error')
+      })
   }
   flushPending = save
   const unsub = projectStore.subscribe(() => {
@@ -212,6 +222,7 @@ export async function saveAsset(projectId: string, assetId: string, blob: Blob):
   try {
     await set(`asset:${projectId}:${assetId}`, blob, db)
   } catch (err) {
+    reportStorageError(err)
     console.warn('[chhobicut] could not store B-roll media', err)
   }
 }

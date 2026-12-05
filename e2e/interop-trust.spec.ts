@@ -103,6 +103,7 @@ test('consent registry opens from the palette and the voice button is labelled',
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('consent-registry')).toBeVisible()
   await expect(page.getByTestId('consent-registry')).toContainText('No consents recorded yet.')
-  const axe = await new AxeBuilder({ page }).include('[role="dialog"]').analyze()
+  // Dialog is a native <dialog> (implicit role, no role attribute), so match the open element.
+  const axe = await new AxeBuilder({ page }).include('dialog[open]').analyze()
   expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
 })

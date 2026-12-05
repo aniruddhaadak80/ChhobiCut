@@ -12,10 +12,14 @@ const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1440, height:
 export default defineConfig({
   testDir: 'e2e',
   timeout: 120_000,
-  fullyParallel: false,
+  // Tests are independent (no beforeAll or serial groups), so CI shards split by test rather than
+  // by file: whole files kept the heavy journey / export / agent specs together in shard 1.
+  // With --workers=1 every test still runs one at a time.
+  fullyParallel: true,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  // 'list' in CI too: per-test durations in the job log are what shard balancing is tuned from.
+  reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : 'list',
   globalSetup: './e2e/global-setup.ts',
   use: {
     trace: 'retain-on-failure',

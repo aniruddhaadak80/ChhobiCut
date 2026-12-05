@@ -8,6 +8,7 @@ import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url'
 import { isTtsRequest, type TtsRequest, type TtsResponse } from './protocol'
 import { loadVoice, speak, type LoadedVoice, type PipelineFactory, type TtsDevice } from './tts'
 import { findVoice } from './voices'
+import { hasWebGPU } from '../lib/webgpu'
 
 const ctx = self as unknown as { postMessage(msg: TtsResponse, transfer?: Transferable[]): void; onmessage: ((e: MessageEvent) => void) | null }
 
@@ -18,15 +19,6 @@ if (onnxWasm) onnxWasm.wasmPaths = { mjs: ortWasmMjs, wasm: ortWasm }
 let loaded: LoadedVoice | null = null
 let queue: Promise<unknown> = Promise.resolve()
 
-async function hasWebGPU(): Promise<boolean> {
-  const gpu = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu
-  if (!gpu) return false
-  try {
-    return (await gpu.requestAdapter()) != null
-  } catch {
-    return false
-  }
-}
 
 async function handle(req: TtsRequest): Promise<void> {
   try {

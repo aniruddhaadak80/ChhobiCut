@@ -137,7 +137,7 @@ ChhobiCut is **built on the [OpenCaptions](https://github.com/aniruddhaadak80/Op
 | 🤖 **Agents** | `chhobicut` CLI and stdio MCP server: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips`, `dub`, `beat_sync`, `export_timeline`, `export_chapters`, `import_timeline`, `read_provenance` | ✅ |
 | 🇮🇳 **Languages** | English, বাংলা and हिन्दी UI and landing pages, self-hosted Noto Sans Bengali / Devanagari | ✅ |
 | 📴 **Offline & private** | Installable PWA; projects in IndexedDB; no accounts, analytics, cookies or third-party scripts | ✅ |
-| 🛟 **Crash-safe** | Autosave to IndexedDB (flushed when the tab is hidden or closed), **crash restore** after a killed tab or out-of-memory, and error boundaries that contain a broken panel with a friendly retry instead of a blank screen ([docs](docs/RESILIENCE.md)) | ✅ |
+| 🛟 **Crash-safe** | Autosave to IndexedDB (flushed when the tab is hidden or closed), **crash restore** after a killed tab or out-of-memory, error boundaries that contain a broken panel (or the Agent) with a friendly retry instead of a blank screen, and a **storage-full warning** before work goes unsaved ([docs](docs/RESILIENCE.md)) | ✅ |
 | 📱 **Phones** | Bottom tab bar and draggable bottom sheets for every panel; light, dark or system theme | ✅ |
 | 🎞️ **Multi-track timeline** | Unlimited video / audio / text tracks as layers; move, trim, split, **ripple** and **snap**; track lock / mute / solo / hide; **keyframes** with easing; dissolve, dip, push, wipe and zoom **transitions**; 16:9 and 9:16 **sequences** in one project; undo / redo; one compositor for preview and export; versioned, diffable JSON project file ([docs](docs/NLE.md)) | ✅ |
 | 🧩 **Edit agent (local brain)** | Chat to edit in English, বাংলা or हिन्दी. A Director + Editor / Captioner / Sound / Colorist swarm on an **in-browser LLM** (transformers.js, WebGPU → WASM), **Ollama**, **LM Studio** or optional BYOK cloud; **works with zero models** via a rule planner; every edit waits in a **Needs review** queue with before → after and per-edit revert; the same typed tools over MCP ([docs](docs/AGENT.md)) | ✅ |
@@ -275,7 +275,7 @@ npm run dev        # http://localhost:5173
 | `npm run build` | Type-check, build to `dist/` and prerender the public pages |
 | `npm run build:pages` | Build with base path `/ChhobiCut/` for GitHub Pages |
 | `npm run lint` · `npm run typecheck` · `npm test` | ESLint · TypeScript · Vitest |
-| `npm run test:e2e` | Playwright end-to-end tests |
+| `npm run test:e2e` | Playwright end-to-end tests (all of `e2e/`; CI runs them on every PR in three Chromium shards and keeps traces) |
 | `npm run build:cli` · `npm run test:cli` | Bundle and test the CLI / MCP server |
 | `npm run icons` · `npm run og` · `npm run screenshots` | Regenerate app icons, Open Graph cards and README screenshots |
 
