@@ -35,6 +35,8 @@ Once it is published, `npx chhobicut <command>` will work with no clone.
 | `transcribe <media>` | Whisper transcription with word timestamps and filler marking → ChhobiCut JSON (or `--format srt\|vtt\|ass\|txt`) |
 | `caption <video>` | Burn animated captions into an MP4. Can reframe (`--aspect 9:16`) and cut silences, fillers and bad takes in the same pass |
 | `cut <media>` | Remove pauses, filler words and **bad takes** (abandoned sentence attempts; the last take is kept). Writes the trimmed media and a transcript re-timed to it |
+| `clean <media>` | Smart cleanup: fillers (en/bn/hi/Hinglish), pauses over `--min-pause` with `--pad`, retakes and stutters. `--dry-run` lists every cut with an id; `--skip id,id` keeps those. See [CLEANUP.md](CLEANUP.md) |
+| `chapters <transcript\|media>` | Topic chapters and a YouTube kit (titles, description with timestamps, tags); `-o` writes the description; optional `--ollama-model`. See [CLEANUP.md](CLEANUP.md) |
 | `export <transcript\|media>` | Subtitles: `srt`, `vtt` (optional per-word timestamps), `ass` (karaoke, coloured like the style), `json`. NLE timelines: `fcpxml` (Final Cut / Resolve), `xmeml` (Premiere XML), `edl` (CMX3600), `otio` (OpenTimelineIO), with `--fps`, `--aspect` and chapter markers. `chapters` with `--chapter-format youtube\|vtt\|ffmetadata\|json` ([INTEROP.md](INTEROP.md)) |
 | `import <file.otio\|file.edl>` | Read a cut made in another editor; `--media <video>` matches clips by file name, `-o plan.json` saves the kept ranges, `-o video.mp4` renders the cut |
 | `provenance <file>` | Show and verify Content Credentials (embedded MP4 manifest or `<file>.c2pa.json`). Exit 1 when missing or the file changed since export ([RESPONSIBLE_AI.md](RESPONSIBLE_AI.md)) |
