@@ -50,6 +50,7 @@ import { cx } from '../lib/cx'
 import { TracksTimeline } from '../nle/ui/TracksTimeline'
 import { NlePreview } from '../nle/ui/NlePreview'
 import { LosslessDialog } from '../nle/ui/LosslessDialog'
+import { BeatSyncDialog } from '../nle/ui/BeatSyncDialog'
 import { setNleUi, useNleUi, useSequenceDuration, useUsesNle } from '../nle/state'
 
 type Panel = UiState['panel']
@@ -159,6 +160,7 @@ export function Editor() {
       <ExportDialog />
       <ShortcutsDialog />
       <LosslessDialog />
+      <BeatSyncDialog />
       <Onboarding />
       <AgentDock />
     </div>

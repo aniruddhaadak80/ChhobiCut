@@ -1,6 +1,7 @@
 /** English UI strings. Add a locale by copying this file and registering it in ./index.ts. */
 import { nleEn } from './nle'
 import { motionEn } from '../motion/i18n/en'
+import { beatEn } from '../beat/i18n'
 
 export const en = {
   ...nleEn,
@@ -713,6 +714,7 @@ export const en = {
   'palette.brollSuggest': 'Suggest B-roll at key words',
   'palette.censor': 'Toggle profanity filter (bleep swear words)',
   ...motionEn,
+  ...beatEn,
   'agent.open': 'Agent',
   'agent.pending': '{count} edits need review',
   'agent.title': 'Edit agent',
