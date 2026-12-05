@@ -15,7 +15,10 @@ import { buildCutList, invertRanges, mergeRanges } from '../engine/cutlist'
 import { detectSilences } from '../engine/silence'
 import type { TimeRange, Transcript } from '../engine/types'
 import { findBadTakes } from '../textedit/badtakes'
-import { keptDuration, keptRanges, removedRanges, type EditorWord } from '../timeline/edit'
+import { applyCleanup, CLEANUP_DEFAULTS, CLEANUP_LIMITS, planCleanup, summarizeCleanup } from '../cleanup/plan'
+import { CHAPTER_LIMITS, detectChapters, toEditedChapters } from '../cleanup/chapters'
+import { sourceToEditedTime } from '../engine/cutlist'
+import { captionWords, keptDuration, keptRanges, removedRanges, type EditorWord } from '../timeline/edit'
 import { findClips } from '../ai/clips'
 import { applyEmojiMeta, applyEmphasisMeta, pickEmoji, pickEmphasis } from '../ai/emphasis'
 import type { EnergyTrack } from '../ai/energy'
@@ -163,6 +166,65 @@ export const TOOLS: readonly AgentTool[] = [
       const next = { ...p, words: p.words.map((w, i) => (idx.has(i) ? { ...w, cut: true } : w)) }
       next.autoCuts = autoCutsFor(next, ctx)
       return { project: next, note: `${takes.length} bad take(s) removed` }
+    },
+  },
+  {
+    name: 'smart_cleanup',
+    role: 'editor',
+    phase: 12,
+    description:
+      'One-pass cleanup: cut filler words (en/bn/hi/Hinglish: um, uh, matlab, mane, actually…), pauses longer than min_pause_sec (keeping pad_sec of breathing room), abandoned retakes (keeps the last take) and stutters. Turn any kind off with its flag.',
+    parameters: obj({
+      fillers: { type: 'boolean', description: 'Cut filler words', default: true },
+      pauses: { type: 'boolean', description: 'Cut long pauses', default: true },
+      retakes: { type: 'boolean', description: 'Cut abandoned attempts, keep the last take', default: true },
+      repeats: { type: 'boolean', description: 'Cut stutters and doubled words', default: true },
+      min_pause_sec: { type: 'number', description: 'Shortest pause to cut, seconds', minimum: CLEANUP_LIMITS.minPauseSec.min, maximum: CLEANUP_LIMITS.minPauseSec.max, default: CLEANUP_DEFAULTS.minPauseSec },
+      pad_sec: { type: 'number', description: 'Breathing room kept around each pause cut, seconds', minimum: CLEANUP_LIMITS.padSec.min, maximum: CLEANUP_LIMITS.padSec.max, default: CLEANUP_DEFAULTS.padSec },
+    }),
+    touches: ['words', 'autoCuts'],
+    apply: (p, a) => {
+      needWords(p)
+      const before = editedDuration(p)
+      const duration = p.media?.duration ?? p.words.at(-1)?.end ?? 0
+      const cuts = planCleanup(p.words, p.autoCuts, duration, {
+        fillers: a.fillers as boolean,
+        pauses: a.pauses as boolean,
+        retakes: a.retakes as boolean,
+        repeats: a.repeats as boolean,
+        minPauseSec: a.min_pause_sec as number,
+        padSec: a.pad_sec as number,
+        language: p.language ?? undefined,
+      })
+      const next = applyCleanup(p, cuts)
+      const c = summarizeCleanup(cuts).counts
+      return {
+        project: next,
+        note: `Cleanup: ${c.filler} fillers, ${c.pause} pauses, ${c.retake} retakes, ${c.repeat} repeats · ${fmt(before)} → ${fmt(editedDuration(next))}`,
+      }
+    },
+  },
+  {
+    name: 'auto_chapters',
+    role: 'editor',
+    phase: 40,
+    description:
+      'Split the edited video into topic chapters (first at 0:00, each at least min_chapter_sec, YouTube-ready). Run after cuts so timestamps match the final edit.',
+    parameters: obj({
+      min_chapter_sec: { type: 'number', description: 'Shortest chapter, seconds (YouTube needs 10+)', minimum: CHAPTER_LIMITS.minChapterSec.min, maximum: CHAPTER_LIMITS.minChapterSec.max, default: 30 },
+      max_chapters: { type: 'number', integer: true, description: 'Most chapters', minimum: CHAPTER_LIMITS.maxChapters.min, maximum: CHAPTER_LIMITS.maxChapters.max, default: 12 },
+    }),
+    touches: ['chapters'],
+    apply: (p, a) => {
+      needWords(p)
+      const duration = p.media?.duration ?? p.words.at(-1)?.end ?? 0
+      const removed = removedRanges(p.words, p.autoCuts)
+      const kept = keptRanges(removed, duration)
+      const words = captionWords(p.words, removed)
+      const spaced = isSpaced(p.language ?? 'en')
+      const chapters = detectChapters(words, { minChapterSec: a.min_chapter_sec as number, maxChapters: a.max_chapters as number, spaced, durationSec: duration })
+      const edited = toEditedChapters(chapters, words, (t) => sourceToEditedTime(t, kept), keptDuration(kept))
+      return { project: { ...p, chapters: edited }, note: `${edited.length} chapter(s): ${edited.map((c) => c.title).join(' · ')}` }
     },
   },
   {

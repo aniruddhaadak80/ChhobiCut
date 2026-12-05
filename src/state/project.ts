@@ -62,6 +62,8 @@ export interface Project {
   motion?: MotionSettings
   /** AI tools and models that touched this edit (Content Credentials on export). */
   aiLog?: AiToolUse[]
+  /** Auto chapters on the edited timeline (Cuts panel → Chapters, agent `auto_chapters`). */
+  chapters?: { start: number; end: number; title: string }[]
 }
 
 export const DEFAULT_CUTS: CutSettings = { silences: true, fillers: true, minGapSec: 0.5, padSec: 0.1 }

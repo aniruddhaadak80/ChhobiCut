@@ -13,6 +13,7 @@ import { findClips } from './clips'
 import { dubVideo, type DubModels } from './dub'
 import { cutMedia, editedTranscript, planCuts, type CutOptions } from './cuts'
 import { siblingPath, startStdioServer } from './mcp'
+import { chaptersFor, planClean } from './publish'
 import { ASPECT_IDS, captionVideo } from './render'
 import { listStyles } from './styles'
 import { exportSubtitles, isSubtitleFormat, SUBTITLE_FORMATS } from './subtitles'
@@ -41,6 +42,8 @@ Commands
   transcribe <media>          Transcribe with on-device Whisper → ChhobiCut JSON (or --format srt|vtt|ass)
   caption <video>             Burn animated captions into an MP4 (optionally reframe and cut)
   cut <media>                 Remove silences, filler words and bad takes (keeps the last take)
+  clean <media>               Smart cleanup: fillers (en/bn/hi/Hinglish), long pauses, retakes, stutters; per-cut skip
+  chapters <transcript|media> Topic chapters + YouTube title, description (with timestamps) and tags
   export <transcript|media>   Write subtitles (srt | vtt | ass | json), an NLE timeline
                               (fcpxml | xmeml | edl | otio) or chapters
   import <file.otio|.edl|.fcpxml|.xml> Read a cut list from Final Cut / Resolve / Premiere;
@@ -70,6 +73,13 @@ caption options
 cut options
   --no-silences  --no-fillers  --no-bad-takes  --min-gap <sec>  --pad <sec>  --dry-run
 
+clean options
+  --no-fillers  --no-pauses  --no-retakes  --no-repeats  --min-pause <sec> (0.6)  --pad <sec> (0.12)
+  --extra-fillers <a,b>  --aggressive  --skip <id,id>  (ids from --dry-run)  --dry-run
+chapters options
+  --min-chapter <sec> (30)  --max-chapters <n> (12)  --target-chapter <sec> (120)  --tags <a,b>
+  --ollama-model <name>  --ollama-url <url>   Name chapters with a local Ollama model (localhost only)
+  -o <file.txt>               Write the YouTube description there
 export options
   -f, --format <srt|vtt|ass|json|fcpxml|xmeml|edl|otio|chapters>   --word-timestamps
   --fps <rate> (timeline: 23.976 … 60, default the media's)   --aspect (timeline sequence size)
@@ -105,6 +115,8 @@ Examples
   chhobicut caption talk.mp4 -t talk.transcript.json -s beast --aspect 9:16 --cut-all
   chhobicut export talk.transcript.json -f srt -o talk.srt
   chhobicut cut talk.mp4 --dry-run --json
+  chhobicut clean talk.mp4 -t talk.transcript.json --min-pause 0.8 --skip pause:12.4
+  chhobicut chapters talk.cut.transcript.json -o description.txt
   chhobicut beat-sync song.mp3 --project edit.chhobicut.json --pulse --transitions dissolve
   chhobicut beat-sync song.mp3 --montage a.mp4,b.mp4 --length 20 -o reel.mp4
   chhobicut dub talk.mp4 -t talk.transcript.json --to bn --consent --accept-license
@@ -177,6 +189,17 @@ const OPTIONS = {
   'badge-text': { type: 'string' },
   provenance: { type: 'boolean', default: true },
   sidecar: { type: 'string' },
+  pauses: { type: 'boolean', default: true },
+  retakes: { type: 'boolean', default: true },
+  repeats: { type: 'boolean', default: true },
+  'min-pause': { type: 'string' },
+  'extra-fillers': { type: 'string' },
+  aggressive: { type: 'boolean' },
+  skip: { type: 'string' },
+  'min-chapter': { type: 'string' },
+  'max-chapters': { type: 'string' },
+  'target-chapter': { type: 'string' },
+  tags: { type: 'string' },
 } as const
 
 export class UsageError extends Error {
@@ -346,6 +369,57 @@ export async function runCli(argv: readonly string[], io: CliIO = defaultIO): Pr
           }
         }
         print(result, human)
+        return 0
+      }
+      case 'clean': {
+        const input = rest[0]
+        if (!input) throw new UsageError('clean: give a media file')
+        const t = await load(input, o.transcript)
+        const list = (v?: string) => (v ? v.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 500) : undefined)
+        const plan = planClean(t, {
+          fillers: o.fillers,
+          pauses: o.pauses,
+          retakes: o.retakes,
+          repeats: o.repeats,
+          minPauseSec: num(o['min-pause'], 'min-pause', 0.15, 5),
+          padSec: num(o.pad, 'pad', 0, 1),
+          extraFillers: list(o['extra-fillers']),
+          aggressiveFillers: o.aggressive,
+          language: o.language,
+          skip: list(o.skip),
+        })
+        const s = plan.stats
+        const result: Record<string, unknown> = { stats: s, cuts: plan.cuts, kept: plan.kept }
+        let human = `${s.fillers} fillers, ${s.pauses} pauses, ${s.retakes} retakes, ${s.repeats} repeats (${s.skipped} skipped) → ${s.originalSec}s to ${s.keptSec}s`
+        for (const c of plan.cuts) human += `\n  ${c.enabled ? '✂' : '·'} ${c.id.padEnd(16)} ${c.start.toFixed(2)}–${c.end.toFixed(2)}s  ${c.kind === 'pause' ? `${c.text} pause` : `"${c.text}"`}`
+        if (!o['dry-run']) {
+          const out = o.output ?? siblingPath(input, `.clean${extname(input) || '.mp4'}`)
+          await cutMedia(input, out, plan.kept)
+          const tOut = siblingPath(out, '.transcript.json')
+          await writeFile(tOut, toJSON(editedTranscript(t, plan)))
+          Object.assign(result, { output: out, transcript: tOut })
+          human += `\nWrote ${out} and ${tOut}`
+        }
+        print(result, human)
+        return 0
+      }
+      case 'chapters': {
+        const { media, transcript } = source(rest[0])
+        const t = await load(media, transcript)
+        if (o['ollama-url'] && !o['ollama-model']) throw new UsageError('chapters: --ollama-url needs --ollama-model')
+        const res = await chaptersFor(t, {
+          minChapterSec: num(o['min-chapter'], 'min-chapter', 10, 600),
+          maxChapters: num(o['max-chapters'], 'max-chapters', 1, 50),
+          targetChapterSec: num(o['target-chapter'], 'target-chapter', 20, 1800),
+          extraTags: o.tags ? o.tags.split(',').slice(0, 50) : undefined,
+          ollama: o['ollama-model'] ? { url: o['ollama-url'] ?? 'http://localhost:11434', model: o['ollama-model'] } : null,
+        })
+        if (o.output) await writeFile(o.output, `${res.youtube.titles[0] ?? ''}\n\n${res.youtube.description}\n\nTags: ${res.youtube.tags.join(', ')}\n`)
+        const warn = res.issues.length ? `\n(YouTube will not show these as chapters: ${res.issues.join(', ')})` : ''
+        print(
+          { ...res, output: o.output ?? null },
+          `${res.youtube.chapterText}${warn}\n\nTitle ideas:\n${res.youtube.titles.map((x) => `  ${x}`).join('\n')}\nTags: ${res.youtube.tags.join(', ')}${o.output ? `\nWrote ${o.output}` : ''}`,
+        )
         return 0
       }
       case 'export': {

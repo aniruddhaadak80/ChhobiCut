@@ -40,9 +40,9 @@ describe('MCP server', () => {
   it('exposes the file tools and the shared edit tools with input schemas', async () => {
     const { tools } = await client.listTools()
     const names = tools.map((t) => t.name)
-    expect(names).toEqual(expect.arrayContaining(['beat_sync', 'caption_video', 'cut_silences', 'export_subtitles', 'find_clips', 'list_styles', 'transcribe', 'dub', 'export_chapters', 'export_timeline', 'import_timeline', 'read_provenance']))
+    expect(names).toEqual(expect.arrayContaining(['beat_sync', 'caption_video', 'cut_silences', 'export_subtitles', 'find_clips', 'list_styles', 'transcribe', 'dub', 'export_chapters', 'export_timeline', 'import_timeline', 'read_provenance', 'clean_media', 'chapters']))
     expect(names).toEqual(expect.arrayContaining(['edit_tools', 'plan_edit', 'render_project', ...TOOLS.map((t) => `edit_${t.name}`)]))
-    expect(names).toHaveLength(12 + 3 + TOOLS.length)
+    expect(names).toHaveLength(14 + 3 + TOOLS.length)
     const trim = tools.find((t) => t.name === 'edit_trim_to_length')!
     expect(trim.inputSchema.required).toEqual(['seconds'])
     expect(trim.inputSchema.properties?.seconds).toMatchObject({ type: 'number', minimum: 5, maximum: 600 })
