@@ -1,7 +1,7 @@
 {
   "name": "chhobicut",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ChhobiCut (ছবিকাট): the free, open-source, local-first AI video editor. Captions in 90+ languages, edit by text, smart cuts, reframing, pro audio and MP4 export in your browser, plus a CLI and MCP server for AI agents. Built on the OpenCaptions engine.",
   "keywords": [
     "video editor",
