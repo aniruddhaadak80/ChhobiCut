@@ -1,0 +1,49 @@
+name: Fuzz
+
+# Property-based fuzzing (fast-check) of every parser that reads untrusted input:
+# SRT/WebVTT, transcript JSON, project files, brand kits, .cube LUTs, stored settings and
+# import URLs. Pull requests get a quick pass; the nightly run goes much deeper with a fresh
+# seed. A failure prints the seed and counterexample: re-run locally with
+#   FC_SEED=<seed> FC_NUM_RUNS=<runs> npm run test:fuzz
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs per property
+        default: '20000'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    name: Fuzz parsers (fast-check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Fuzz
+        env:
+          FC_NUM_RUNS: ${{ github.event_name == 'schedule' && '20000' || github.event_name == 'workflow_dispatch' && inputs.runs || '2000' }}
+        run: npm run test:fuzz
