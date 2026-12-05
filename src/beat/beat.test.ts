@@ -63,7 +63,7 @@ describe('beat detection', () => {
       expect(Math.abs(b - (0.3 + k * period))).toBeLessThan(0.03)
     }
     expect(a.beats.length).toBeGreaterThan(16 / period - 3)
-    for (const d of a.downbeats.filter((t) => t > 0.2).slice(0, 3)) expect(Math.round((d - 0.3) / period) % 4).toBe(0)
+    for (const d of a.downbeats.filter((t) => t > 0.2).slice(0, 3)) expect((((Math.round((d - 0.3) / period) % 4) + 4) % 4)).toBe(0)
     expect(a.onsets.length).toBeGreaterThan(10)
     expect(a.duration).toBeCloseTo(16, 2)
   })
