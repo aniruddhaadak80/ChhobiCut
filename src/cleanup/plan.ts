@@ -124,7 +124,9 @@ export function planCleanup(
   duration: number,
   opts: CleanupOptions = {},
 ): CleanupCut[] {
-  const o = { ...CLEANUP_DEFAULTS, ...opts }
+  // Undefined options (e.g. omitted MCP / agent arguments) fall back to the defaults.
+  const given = Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) as CleanupOptions
+  const o = { ...CLEANUP_DEFAULTS, ...given }
   const minPause = clamp(o.minPauseSec, CLEANUP_LIMITS.minPauseSec.min, CLEANUP_LIMITS.minPauseSec.max)
   const pad = clamp(o.padSec, CLEANUP_LIMITS.padSec.min, Math.min(CLEANUP_LIMITS.padSec.max, minPause / 2))
   const removed = removedRanges(words, autoCuts)

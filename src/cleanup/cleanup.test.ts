@@ -101,6 +101,11 @@ describe('planCleanup', () => {
     expect(applyCleanup({ words, autoCuts: [] }, toggleKind(toggleKind(toggleKind(toggleKind(plan, 'pause', false), 'filler', false), 'retake', false), 'repeat', false)).words).toBe(words)
   })
 
+  it('treats undefined options as defaults', () => {
+    const same = planCleanup(words, [], dur(words), { language: 'en', fillers: undefined, pauses: undefined, minPauseSec: undefined, padSec: undefined })
+    expect(same.map((c) => c.id)).toEqual(planCleanup(words, [], dur(words), { language: 'en' }).map((c) => c.id))
+  })
+
   it('honours extra filler words and caps them', () => {
     const w = speak('This is basically okay yaar trust me.')
     expect(planCleanup(w, [], dur(w), { pauses: false, extraFillers: ['yaar'] }).map((c) => c.text)).toContain('yaar')
