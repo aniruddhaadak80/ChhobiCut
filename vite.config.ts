@@ -23,10 +23,13 @@ const PAGE_PATHS = new RegExp(`^${escapeRe(base)}(?:${ROUTES.filter((r) => r.pat
  * - Whisper / ONNX / ffmpeg / MediaPipe compile WebAssembly: 'wasm-unsafe-eval', never 'unsafe-eval'.
  * - Media, previews and exports are object URLs (blob:); custom fonts load from blob: or data:.
  * - Workers are same-origin module files; blob: covers runtimes that spawn helper workers.
+ * - The edit agent talks to local LLM servers (Ollama :11434, LM Studio :1234, any localhost port)
+ *   and, only when the user adds a key, to OpenRouter / OpenAI / Gemini.
  * frame-ancestors cannot be set from a meta tag; vercel.json sends X-Frame-Options: DENY instead.
  */
 function contentSecurityPolicy(): Plugin {
   const hfHosts = 'https://huggingface.co https://*.huggingface.co https://*.hf.co'
+  const llmHosts = 'http://localhost:* http://127.0.0.1:* https://openrouter.ai https://api.openai.com https://generativelanguage.googleapis.com'
   return {
     name: 'chhobicut-csp',
     apply: 'build',
@@ -54,7 +57,7 @@ function contentSecurityPolicy(): Plugin {
           "img-src 'self' data: blob:",
           "media-src 'self' data: blob:",
           "font-src 'self' data: blob:",
-          `connect-src 'self' data: blob: ${hfHosts}`,
+          `connect-src 'self' data: blob: ${hfHosts} ${llmHosts}`,
           "worker-src 'self' blob:",
           "manifest-src 'self'",
           "object-src 'none'",

@@ -2,6 +2,7 @@
  * MCP server (stdio): lets AI agents (Claude Desktop, Cursor, Claude Code, …) caption,
  * cut and export videos fully on the local machine.
  */
+import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
@@ -11,6 +12,9 @@ import { toJSON } from '../../../src/engine/exporters'
 import type { ModelSize, Transcript } from '../../../src/engine/types'
 import type { WhisperRunner } from '../../../src/engine/pipeline'
 import { STYLE_CATEGORIES } from '../../../src/captions/presets'
+import { applyCalls, planRequest, projectFromTranscript, readProjectFile, renderEdit, toolList, writeProjectFile, zodShape } from './agent'
+import { TOOLS } from '../../../src/agent/tools'
+import type { Project } from '../../../src/state/project'
 import { findClips } from './clips'
 import { cutMedia, editedTranscript, planCuts } from './cuts'
 import { probe } from './media'
@@ -246,6 +250,113 @@ export function createServer(opts: ServerOptions = {}): McpServer {
         const t = await transcriptFor(a.input, a.transcript, a.model, a.language)
         const clips = await findClips(t, { minSec: a.min_sec, maxSec: a.max_sec, maxClips: a.max_clips, media: a.input ? abs(a.input) : undefined })
         return ok({ count: clips.length, clips })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  // ── Chat-agent edit tools (the same registry the web app's agent uses) ─────────────
+  const projectArgs = {
+    project: z.string().optional().describe('ChhobiCut project file to edit (default <input>.chhobicut.json; created from the transcript when missing)'),
+    input: z.string().optional().describe('Source video (needed to create the project and to render)'),
+    transcript: transcriptArg,
+  }
+
+  async function openProject(a: { project?: string; input?: string; transcript?: string }): Promise<{ path: string; project: Project }> {
+    if (!a.project && !a.input) throw new Error('Give `project` (a .chhobicut.json file) or `input` (a video)')
+    const path = abs(a.project ?? siblingPath(a.input!, '.chhobicut.json'))
+    if (existsSync(path)) return { path, project: await readProjectFile(path) }
+    if (!a.input) throw new Error(`${path} does not exist; pass \`input\` to create it`)
+    const t = await transcriptFor(a.input, a.transcript)
+    const info = await probe(abs(a.input))
+    return { path, project: projectFromTranscript(t, info, basename(a.input)) }
+  }
+
+  server.registerTool(
+    'edit_tools',
+    {
+      title: 'List edit tools',
+      description:
+        'List the typed edit tools (the same ones the ChhobiCut in-app chat agent uses), grouped by role: editor, captioner, sound, colorist. Each is also exposed as an `edit_<name>` tool.',
+      inputSchema: {},
+      annotations: { readOnlyHint: true },
+    },
+    async () => ok({ tools: toolList() }),
+  )
+
+  for (const tool of TOOLS) {
+    server.registerTool(
+      `edit_${tool.name}`,
+      {
+        title: tool.name.replace(/_/g, ' '),
+        description: `[${tool.role}] ${tool.description} Edits a ChhobiCut project file (non-destructive: the source video is never touched). Use dry_run to preview the before/after.`,
+        inputSchema: { ...projectArgs, ...zodShape(tool.parameters), dry_run: z.boolean().optional().describe('Only report the before/after, do not save') },
+      },
+      async (a: Record<string, unknown>) => {
+        try {
+          const { path, project } = await openProject(a as { project?: string; input?: string; transcript?: string })
+          const args = Object.fromEntries(Object.keys(tool.parameters.properties).filter((k) => a[k] !== undefined).map((k) => [k, a[k]]))
+          const res = applyCalls(project, [{ tool: tool.name, args: args as never }])
+          if (res.errors.length) throw new Error(res.errors.join('; '))
+          if (!a.dry_run) await writeProjectFile(path, res.project)
+          return ok({ project: a.dry_run ? null : path, ...res.steps[0] })
+        } catch (e) {
+          return fail(e)
+        }
+      },
+    )
+  }
+
+  server.registerTool(
+    'plan_edit',
+    {
+      title: 'Plan an edit from a request',
+      description:
+        'Turn a plain-language request ("cut the silences, add lofi music, make it a 30 s vertical short") into edit tool calls with the built-in rule planner (works in English, Bengali, Hindi). Returns each step with its before/after. Set apply to save them to the project.',
+      inputSchema: { request: z.string().max(2000).describe('What the user wants'), ...projectArgs, apply: z.boolean().optional().describe('Save the planned edits to the project file') },
+    },
+    async (a) => {
+      try {
+        const calls = planRequest(a.request)
+        const { path, project } = await openProject(a)
+        const res = applyCalls(project, calls)
+        if (a.apply && res.steps.length) await writeProjectFile(path, res.project)
+        return ok({ project: a.apply ? path : null, calls: calls.map(({ tool, args, reason }) => ({ tool, args, reason })), steps: res.steps, errors: res.errors })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
+    'render_project',
+    {
+      title: 'Render an edited project',
+      description: 'Render a ChhobiCut project file (cuts, caption style, emphasis, framing) to an MP4 with burned-in animated captions.',
+      inputSchema: {
+        project: z.string().describe('ChhobiCut project file'),
+        input: z.string().describe('Source video the project was made from'),
+        output: z.string().optional().describe('Output MP4 (default <input>.edited.mp4)'),
+        resolution: z.number().int().min(144).max(2160).optional().describe('Shorter output side in px (default source, max 1080)'),
+      },
+    },
+    async (a) => {
+      try {
+        const project = await readProjectFile(abs(a.project))
+        const edit = renderEdit(project)
+        const res = await captionVideo({
+          input: abs(a.input),
+          output: abs(a.output ?? siblingPath(a.input, '.edited.mp4')),
+          transcript: { language: project.language ?? 'en', words: project.words, durationSec: project.media?.duration ?? 0 },
+          style: project.styleId,
+          aspect: project.reframe.aspect,
+          fit: project.reframe.fit,
+          resolution: a.resolution,
+          brand: project.brand,
+          edit,
+        })
+        return ok({ ...res })
       } catch (e) {
         return fail(e)
       }

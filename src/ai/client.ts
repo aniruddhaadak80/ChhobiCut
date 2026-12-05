@@ -65,9 +65,13 @@ export function translateTexts(model: TranslationModel, texts: string[], onProgr
 /** Run the small instruct LLM on a chat. Downloads it on first use. */
 export function generateText(
   messages: ChatMessage[],
-  opts: { device?: Device; maxNewTokens?: number; onProgress?: ProgressCallback; signal?: AbortSignal } = {},
+  opts: { device?: Device; maxNewTokens?: number; model?: string; onProgress?: ProgressCallback; signal?: AbortSignal } = {},
 ): Promise<string> {
-  return call<string>({ type: 'generate', device: opts.device ?? 'webgpu', messages, maxNewTokens: opts.maxNewTokens ?? 200 }, opts.onProgress, opts.signal)
+  return call<string>(
+    { type: 'generate', device: opts.device ?? 'webgpu', messages, maxNewTokens: opts.maxNewTokens ?? 200, model: opts.model },
+    opts.onProgress,
+    opts.signal,
+  )
 }
 
 /** Free every AI model and stop the worker. */

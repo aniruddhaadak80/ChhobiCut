@@ -9,7 +9,7 @@ export interface ChatMessage {
 /** Main thread -> AI worker. */
 export type AiRequest =
   | { id: number; type: 'translate'; model: TranslationModel; texts: string[] }
-  | { id: number; type: 'generate'; device: Device; messages: ChatMessage[]; maxNewTokens: number }
+  | { id: number; type: 'generate'; device: Device; messages: ChatMessage[]; maxNewTokens: number; /** One of BROWSER_LLMS (default LLM_ID). */ model?: string }
   | { id: number; type: 'unload' }
 
 /** AI worker -> main thread. */

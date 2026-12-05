@@ -41,6 +41,7 @@ import { TopControls } from './TopControls'
 import { TranscribeDialog } from './TranscribeDialog'
 import { TranscriptEditor } from './TranscriptEditor'
 import { TextEditPanel } from '../textedit/TextEditPanel'
+import { AgentButton, AgentDock } from '../agent/ui/AgentDock'
 import { useTranscriptMode } from '../textedit/mode'
 import { Onboarding } from './Onboarding'
 import { MobileEditor } from './layout/MobileEditor'
@@ -159,6 +160,7 @@ export function Editor() {
       <ShortcutsDialog />
       <LosslessDialog />
       <Onboarding />
+      <AgentDock />
     </div>
   )
 }
@@ -290,6 +292,7 @@ function TopBar() {
         {status === 'saving' ? t('common.saving') : status === 'saved' ? `● ${t('common.saved')}` : ''}
       </span>
       <div className="ml-auto flex items-center gap-0.5">
+        <AgentButton />
         <IconButton label={t('common.undo')} onClick={undo} disabled={!canUndo}>
           <Undo2 className="size-4" />
         </IconButton>

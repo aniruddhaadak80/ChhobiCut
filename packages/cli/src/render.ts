@@ -5,8 +5,8 @@
  */
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { once } from 'node:events'
-import { DEFAULT_BRAND, type BrandKit, type SafeZoneId } from '../../../src/captions/types'
-import type { TimeRange, Transcript } from '../../../src/engine/types'
+import { DEFAULT_BRAND, type BrandKit, type SafeZoneId, type WordMeta } from '../../../src/captions/types'
+import type { TimeRange, Transcript, Word } from '../../../src/engine/types'
 import { composeFrame, frameCount, sourceTimeForFrame, type RenderPlan } from '../../../src/export/render-plan'
 import { DEFAULT_REFRAME, outputSize, type AspectId, type Reframe } from '../../../src/render/frame'
 import { buildEditedPages } from '../../../src/textedit/pages'
@@ -36,6 +36,11 @@ export interface CaptionVideoOptions {
   /** Draw emoji above keywords (default: only when a colour emoji font is installed). */
   emoji?: boolean
   crf?: number
+  /**
+   * An edit made elsewhere (a ChhobiCut project from the agent tools): kept source ranges,
+   * caption-visible words in source time, per-word meta and framing. Overrides `cuts`.
+   */
+  edit?: { kept: TimeRange[]; words: Word[]; meta?: Record<string, WordMeta>; reframe?: Partial<Reframe> }
   onProgress?: (p: { frame: number; frames: number }) => void
 }
 
@@ -122,9 +127,10 @@ export async function captionVideo(opts: CaptionVideoOptions): Promise<CaptionVi
   const fps = opts.fps ?? info.fps
   const duration = opts.transcript.durationSec || info.duration
 
-  const cutPlan = opts.cuts ? planCuts({ ...opts.transcript, durationSec: duration }, opts.cuts) : null
-  const kept: TimeRange[] = cutPlan?.kept ?? [{ start: 0, end: duration }]
-  const words = cutPlan ? liveWords(cutPlan) : opts.transcript.words
+  const cutPlan = opts.cuts && !opts.edit ? planCuts({ ...opts.transcript, durationSec: duration }, opts.cuts) : null
+  const kept: TimeRange[] = opts.edit?.kept ?? cutPlan?.kept ?? [{ start: 0, end: duration }]
+  if (!kept.length) throw new MediaError('Nothing left to render after cutting')
+  const words = opts.edit?.words ?? (cutPlan ? liveWords(cutPlan) : opts.transcript.words)
   const plan: RenderPlan = {
     width,
     height,
@@ -133,8 +139,8 @@ export async function captionVideo(opts: CaptionVideoOptions): Promise<CaptionVi
     pages: buildEditedPages(words, style, opts.transcript.language),
     style,
     brand,
-    meta: {},
-    reframe: { ...DEFAULT_REFRAME, aspect, fit: opts.fit ?? 'fill' },
+    meta: opts.edit?.meta ?? {},
+    reframe: { ...DEFAULT_REFRAME, ...opts.edit?.reframe, aspect, fit: opts.fit ?? opts.edit?.reframe?.fit ?? 'fill' },
     language: opts.transcript.language,
     captions: true,
   }
@@ -150,7 +156,7 @@ export async function captionVideo(opts: CaptionVideoOptions): Promise<CaptionVi
   const encArgs = ['-v', 'error', '-nostdin', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${width}x${height}`, '-r', String(fps), '-i', '-']
   if (info.hasAudio) {
     encArgs.push('-i', opts.input)
-    if (cutPlan) encArgs.push('-filter_complex', `[1:a]aselect='${rangesExpr(kept)}',asetpts=N/SR/TB[a]`, '-map', '0:v', '-map', '[a]')
+    if (cutPlan || opts.edit) encArgs.push('-filter_complex', `[1:a]aselect='${rangesExpr(kept)}',asetpts=N/SR/TB[a]`, '-map', '0:v', '-map', '[a]')
     else encArgs.push('-map', '0:v', '-map', '1:a:0')
     encArgs.push('-c:a', 'aac', '-b:a', '160k')
   }

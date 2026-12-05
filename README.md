@@ -137,7 +137,7 @@ ChhobiCut is **built on the [OpenCaptions](https://github.com/aniruddhaadak80/Op
 | 📴 **Offline & private** | Installable PWA; projects in IndexedDB; no accounts, analytics, cookies or third-party scripts | ✅ |
 | 📱 **Phones** | Bottom tab bar and draggable bottom sheets for every panel; light, dark or system theme | ✅ |
 | 🎞️ **Multi-track timeline** | Unlimited video / audio / text tracks as layers; move, trim, split, **ripple** and **snap**; track lock / mute / solo / hide; **keyframes** with easing; dissolve, dip, push, wipe and zoom **transitions**; 16:9 and 9:16 **sequences** in one project; undo / redo; one compositor for preview and export; versioned, diffable JSON project file ([docs](docs/NLE.md)) | ✅ |
-| 🧩 **Local agent panel** | In-app agent on WebLLM / transformers.js, Ollama or LM Studio (optional bring-your-own-key cloud), proposals you review before they apply | 🚧 |
+| 🧩 **Edit agent (local brain)** | Chat to edit in English, বাংলা or हिन्दी. A Director + Editor / Captioner / Sound / Colorist swarm on an **in-browser LLM** (transformers.js, WebGPU → WASM), **Ollama**, **LM Studio** or optional BYOK cloud; **works with zero models** via a rule planner; every edit waits in a **Needs review** queue with before → after and per-edit revert; the same typed tools over MCP ([docs](docs/AGENT.md)) | ✅ |
 | 👁️ **Vision** | Semantic footage search, shot detection, highlights, a local critic that reviews renders | 🚧 |
 | 🎨 **Motion & grade** | Canvas motion graphics identical in preview and export (title cards, lower thirds, callouts, chapter bars, kinetic type, counters, stat cards, bar-chart race, Bengali / Hindi safe); **14 style packs** (Bollywood Masala, Kolkata Film Noir…); **"Edit mine like this"** matches a reference reel's pacing and look; `.cube` LUTs, camera-log presets, wheels, curves and WebGL waveform / vectorscope / histogram ([docs](docs/MOTION.md)) | ✅ |
 | 🔁 **Interop & trust** | FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates | 🚧 |
@@ -225,7 +225,7 @@ flowchart LR
             MCP --> NENG
         end
         AG["🤖 Claude · Cursor · any MCP client"]:::user --> MCP
-        OLL["🦙 Ollama / LM Studio<br/>(local brain, in development)"]:::planned -.-> APP
+        OLL["🦙 Ollama / LM Studio<br/>(optional local brain)"]:::step -.-> APP
     end
     SW["🛰️ Service worker<br/>app + model cache"]:::store -.-> AI
     HF["📦 Public model weights<br/>Hugging Face hub, fetched once"]:::net -.-> SW
@@ -277,7 +277,27 @@ npm run dev        # http://localhost:5173
 | Firefox | ⚡ WebGPU on Windows (141+), else 🐢 WASM | Works everywhere, slower on WASM |
 | Safari (macOS / iOS) | ⚡ WebGPU on Safari 26+, else 🐢 WASM | Keep clips short on iPhone |
 
-## 🤖 AI agents: MCP and CLI
+## 🤖 AI agents: in-app agent, MCP and CLI
+
+**In the editor:** press **Agent** and type *"cut the silences, add lofi music, make it a 30 second vertical short"*. The agent picks the best brain it can find on your machine and never uploads your video:
+
+| Brain | Needs | Default |
+|---|---|---|
+| 📏 Rule planner | nothing | ✅ always available, English / বাংলা / हिन्दी / Hinglish |
+| 🌐 In-browser LLM | one cached download (SmolLM2 360M, Qwen2.5 0.5B / 1.5B, Qwen3 0.6B) | opt-in |
+| 🦙 Ollama | `ollama serve` on `localhost:11434` | auto-detected |
+| 🧪 LM Studio / OpenAI-compatible | local server on `localhost:1234` | auto-detected |
+| 🔑 BYOK cloud | your OpenRouter / OpenAI / Gemini key (kept in this browser only) | off |
+
+```mermaid
+flowchart LR
+    P["💬 Prompt"] --> D["🎬 Director"]
+    D --> E["✂️ Editor"] & C["💬 Captioner"] & S["🎵 Sound"] & K["🎨 Colorist"]
+    E & C & S & K --> T["🧰 Typed tool registry<br/>(shared with MCP)"]
+    T --> Q["📝 Needs review<br/>before → after"]
+    Q -->|keep| U["↩️ one undo step"]
+```
+
 
 The browser app and the terminal share one engine, so an agent gets the same captions, cuts and styles you do, locally, with no API key.
 
@@ -296,7 +316,7 @@ claude mcp add chhobicut -- node /absolute/path/to/ChhobiCut/packages/cli/dist/m
 }
 ```
 
-Tools: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips`. Try: *"Transcribe ~/Videos/talk.mp4, cut the bad takes and fillers, and make a 9:16 version with the Beast style."*
+Tools: `transcribe`, `list_styles`, `caption_video`, `cut_silences`, `export_subtitles`, `find_clips`, plus the in-app edit agent's typed tool registry: `edit_tools`, `edit_<tool>` (17 editor actions), `plan_edit` and `render_project` on `<video>.chhobicut.json` project files ([docs/AGENT.md](docs/AGENT.md)). Try: *"Transcribe ~/Videos/talk.mp4, cut the bad takes and fillers, and make a 9:16 version with the Beast style."*
 
 **CLI** (needs `ffmpeg` on `PATH`):
 
@@ -333,7 +353,7 @@ ChhobiCut is a static site. GitHub Pages (Settings → Pages → Source: **GitHu
 Being built now (wave 1, each in its own pull request):
 
 - [x] 🎞️ **NLE core:** multi-track timeline (video / audio tracks, layers, keyframes, transitions), 16:9 + 9:16 sequences, diffable JSON project format, lossless trim / merge / remux
-- [ ] 🧩 **Local brain:** in-app agent panel on WebLLM / transformers.js (WebGPU), Ollama, LM Studio, optional OpenRouter key; reviewable proposals; the same tools over MCP
+- [x] 🧩 **Local brain:** in-app agent panel on WebLLM / transformers.js (WebGPU), Ollama, LM Studio, optional OpenRouter key; reviewable proposals; the same tools over MCP
 - [ ] 👁️ **Vision:** semantic footage search (CLIP), shot detection, highlights, local critic of renders, subject-aware reframe that avoids captions
 - [x] 🎨 **Motion & style:** HTML / canvas motion templates, kinetic type, named style packs, "edit mine like this", LUT grading and scopes
 - [ ] 🔁 **Interop & trust:** FCPXML / EDL / Premiere XML / OTIO export, content credentials, AI disclosure and consent gates, offline voice commands, CLI / MCP parity
