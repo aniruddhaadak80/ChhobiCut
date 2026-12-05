@@ -28,6 +28,9 @@ All limits live in [`src/security/limits.ts`](../src/security/limits.ts).
 | `.cube` LUT | `src/motion/lut.ts` | existing limits (`MAX_LUT_BYTES`, `MAX_LUT_SIZE`) |
 | Saved brand kit (`localStorage`) | `src/state/brand.ts` | 1 MB, sanitised like an imported kit |
 | MCP tool arguments | `packages/cli/src/mcp.ts` | paths and strings capped at 4,096 characters, language codes at 16 |
+| NLE timelines (`.otio`, `.edl`, `.fcpxml`, Premiere `.xml`) | `src/interop/index.ts` + `src/interop/schema.ts` | 8 MB, 20,000 clips, 10,000 markers, names 1,024 / paths 4,096 characters, finite times up to one week, clips with positive length |
+| FCPXML / Premiere XML | `src/interop/xml.ts` | no DTD subset, external ids or entities (XXE / billion laughs refused), 400,000 elements, depth 64, 64 attributes per element, 64 KB per text node |
+| Content Credentials manifest | `src/trust/provenance.ts` | 1 MB of JSON, oversized MP4 boxes never decoded |
 | Remote downloads | `src/security/url.ts` | 64 MB, streamed and cut off at the cap |
 
 Files picked in the browser are checked by `File.size` **before** they are read, so a 2 GB "subtitle" never reaches memory.
@@ -44,7 +47,7 @@ Redirects are re-checked against the same rules and downloads stop at the size c
 
 ## Fuzzing
 
-[`src/security/__tests__/fuzz.test.ts`](../src/security/__tests__/fuzz.test.ts) uses [fast-check](https://fast-check.dev) (MIT) to throw random and structured garbage at every parser. Each one must either return well-formed data (finite, bounded times; capped text) or throw its own error type: never a `TypeError`, `RangeError`, hang or stack overflow. Round-trip properties check that valid SRT, transcript JSON and project files survive a save and load unchanged, and a mutation fuzzer corrupts one random field of a valid project at a time.
+[`src/security/__tests__/fuzz.test.ts`](../src/security/__tests__/fuzz.test.ts) uses [fast-check](https://fast-check.dev) (MIT) to throw random and structured garbage at every parser; [`interop-fuzz.test.ts`](../src/security/__tests__/interop-fuzz.test.ts) does the same for the OTIO, EDL, FCPXML and Premiere XML importers, the XML reader (entity bombs, deep nesting) and the Content Credentials reader, and checks that every export format round-trips through its importer. Each one must either return well-formed data (finite, bounded times; capped text) or throw its own error type: never a `TypeError`, `RangeError`, hang or stack overflow. Round-trip properties check that valid SRT, transcript JSON and project files survive a save and load unchanged, and a mutation fuzzer corrupts one random field of a valid project at a time.
 
 | Run | Runs per property |
 |---|---|

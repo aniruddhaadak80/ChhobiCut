@@ -11,6 +11,7 @@ import { reframeAt, type FxPlan } from '../ai/fx'
 import { drawBroll, type BrollFrameSource } from '../broll/render'
 import type { Broll } from '../broll/types'
 import { drawMotionBase, drawMotionGraphics, type MotionPlan } from '../motion/render'
+import { drawAiBadge, type AiBadge } from '../trust/badge'
 
 /** Everything needed to render the final video, independent of the UI. */
 export interface RenderPlan {
@@ -39,6 +40,8 @@ export interface RenderPlan {
   broll?: Broll
   /** Colour grade, cut transitions, finishing look and motion-graphics templates. */
   motion?: MotionPlan
+  /** Visible AI disclosure badge, drawn last (Content Credentials). */
+  badge?: AiBadge
 }
 
 export function planDuration(plan: RenderPlan): number {
@@ -133,6 +136,7 @@ export function drawCaptionLayers(
     })
   }
   if (plan.motion) drawMotionGraphics(ctx, plan.motion, editedTime(plan, sourceTime ?? 0), plan.width, plan.height)
+  if (plan.badge) drawAiBadge(ctx, plan.width, plan.height, plan.badge)
 }
 
 function editedTime(plan: RenderPlan, sourceTime: number): number {

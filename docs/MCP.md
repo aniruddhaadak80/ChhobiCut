@@ -81,6 +81,10 @@ All tools return JSON text (and `structuredContent`). Failures come back as tool
 | `export_subtitles` | `format` (srt/vtt/ass/json), `transcript?` or `input?`, `output?`, `style?`, `word_timestamps?`, `cut_*?` | The subtitle file content, also written to `output` when given |
 | `find_clips` | `transcript?` or `input?`, `min_sec?`, `max_sec?`, `max_clips?` | Ranked clips with start/end, score, hook line and reason |
 | `dub` | `input`, `target` (en/bn/hi/es/fr/de/pt/ru/ar/vi/ko/ro), `consent` (must be true), `accept_license?` (MMS voices), `output?`, `transcript?`, `voice?`, `duck?`, `max_rate?`, `ollama_model?`, `ollama_url?` | Dubbed MP4 (or WAV) + SRT and a per-line report (speed-up, trimming). Refuses without consent. See [DUBBING.md](DUBBING.md) |
+| `export_timeline` | `format` (fcpxml/xmeml/edl/otio), `input?`, `transcript?`, `output?`, `fps?`, `aspect?`, `chapters?`, `cut_*?` | Timeline for Final Cut, Resolve, Premiere or any NLE, with the cuts as clip events and chapter markers |
+| `export_chapters` | `format?` (youtube/vtt/ffmetadata/json), `transcript?` or `input?`, `output?`, `cut_*?` | Titled chapters and the file content |
+| `import_timeline` | `file` (.otio/.edl/.fcpxml/.xml), `media?`, `fps?`, `output?` | Kept source ranges for `media`, warnings (re-ordered clips, other media); renders the cut when `output` is given |
+| `read_provenance` | `file`, `sidecar?` | Content Credentials: AI tools and models used, intact (hash) check, problems |
 
 ### Edit tools (shared with the in-app agent)
 
@@ -94,6 +98,11 @@ Details and the full argument list: [AGENT.md](./AGENT.md).
 | `edit_<tool>` | `project?` or `input?`, `transcript?`, the tool's own arguments, `dry_run?` | Applies one tool (e.g. `edit_cut_silences`, `edit_trim_to_length`, `edit_reframe`, `edit_add_music`) and returns a note plus the before → after changes |
 | `plan_edit` | `request`, `project?` or `input?`, `transcript?`, `apply?` | Plain-language request (English, Bengali, Hindi) → planned calls with before/after; `apply` saves them |
 | `render_project` | `project`, `input`, `output?`, `resolution?` | Renders the edited project (cuts, style, emphasis, framing) to MP4 (default `<input>.edited.mp4`) |
+
+`caption_video`, `cut_silences` and rendering `import_timeline` attach Content Credentials (embedded
+manifest + `.c2pa.json`; `caption_video` takes `provenance: false` to skip and `ai_badge: true` for a
+visible badge). Synthetic-likeness features (voice clone, face swap, avatar, lip-sync) are never
+exposed over MCP: they need the in-app consent dialog ([RESPONSIBLE_AI.md](RESPONSIBLE_AI.md)).
 
 Whisper is loaded once per model and kept for the life of the server, so repeated calls are fast.
 Pass `transcript` (the path `transcribe` returned) to skip transcription entirely.

@@ -27,6 +27,8 @@ import { listStyles } from './styles'
 import { exportSubtitles, SUBTITLE_FORMATS } from './subtitles'
 import { createNodeRunner, defaultCacheDir, loadTranscript, transcribeFile } from './transcript'
 import { VERSION } from './version'
+import { CHAPTER_FORMATS, TIMELINE_FORMATS } from '../../../src/interop/index'
+import { checkProvenance, cliTools, exportChapters, exportTimeline, importTimeline, writeProvenance } from './interop'
 
 export interface ServerOptions {
   /** Whisper backend factory (tests inject a fake). Runners are cached per model for the server's life. */
@@ -136,6 +138,8 @@ export function createServer(opts: ServerOptions = {}): McpServer {
         fit: z.enum(['fill', 'blur']).optional().describe('fill = crop to cover, blur = fit over a blurred copy'),
         resolution: z.number().int().min(144).max(2160).optional().describe('Shorter output side in px (default source, max 1080)'),
         position_y: z.number().min(0).max(1).optional().describe('Vertical caption position, 0 top … 1 bottom (default 0.7)'),
+        ai_badge: z.boolean().optional().describe('Burn a small visible "AI-edited" badge into the frames'),
+        provenance: z.boolean().optional().describe('Attach Content Credentials (embedded manifest + .c2pa.json sidecar). Default true'),
         ...cutFlags,
         model,
         language,
@@ -155,8 +159,17 @@ export function createServer(opts: ServerOptions = {}): McpServer {
           resolution: a.resolution,
           brand: a.position_y != null ? { positionY: a.position_y } : undefined,
           cuts: anyCut ? { silences: !!a.cut_silences, fillers: !!a.cut_fillers, badTakes: !!a.cut_bad_takes } : null,
+          badge: a.ai_badge ? 'AI-edited' : undefined,
         })
-        return ok({ ...res })
+        const cred =
+          a.provenance === false
+            ? null
+            : await writeProvenance(res.output, {
+                source: abs(a.input),
+                tools: cliTools({ model: a.transcript ? undefined : (a.model ?? 'base'), transcript: true, cuts: anyCut ? { silences: !!a.cut_silences, fillers: !!a.cut_fillers, badTakes: !!a.cut_bad_takes } : null }),
+                badge: !!a.ai_badge,
+              })
+        return ok({ ...res, provenance: cred ? { sidecar: cred.sidecar, embedded: cred.embedded } : null })
       } catch (e) {
         return fail(e)
       }
@@ -193,7 +206,11 @@ export function createServer(opts: ServerOptions = {}): McpServer {
           await cutMedia(abs(a.input), out, plan.kept)
           const tOut = siblingPath(out, '.transcript.json')
           await writeFile(tOut, toJSON(editedTranscript(t, plan)))
-          Object.assign(result, { output: out, transcript: tOut })
+          const cred = await writeProvenance(out, {
+            source: abs(a.input),
+            tools: cliTools({ model: a.transcript ? undefined : (a.model ?? 'base'), transcript: true, cuts: { silences: a.silences, fillers: a.fillers, badTakes: a.bad_takes } }),
+          })
+          Object.assign(result, { output: out, transcript: tOut, provenance: { sidecar: cred.sidecar, embedded: cred.embedded } })
         }
         return ok(result)
       } catch (e) {
@@ -265,8 +282,8 @@ export function createServer(opts: ServerOptions = {}): McpServer {
 
   // ── Chat-agent edit tools (the same registry the web app's agent uses) ─────────────
   const projectArgs = {
-    project: z.string().optional().describe('ChhobiCut project file to edit (default <input>.chhobicut.json; created from the transcript when missing)'),
-    input: z.string().optional().describe('Source video (needed to create the project and to render)'),
+    project: z.string().max(4096).optional().describe('ChhobiCut project file to edit (default <input>.chhobicut.json; created from the transcript when missing)'),
+    input: z.string().max(4096).optional().describe('Source video (needed to create the project and to render)'),
     transcript: transcriptArg,
   }
 
@@ -342,9 +359,9 @@ export function createServer(opts: ServerOptions = {}): McpServer {
       title: 'Render an edited project',
       description: 'Render a ChhobiCut project file (cuts, caption style, emphasis, framing) to an MP4 with burned-in animated captions.',
       inputSchema: {
-        project: z.string().describe('ChhobiCut project file'),
-        input: z.string().describe('Source video the project was made from'),
-        output: z.string().optional().describe('Output MP4 (default <input>.edited.mp4)'),
+        project: z.string().max(4096).describe('ChhobiCut project file'),
+        input: z.string().max(4096).describe('Source video the project was made from'),
+        output: z.string().max(4096).optional().describe('Output MP4 (default <input>.edited.mp4)'),
         resolution: z.number().int().min(144).max(2160).optional().describe('Shorter output side in px (default source, max 1080)'),
       },
     },
@@ -371,15 +388,56 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   )
 
   server.registerTool(
+    'export_timeline',
+    {
+      title: 'Export an NLE timeline',
+      description:
+        'Export the edit as a timeline for professional editors: fcpxml (Final Cut Pro, DaVinci Resolve), xmeml (Premiere Pro XML), edl (CMX3600, any NLE) or otio (OpenTimelineIO). Cuts become clip events on the source media; chapters become markers. Returns the content and writes it when `output` is given.',
+      inputSchema: {
+        format: z.enum(TIMELINE_FORMATS as unknown as [string, ...string[]]).describe('fcpxml | xmeml | edl | otio'),
+        input: z.string().max(4096).optional().describe('Source media file (probed for size, frame rate, duration)'),
+        transcript: transcriptArg,
+        output: z.string().max(4096).optional().describe('Where to write the timeline file'),
+        fps: z.number().min(1).max(240).optional().describe('Sequence frame rate, e.g. 23.976, 25, 29.97, 30 (default: the media’s)'),
+        aspect: z.enum(ASPECT_IDS as unknown as [string, ...string[]]).optional().describe('Sequence aspect (default original)'),
+        chapters: z.boolean().optional().describe('Add chapter markers from the transcript (default true)'),
+        ...cutFlags,
+        model,
+        language,
+      },
+    },
+    async (a) => {
+      try {
+        const anyCut = a.cut_silences || a.cut_fillers || a.cut_bad_takes
+        const t = a.transcript || anyCut ? await transcriptFor(a.input, a.transcript, a.model, a.language) : undefined
+        const res = await exportTimeline({
+          format: a.format as never,
+          media: a.input ? abs(a.input) : undefined,
+          transcript: t,
+          cuts: anyCut ? { silences: !!a.cut_silences, fillers: !!a.cut_fillers, badTakes: !!a.cut_bad_takes } : null,
+          fps: a.fps,
+          aspect: a.aspect as never,
+          chapters: a.chapters,
+          name: a.input ? basename(a.input, extname(a.input)) : a.transcript ? basename(a.transcript).replace(/\.transcript\.json$|\.[^.]+$/, '') : undefined,
+        })
+        if (a.output) await writeFile(abs(a.output), res.content)
+        return ok({ format: a.format, output: a.output ? abs(a.output) : null, clips: res.clips, durationSec: res.durationSec, content: res.content })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
     'beat_sync',
     {
       title: 'Beat sync and highlight montage',
       description:
         'Detect the tempo, beats and bars of a music (or any media) file on-device. Optionally snap a ChhobiCut project (.chhobicut.json) to the beat: cut points, transitions, text pops and beat markers. Optionally cut an energy-based highlight montage of video files to the music (planned, and rendered to MP4 unless dry_run).',
       inputSchema: {
-        music: z.string().describe('Path to the music track (audio or video)'),
-        project: z.string().optional().describe('ChhobiCut project file to beat-sync (its active sequence)'),
-        project_output: z.string().optional().describe('Where to write the synced project (default <project>.beat.chhobicut.json)'),
+        music: z.string().max(4096).describe('Path to the music track (audio or video)'),
+        project: z.string().max(4096).optional().describe('ChhobiCut project file to beat-sync (its active sequence)'),
+        project_output: z.string().max(4096).optional().describe('Where to write the synced project (default <project>.beat.chhobicut.json)'),
         grid: z.enum(['beats', 'downbeats']).optional().describe('Snap to every beat (default) or only to bar starts'),
         offset_sec: z.number().min(-3600).max(3600).optional().describe('Where music time 0 sits on the sequence (default 0)'),
         max_shift_sec: z.number().min(0.01).max(10).optional().describe('Farthest a cut may move (default half a beat)'),
@@ -388,11 +446,11 @@ export function createServer(opts: ServerOptions = {}): McpServer {
         transitions: z.enum(['retime', ...TRANSITION_TYPES] as [string, ...string[]]).optional().describe('retime existing transitions to the beat, or add this transition on every cut'),
         transition_beats: z.number().min(0.25).max(16).optional().describe('Transition length in beats (default 1)'),
         pulse: z.boolean().optional().describe('Scale pops on text clips on every beat'),
-        montage_sources: z.array(z.string()).max(50).optional().describe('Video files to cut a highlight montage from'),
+        montage_sources: z.array(z.string().max(4096)).max(50).optional().describe('Video files to cut a highlight montage from'),
         length_sec: z.number().min(1).max(600).optional().describe('Montage length (default 30)'),
         beats_per_shot: z.number().int().min(1).max(16).optional().describe('Beats per montage shot (default 4)'),
         order: z.enum(['chronological', 'energy']).optional(),
-        output: z.string().optional().describe('Montage MP4 path (default <music>.montage.mp4)'),
+        output: z.string().max(4096).optional().describe('Montage MP4 path (default <music>.montage.mp4)'),
         width: z.number().int().min(16).max(3840).optional(),
         height: z.number().int().min(16).max(3840).optional(),
         dry_run: z.boolean().optional().describe('Plan the montage only, do not render'),
@@ -433,21 +491,79 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   )
 
   server.registerTool(
+    'export_chapters',
+    {
+      title: 'Export chapters',
+      description: 'Split the (optionally cut) transcript into titled chapters: YouTube description timestamps, WebVTT chapters, FFmpeg metadata or JSON.',
+      inputSchema: {
+        format: z.enum(CHAPTER_FORMATS as unknown as [string, ...string[]]).optional().describe('youtube (default) | vtt | ffmetadata | json'),
+        transcript: transcriptArg,
+        input: z.string().max(4096).optional().describe('Media file to transcribe when no transcript is given'),
+        output: z.string().max(4096).optional(),
+        ...cutFlags,
+        model,
+        language,
+      },
+    },
+    async (a) => {
+      try {
+        const t = await transcriptFor(a.input, a.transcript, a.model, a.language)
+        const anyCut = a.cut_silences || a.cut_fillers || a.cut_bad_takes
+        const res = exportChapters(t, (a.format ?? 'youtube') as never, anyCut ? { silences: !!a.cut_silences, fillers: !!a.cut_fillers, badTakes: !!a.cut_bad_takes } : null)
+        if (a.output) await writeFile(abs(a.output), res.text)
+        return ok({ format: a.format ?? 'youtube', output: a.output ? abs(a.output) : null, chapters: res.chapters, content: res.text })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
+    'import_timeline',
+    {
+      title: 'Import an OTIO / EDL / FCPXML / Premiere XML cut',
+      description:
+        'Read a cut list made in Final Cut, Resolve or Premiere (OpenTimelineIO .otio, CMX3600 .edl, FCPXML .fcpxml or Premiere .xml; XML is read without DTDs or entities) and return the kept source ranges for `media`. With `output` (a video path) it also renders that cut from the media.',
+      inputSchema: {
+        file: z.string().max(4096).describe('Path to the .otio, .edl, .fcpxml or Premiere .xml file'),
+        media: z.string().max(4096).optional().describe('The source video the timeline cuts (matched by file name)'),
+        fps: z.number().min(1).max(240).optional().describe('EDL frame rate (EDLs do not store one; default 30)'),
+        output: z.string().max(4096).optional().describe('Render the imported cut to this video file'),
+      },
+    },
+    async (a) => {
+      try {
+        const plan = await importTimeline(abs(a.file), { media: a.media ? abs(a.media) : undefined, fps: a.fps })
+        const result: Json = { ...plan }
+        if (a.output) {
+          if (!a.media) throw new Error('`media` is needed to render the imported cut')
+          await cutMedia(abs(a.media), abs(a.output), plan.kept)
+          const cred = await writeProvenance(abs(a.output), { source: abs(a.media), tools: [], actions: [{ action: 'c2pa.edited', description: `cut list imported from ${basename(a.file)}` }] })
+          Object.assign(result, { output: abs(a.output), provenance: { sidecar: cred.sidecar, embedded: cred.embedded } })
+        }
+        return ok(result)
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
     'dub',
     {
       title: 'Dub or voice-over a video',
       description:
         'Translate the speech and re-voice it with an on-device TTS voice (MMS-TTS), each line fitted to the original timing, the original audio ducked underneath. Same language in and out = AI voiceover. Requires consent=true (the user owns the content or has permission and will label it AI-dubbed); MMS voices also need accept_license=true (CC-BY-NC-4.0). Writes the dubbed video plus an .srt of the dubbed lines.',
       inputSchema: {
-        input: z.string().describe('Path to the source video or audio'),
+        input: z.string().max(4096).describe('Path to the source video or audio'),
         target: z.enum(DUB_LANGS as unknown as [string, ...string[]]).describe('Language to dub into'),
-        output: z.string().optional().describe('Output path (default <input>.<target>.dub.mp4; .wav writes audio only)'),
+        output: z.string().max(4096).optional().describe('Output path (default <input>.<target>.dub.mp4; .wav writes audio only)'),
         transcript: transcriptArg,
-        voice: z.string().optional().describe('Voice model id (default: first voice for the language)'),
+        voice: z.string().max(4096).optional().describe('Voice model id (default: first voice for the language)'),
         duck: z.number().min(0).max(1).optional().describe('Original audio level under the dub (default 0.15)'),
         max_rate: z.number().min(1).max(2).optional().describe('Fastest speed-up used to fit a line (default 1.35)'),
-        ollama_model: z.string().optional().describe('Translate with this local Ollama model instead of Opus-MT/NLLB'),
-        ollama_url: z.string().optional().describe('Ollama URL, localhost only (default http://localhost:11434)'),
+        ollama_model: z.string().max(4096).optional().describe('Translate with this local Ollama model instead of Opus-MT/NLLB'),
+        ollama_url: z.string().max(4096).optional().describe('Ollama URL, localhost only (default http://localhost:11434)'),
         consent: z.boolean().describe('Must be true: the user confirmed they own the content (or have permission) and will disclose the AI voice'),
         accept_license: z.boolean().optional().describe('Must be true for MMS-TTS voices: the user accepted CC-BY-NC-4.0 (non-commercial)'),
         model,
@@ -472,6 +588,27 @@ export function createServer(opts: ServerOptions = {}): McpServer {
           models: opts.dubModels,
         })
         return ok({ ...res })
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
+    'read_provenance',
+    {
+      title: 'Read Content Credentials',
+      description: 'Read and verify the Content Credentials of a file exported by ChhobiCut: which AI tools and models touched it, and whether the file changed since export (hash check).',
+      inputSchema: {
+        file: z.string().max(4096).describe('Exported file (MP4 with an embedded manifest, or any file with a .c2pa.json sidecar)'),
+        sidecar: z.string().max(4096).optional().describe('Path to a .c2pa.json sidecar (default <file>.c2pa.json)'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async (a) => {
+      try {
+        const c = await checkProvenance(abs(a.file), a.sidecar ? abs(a.sidecar) : undefined)
+        return ok({ found: c.found, source: c.source, intact: c.intact ?? null, problems: c.problems, manifest: c.manifest ?? null })
       } catch (e) {
         return fail(e)
       }

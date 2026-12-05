@@ -18,6 +18,12 @@ export interface ExportOptions {
    * falls back to the main thread automatically when the worker cannot be used.
    */
   worker?: boolean
+  /** Attach Content Credentials: a provenance manifest embedded in MP4 and returned as a sidecar (default true). */
+  provenance?: boolean
+  /** Burn a small visible "AI-edited" badge into the frames (default false). */
+  aiBadge?: boolean
+  /** Badge text (localised by the UI; default "AI-edited"). */
+  aiBadgeText?: string
 }
 
 export const DEFAULT_QUALITY = 0.5

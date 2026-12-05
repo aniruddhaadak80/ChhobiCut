@@ -114,7 +114,9 @@ export interface UiState {
   panel: 'style' | 'brand' | 'format' | 'cuts' | 'audio' | 'broll' | 'ai' | 'motion'
   /** Selected B-roll clip (timeline lane, panel and preview handles). */
   brollId: string | null
-  dialog: null | 'transcribe' | 'export' | 'shortcuts'
+  dialog: null | 'transcribe' | 'export' | 'shortcuts' | 'consent'
+  /** Language the transcribe dialog opens with (voice command "add captions in Bengali"). */
+  transcribeLanguage?: string
 }
 
 export const uiStore = createStore<UiState>({

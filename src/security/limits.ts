@@ -32,6 +32,28 @@ export const LIMITS = {
   storageChars: 1 * MiB,
   /** Bytes read from a remote import URL. */
   remoteBytes: 64 * MiB,
+  /** NLE interchange files (OTIO, EDL, FCPXML, Premiere XML). A 10,000-event EDL is ~1 MB. */
+  timelineChars: 8 * MiB,
+  /** Clips imported from one timeline. */
+  timelineClips: 20_000,
+  /** Markers imported from one timeline. */
+  timelineMarkers: 10_000,
+  /** Characters in a clip, marker or media name read from a timeline. */
+  timelineNameChars: 1_024,
+  /** Characters in a media path or URL read from a timeline. */
+  timelinePathChars: 4_096,
+  /** Elements in one XML document. */
+  xmlNodes: 400_000,
+  /** Nesting depth of an XML document. */
+  xmlDepth: 64,
+  /** Attributes on one XML element. */
+  xmlAttrs: 64,
+  /** Characters in an XML element or attribute name. */
+  xmlNameChars: 128,
+  /** Characters in one XML text node or attribute value. */
+  xmlTextChars: 64 * 1024,
+  /** Content Credentials manifest JSON (embedded box or sidecar). */
+  provenanceChars: 1 * MiB,
 } as const
 
 export class InputLimitError extends Error {

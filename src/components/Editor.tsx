@@ -54,6 +54,9 @@ import { NlePreview } from '../nle/ui/NlePreview'
 import { LosslessDialog } from '../nle/ui/LosslessDialog'
 import { BeatSyncDialog } from '../nle/ui/BeatSyncDialog'
 import { setNleUi, useNleUi, useSequenceDuration, useUsesNle } from '../nle/state'
+import { VoiceButton } from '../voice/VoiceButton'
+import { useVoiceShortcut } from '../voice/useVoiceShortcut'
+import { ConsentDialog } from '../trust/ui/ConsentDialog'
 
 type Panel = UiState['panel']
 const PANELS: Panel[] = ['style', 'brand', 'format', 'cuts', 'ai', 'audio', 'broll', 'motion']
@@ -61,6 +64,7 @@ const PANELS: Panel[] = ['style', 'brand', 'format', 'cuts', 'ai', 'audio', 'bro
 export function Editor() {
   const t = useT()
   useEditorShortcuts()
+  useVoiceShortcut()
   const panel = useUi((s) => s.panel)
   const desktop = useMediaQuery('(min-width: 1024px)')
   const [skipCuts, setSkipCuts] = useState(true)
@@ -184,6 +188,7 @@ export function Editor() {
       <ShortcutsDialog />
       <LosslessDialog />
       <BeatSyncDialog />
+      <ConsentDialog />
       <Onboarding />
       <AgentDock />
     </div>
@@ -318,6 +323,7 @@ function TopBar() {
       </span>
       <div className="ml-auto flex items-center gap-0.5">
         <AgentButton />
+        <VoiceButton />
         <IconButton label={t('common.undo')} onClick={undo} disabled={!canUndo}>
           <Undo2 className="size-4" />
         </IconButton>
