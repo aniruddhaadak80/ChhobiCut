@@ -3,6 +3,7 @@
  * (`*.ockit.json`), optionally with the uploaded fonts embedded so a kit works on another device.
  */
 import { DEFAULT_OVERLAYS, type ProgressBarOverlay, type TitleOverlay } from './overlays'
+import { LIMITS } from '../security/limits'
 import { DEFAULT_BRAND, type BrandKit, type SafeZoneId } from './types'
 
 export const KIT_KIND = 'chhobicut/brand-kit'
@@ -96,6 +97,7 @@ export type ParseResult = { ok: true; kits: KitFile['kits'] } | { ok: false; err
 /** Parse a kit file (a whole file, a single kit, or a bare brand object). */
 export function parseKitFile(text: string): ParseResult {
   let raw: unknown
+  if (typeof text !== 'string' || text.length > LIMITS.kitChars) return { ok: false, error: 'json' }
   try {
     raw = JSON.parse(text)
   } catch {

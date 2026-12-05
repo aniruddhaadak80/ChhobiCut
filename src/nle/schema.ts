@@ -219,9 +219,11 @@ export const projectBodySchema = z
       .object({ name: z.string(), type: z.string(), size: z.number(), width: z.number(), height: z.number(), duration: z.number() })
       .nullable(),
     language: z.string().nullable(),
-    words: z.array(z.object({ id: z.string(), text: z.string(), start: time, end: time }).loose()),
+    words: z
+      .array(z.object({ id: z.string().max(120), text: z.string().max(1_000), start: time, end: time }).loose())
+      .max(500_000),
     meta: z.record(z.string(), z.unknown()),
-    autoCuts: z.array(z.object({ start: time, end: time })),
+    autoCuts: z.array(z.object({ start: time, end: time })).max(500_000),
     cutSettings: z.object({ silences: z.boolean(), fillers: z.boolean(), minGapSec: z.number(), padSec: z.number() }),
     styleId: z.string(),
     brand: z.record(z.string(), z.unknown()),

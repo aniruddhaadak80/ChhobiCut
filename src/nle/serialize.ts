@@ -9,6 +9,7 @@
  *    migrated step by step on load.
  */
 import { defaultTimeline } from './model'
+import { assertTextSize, LIMITS } from '../security/limits'
 import { PROJECT_FORMAT, PROJECT_VERSION, projectFileSchema, timelineSchema, type ProjectFile, type Timeline } from './schema'
 
 const INLINE_MAX = 110
@@ -121,6 +122,11 @@ export function migrateProjectFile(raw: unknown): ProjectFile {
 }
 
 export function parseProjectFile(text: string): ProjectFile {
+  try {
+    assertTextSize(text, LIMITS.projectChars, 'The project file')
+  } catch (e) {
+    throw new ProjectFileError((e as Error).message)
+  }
   let raw: unknown
   try {
     raw = JSON.parse(text)

@@ -8,7 +8,8 @@ import { t } from '../i18n'
 import { toast } from '../app/toast'
 import { findClip, getSequence, nid } from './model'
 import { addClip, addMedia, addSequence, addTrack, type NewClip } from './ops'
-import { parseProjectFile, serializeProject } from './serialize'
+import { assertFileSize, LIMITS } from '../security/limits'
+import { parseProjectFile, ProjectFileError, serializeProject } from './serialize'
 import type { MediaRef, Sequence, Timeline, TrackKind } from './schema'
 import { editTimeline, nleUi, setNleUi } from './state'
 
@@ -155,6 +156,11 @@ export function downloadProjectFile(): void {
  */
 export async function openProjectFile(file: File): Promise<void> {
   const current = getProject()
+  try {
+    assertFileSize(file, LIMITS.projectChars, 'The project file')
+  } catch (e) {
+    throw new ProjectFileError((e as Error).message)
+  }
   const parsed = parseProjectFile(await file.text())
   const project = { ...(parsed.project as unknown as NonNullable<ReturnType<typeof getProject>>), updatedAt: Date.now() }
   if (current && project.id !== current.id) {
