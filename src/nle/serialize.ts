@@ -9,6 +9,7 @@
  *    migrated step by step on load.
  */
 import { defaultTimeline } from './model'
+import { assertTextSize, LIMITS } from '../security/limits'
 import { PROJECT_FORMAT, PROJECT_VERSION, projectFileSchema, timelineSchema, type ProjectFile, type Timeline } from './schema'
 
 const INLINE_MAX = 110
@@ -102,7 +103,9 @@ export function migrateProjectFile(raw: unknown): ProjectFile {
   let version: number
   let body: Body
   if (raw && typeof raw === 'object' && (raw as Body).format === PROJECT_FORMAT) {
-    version = Number((raw as Body).version)
+    const v = (raw as Body).version
+    // Never coerce: an object with a hostile toString/valueOf would throw a TypeError here.
+    version = typeof v === 'number' ? v : typeof v === 'string' && /^\d{1,3}$/.test(v) ? Number(v) : NaN
     body = (raw as Body).project as Body
     if (!Number.isInteger(version) || version < 1) throw new ProjectFileError('Unknown project file version')
     if (version > PROJECT_VERSION) throw new ProjectFileError(`This project was saved by a newer ChhobiCut (format v${version}). Update the app to open it.`)
@@ -121,6 +124,11 @@ export function migrateProjectFile(raw: unknown): ProjectFile {
 }
 
 export function parseProjectFile(text: string): ProjectFile {
+  try {
+    assertTextSize(text, LIMITS.projectChars, 'The project file')
+  } catch (e) {
+    throw new ProjectFileError((e as Error).message)
+  }
   let raw: unknown
   try {
     raw = JSON.parse(text)

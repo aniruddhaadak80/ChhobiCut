@@ -35,6 +35,12 @@ ChhobiCut was seeded from the [OpenCaptions](https://github.com/aniruddhaadak80/
 * **resilience:** React error boundaries around the editor's panels, preview, timeline, transcript and dialogs with a friendly, translated recovery card (Try again / Reload and restore); a crashed or killed tab now offers its autosaved project back on the next start (IndexedDB + a validated session marker)
 * **e2e:** full-journey Playwright suite (`e2e/journey.spec.ts`): import, transcription with a mocked Whisper worker, multi-track edit, motion style pack and every export format (MP4, GIF, WebM overlay, SRT, VTT, ASS, JSON) on desktop and phone, dark and light, plus crash-restore and error-boundary tests
 
+### Security
+
+* **inputs:** every untrusted input is size-limited and validated with zod before it reaches app state: SRT/WebVTT (bounded timestamps, cue count and cue length), ChhobiCut transcript JSON (strict schema, unknown keys dropped), project files (size cap, bounded word lists, no coercion of the version field), brand kit files, the saved brand kit in `localStorage`, caption/project files checked by size before they are read, and bounded CLI/MCP tool arguments
+* **imports:** remote imports go through one allowlist (`src/security/url.ts`): same-origin or an allowlisted HTTPS host, no credentials, no custom ports, redirects re-checked, downloads capped
+* **fuzzing:** fast-check property tests for every parser, run on each pull request and nightly with 20,000 runs per property (`npm run test:fuzz`, `.github/workflows/fuzz.yml`); the first run found a `TypeError` on a project file whose `version` was a hostile object, now fixed
+
 ### Bug Fixes
 
 * **autosave:** edits made in the last 0.7 s before closing the tab or switching apps on a phone were lost; the pending autosave is now written on `pagehide` / `visibilitychange`

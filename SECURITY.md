@@ -33,6 +33,8 @@ You can expect an acknowledgement within **72 hours** and a status update within
 - Media elements only load object URLs minted from a `Blob`/`File` (`src/lib/object-url.ts`).
 - Workers ignore messages from other origins and validate every request's shape (`src/lib/worker-message.ts`).
 - Subtitle import strips markup and decodes entities in a single pass (`src/captions/parse.ts`).
+- Every untrusted input is size-limited and schema-validated before it reaches app state: SRT/VTT, transcript JSON (zod), project files (zod, versioned), brand kits, `.cube` LUTs, settings read back from `localStorage`, and CLI/MCP tool arguments. Remote imports must be same-origin or an allowlisted HTTPS host, with no credentials, and downloads are capped. Limits and rules: [docs/INPUT_VALIDATION.md](docs/INPUT_VALIDATION.md).
+- Every parser is fuzzed with [fast-check](https://fast-check.dev) property tests (`src/security/__tests__/fuzz.test.ts`): on each pull request and nightly with 20,000 runs per property (`.github/workflows/fuzz.yml`).
 - CI: CodeQL (`security-and-quality`), OpenSSF Scorecard, `npm audit --audit-level=high`, Dependabot, and every workflow action pinned to a full commit SHA with least-privilege `permissions:`.
 
 ## Out of scope

@@ -342,6 +342,7 @@ ChhobiCut is private by architecture: there is no server that could receive your
 | 🧠 **AI models** | Run on your CPU/GPU. Weights are public files, downloaded once and cached. |
 | 🌐 **Network** | The app's static files and public model weights. Nothing else. Check DevTools → Network. |
 | 📊 **Tracking** | None: no analytics, cookies, fingerprinting or third-party scripts. A Content-Security-Policy locks it down. |
+| 🧪 **Untrusted files** | Every imported file (captions, transcripts, projects, brand kits, LUTs) is size-limited and schema-validated, and every parser is fuzzed nightly. See [input validation](docs/INPUT_VALIDATION.md). |
 | 🛡️ **Supply chain** | ONNX Runtime, ffmpeg.wasm, MediaPipe and fonts are self-hosted. CodeQL, Scorecard and Dependabot run on every change. |
 
 Found a vulnerability? Report it privately through [GitHub's private vulnerability reporting](https://github.com/aniruddhaadak80/ChhobiCut/security/advisories/new). See [SECURITY.md](SECURITY.md).

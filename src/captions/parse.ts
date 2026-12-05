@@ -1,4 +1,5 @@
 import { fromJSON, type Transcript, type Word } from '../engine'
+import { assertTextSize, InputLimitError, LIMITS } from '../security/limits'
 
 interface Cue {
   start: number
@@ -8,10 +9,12 @@ interface Cue {
 
 /** "00:01:02,345" | "01:02.345" | "1:02:03.4" → seconds */
 export function parseTimestamp(ts: string): number {
-  const m = ts.trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[.,](\d{1,3}))?$/)
-  if (!m) throw new Error(`Bad timestamp: ${ts}`)
+  const m = ts.trim().match(/^(?:(\d{1,6}):)?(\d{1,2}):(\d{1,2})(?:[.,](\d{1,3}))?$/)
+  if (!m) throw new Error(`Bad timestamp: ${ts.slice(0, 40)}`)
   const [, h = '0', mi, s, frac = '0'] = m
-  return Number(h) * 3600 + Number(mi) * 60 + Number(s) + Number(frac.padEnd(3, '0')) / 1000
+  const sec = Number(h) * 3600 + Number(mi) * 60 + Number(s) + Number(frac.padEnd(3, '0')) / 1000
+  if (!(sec <= LIMITS.maxTimeSec)) throw new Error(`Timestamp out of range: ${ts.slice(0, 40)}`)
+  return sec
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -82,8 +85,12 @@ export function stripTags(text: string): string {
   return out
 }
 
-/** Parse SRT or WebVTT cue blocks. */
+/**
+ * Parse SRT or WebVTT cue blocks. Input larger than `LIMITS.subtitleChars` or with more than
+ * `LIMITS.subtitleCues` cues is refused; cue text is capped at `LIMITS.cueTextChars`.
+ */
 export function parseCues(input: string): Cue[] {
+  assertTextSize(input, LIMITS.subtitleChars, 'Caption file')
   const text = input.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '')
   const blocks = text.split(/\n{2,}/)
   const cues: Cue[] = []
@@ -91,11 +98,14 @@ export function parseCues(input: string): Cue[] {
     const lines = block.split('\n').filter((l) => l.trim() !== '')
     const idx = lines.findIndex((l) => l.includes('-->'))
     if (idx < 0) continue
-    const [a, b] = lines[idx].split('-->')
+    const [a, b = ''] = lines[idx].split('-->')
     const start = parseTimestamp(a)
     const end = parseTimestamp(b.trim().split(/\s+/)[0])
-    const body = stripTags(lines.slice(idx + 1).join(' ')).replace(/\s+/g, ' ').trim()
-    if (body && end > start) cues.push({ start, end, text: body })
+    const body = stripTags(lines.slice(idx + 1).join(' ')).replace(/\s+/g, ' ').trim().slice(0, LIMITS.cueTextChars).trim()
+    if (body && end > start) {
+      if (cues.length >= LIMITS.subtitleCues) throw new InputLimitError(`Caption file has more than ${LIMITS.subtitleCues} cues`)
+      cues.push({ start, end, text: body })
+    }
   }
   return cues
 }

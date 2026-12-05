@@ -1,5 +1,5 @@
 /** Transcribe media with on-device Whisper (transformers.js + onnxruntime-node), or load a saved transcript. */
-import { readFile } from 'node:fs/promises'
+import { open } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fromJSON } from '../../../src/engine/exporters'
@@ -7,6 +7,7 @@ import { markFillers } from '../../../src/engine/fillers'
 import { transcribeSamples, type WhisperRunner } from '../../../src/engine/pipeline'
 import type { ModelSize, ProgressCallback, Transcript } from '../../../src/engine/types'
 import { cuesToWords, parseCues } from '../../../src/captions/parse'
+import { LIMITS } from '../../../src/security/limits'
 import { decodeAudio16k, probe } from './media'
 
 export interface TranscribeFileOptions {
@@ -44,7 +45,16 @@ export async function transcribeFile(file: string, opts: TranscribeFileOptions =
 
 /** Read a ChhobiCut .json, .srt or .vtt transcript. `mediaDuration` fills in a missing duration. */
 export async function loadTranscript(path: string, mediaDuration = 0): Promise<Transcript> {
-  const content = await readFile(path, 'utf8')
+  const limit = /\.json$/i.test(path) ? LIMITS.transcriptJsonChars : LIMITS.subtitleChars
+  // Check the size and read through one handle, so the file cannot be swapped in between.
+  const fh = await open(path, 'r')
+  let content: string
+  try {
+    if ((await fh.stat()).size > limit * 4) throw new Error(`${path} is too large to be a transcript`)
+    content = await fh.readFile('utf8')
+  } finally {
+    await fh.close()
+  }
   if (/\.json$/i.test(path)) {
     const t = fromJSON(content).transcript
     return { ...t, durationSec: t.durationSec || mediaDuration }

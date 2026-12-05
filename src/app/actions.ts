@@ -13,6 +13,8 @@ import {
   type Transcript,
 } from '../engine'
 import { importTranscript } from '../captions/parse'
+import { assertFileSize, LIMITS } from '../security/limits'
+import { fetchImport, fetchImportText } from '../security/url'
 import { computePeaks, probeVideo } from '../lib/media'
 import { getMedia, patchMedia, setMedia } from '../state/media'
 import { flushAutosave, loadAssets, loadStoredProject, projectAssetIds, saveMedia, saveProject } from '../state/persist'
@@ -101,6 +103,7 @@ export async function runTranscription(
 /** Load an .srt / .vtt / .json caption file onto the current video. */
 export async function importCaptionFile(file: File): Promise<void> {
   const p = getProject()
+  assertFileSize(file, file.name.toLowerCase().endsWith('.json') ? LIMITS.transcriptJsonChars : LIMITS.subtitleChars, 'Caption file')
   const t = importTranscript(file.name, await file.text(), p?.media?.duration ?? 0)
   applyTranscript(t)
 }
@@ -108,11 +111,10 @@ export async function importCaptionFile(file: File): Promise<void> {
 /** Load the bundled demo clip and its prebaked transcript (no model download). */
 export async function openSample(base = import.meta.env.BASE_URL): Promise<void> {
   const [video, json] = await Promise.all([
-    fetch(`${base}sample/sample.mp4`).then((r) => {
-      if (!r.ok) throw new Error('Sample not found')
-      return r.blob()
+    fetchImport(`${base}sample/sample.mp4`).catch(() => {
+      throw new Error('Sample not found')
     }),
-    fetch(`${base}sample/sample.json`).then((r) => r.text()),
+    fetchImportText(`${base}sample/sample.json`, { maxBytes: LIMITS.transcriptJsonChars }),
   ])
   await openFile(new File([video], 'Ask not — sample.mp4', { type: 'video/mp4' }))
   const transcript = importTranscript('sample.json', json, 11)

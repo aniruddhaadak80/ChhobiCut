@@ -53,9 +53,10 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   }
 
   const model = z.enum(['tiny', 'base', 'small']).optional().describe('Whisper model size (default base; tiny is fastest, small most accurate)')
-  const language = z.string().optional().describe('Whisper language code, e.g. "en", "hi", "bn". Auto-detected when omitted')
+  const language = z.string().max(16).optional().describe('Whisper language code, e.g. "en", "hi", "bn". Auto-detected when omitted')
   const transcriptArg = z
     .string()
+    .max(4096)
     .optional()
     .describe('Path to a transcript from `transcribe` (ChhobiCut .json, or .srt/.vtt). Skips re-running Whisper')
 
@@ -74,10 +75,10 @@ export function createServer(opts: ServerOptions = {}): McpServer {
       description:
         'Transcribe a local video/audio file with on-device Whisper (word timestamps, filler marking). Saves a ChhobiCut JSON transcript (default: <input>.transcript.json) that the other tools accept as `transcript`.',
       inputSchema: {
-        input: z.string().describe('Path to the video or audio file'),
+        input: z.string().max(4096).describe('Path to the video or audio file'),
         model,
         language,
-        output: z.string().optional().describe('Where to save the transcript JSON'),
+        output: z.string().max(4096).optional().describe('Where to save the transcript JSON'),
       },
     },
     async ({ input, model: m, language: lang, output }) => {
@@ -99,7 +100,7 @@ export function createServer(opts: ServerOptions = {}): McpServer {
       title: 'List caption styles',
       description: 'List the built-in animated caption styles (ids for caption_video / export_subtitles).',
       inputSchema: {
-        query: z.string().optional().describe('Filter by words in name, tagline, tags, font or animation, e.g. "neon" or "karaoke"'),
+        query: z.string().max(4096).optional().describe('Filter by words in name, tagline, tags, font or animation, e.g. "neon" or "karaoke"'),
         category: z.enum(STYLE_CATEGORIES as unknown as [string, ...string[]]).optional(),
       },
       annotations: { readOnlyHint: true },
@@ -123,10 +124,10 @@ export function createServer(opts: ServerOptions = {}): McpServer {
       description:
         'Render a video with animated, styled captions burned in (same renderer as the ChhobiCut web app). Optionally reframe (9:16, 1:1…) and cut silences/fillers/bad takes in the same pass. Writes an MP4.',
       inputSchema: {
-        input: z.string().describe('Path to the source video'),
-        output: z.string().optional().describe('Output MP4 path (default <input>.captioned.mp4)'),
+        input: z.string().max(4096).describe('Path to the source video'),
+        output: z.string().max(4096).optional().describe('Output MP4 path (default <input>.captioned.mp4)'),
         transcript: transcriptArg,
-        style: z.string().optional().describe('Style id from list_styles (default hormozi)'),
+        style: z.string().max(4096).optional().describe('Style id from list_styles (default hormozi)'),
         aspect: z.enum(ASPECT_IDS as unknown as [string, ...string[]]).optional().describe('Output aspect ratio (default original)'),
         fit: z.enum(['fill', 'blur']).optional().describe('fill = crop to cover, blur = fit over a blurred copy'),
         resolution: z.number().int().min(144).max(2160).optional().describe('Shorter output side in px (default source, max 1080)'),
@@ -165,8 +166,8 @@ export function createServer(opts: ServerOptions = {}): McpServer {
       description:
         'Tighten a talking-head video: remove pauses, filler words and abandoned takes (keeping the last attempt). Writes the trimmed media plus a transcript re-timed to the edit. Set dry_run to only get the plan.',
       inputSchema: {
-        input: z.string().describe('Path to the source video or audio'),
-        output: z.string().optional().describe('Output path (default <input>.cut.mp4)'),
+        input: z.string().max(4096).describe('Path to the source video or audio'),
+        output: z.string().max(4096).optional().describe('Output path (default <input>.cut.mp4)'),
         transcript: transcriptArg,
         silences: z.boolean().optional().describe('Remove pauses (default true)'),
         fillers: z.boolean().optional().describe('Remove fillers (default true)'),
@@ -205,9 +206,9 @@ export function createServer(opts: ServerOptions = {}): McpServer {
       inputSchema: {
         format: z.enum(SUBTITLE_FORMATS as unknown as [string, ...string[]]).describe('srt | vtt | ass | json'),
         transcript: transcriptArg,
-        input: z.string().optional().describe('Media file to transcribe when no transcript is given'),
-        output: z.string().optional().describe('Where to write the subtitle file'),
-        style: z.string().optional().describe('Style id for line breaks and ASS colours (default hormozi)'),
+        input: z.string().max(4096).optional().describe('Media file to transcribe when no transcript is given'),
+        output: z.string().max(4096).optional().describe('Where to write the subtitle file'),
+        style: z.string().max(4096).optional().describe('Style id for line breaks and ASS colours (default hormozi)'),
         word_timestamps: z.boolean().optional().describe('VTT only: inline per-word timestamps'),
         ...cutFlags,
         model,
@@ -238,7 +239,7 @@ export function createServer(opts: ServerOptions = {}): McpServer {
       description: 'Score the transcript for short-form clips (hook, completeness, keywords, pace, delivery energy) and return the best moments with start/end times and reasons.',
       inputSchema: {
         transcript: transcriptArg,
-        input: z.string().optional().describe('Media file (transcribed when no transcript is given; its audio adds an energy score)'),
+        input: z.string().max(4096).optional().describe('Media file (transcribed when no transcript is given; its audio adds an energy score)'),
         min_sec: z.number().min(1).optional().describe('Shortest clip (default 15)'),
         max_sec: z.number().max(600).optional().describe('Longest clip (default 60)'),
         max_clips: z.number().int().min(1).max(20).optional().describe('How many clips (default 5)'),

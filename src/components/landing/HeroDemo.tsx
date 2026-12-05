@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { importTranscript } from '../../captions/parse'
+import { LIMITS } from '../../security/limits'
+import { fetchImportText } from '../../security/url'
 import { getPreset } from '../../captions/presets'
 import { DEFAULT_BRAND } from '../../captions/types'
 import type { Word } from '../../engine'
@@ -151,7 +153,7 @@ export function HeroDemo() {
     void whenIdle().then(async () => {
       if (cancelled) return
       try {
-        const json = await fetch(`${base}sample/sample.json`).then((r) => r.text())
+        const json = await fetchImportText(`${base}sample/sample.json`, { maxBytes: LIMITS.transcriptJsonChars })
         if (cancelled) return
         setWords(importTranscript('sample.json', json, CLIP_SECONDS).words)
       } catch {

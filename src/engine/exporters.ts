@@ -1,5 +1,7 @@
 import { regroupWords, type RegroupOptions } from './regroup'
 import type { CaptionPage, Transcript } from './types'
+import { assertTextSize, LIMITS } from '../security/limits'
+import { firstIssue, transcriptJsonSchema } from '../security/schemas'
 
 type CaptionSource = Transcript | readonly CaptionPage[]
 
@@ -186,9 +188,22 @@ export function toJSON(transcript: Transcript, pages?: readonly CaptionPage[], s
   return JSON.stringify(doc, null, space)
 }
 
-/** Parse a document produced by toJSON (light validation). */
+/**
+ * Parse a document produced by toJSON. The input is size-limited and validated with zod
+ * (finite, bounded times; bounded strings and arrays; unknown keys dropped), so a hostile file
+ * can only be refused, never crash the editor or smuggle extra fields into state.
+ */
 export function fromJSON(json: string): JsonExport {
-  const doc = JSON.parse(json) as Partial<JsonExport>
-  if (!doc.transcript || !Array.isArray(doc.transcript.words)) throw new Error('Not a ChhobiCut JSON file')
+  assertTextSize(json, LIMITS.transcriptJsonChars, 'Transcript file')
+  let raw: unknown
+  try {
+    raw = JSON.parse(json)
+  } catch {
+    throw new Error('Not a ChhobiCut JSON file (invalid JSON)')
+  }
+  if (!raw || typeof raw !== 'object' || !('transcript' in raw)) throw new Error('Not a ChhobiCut JSON file')
+  const parsed = transcriptJsonSchema.safeParse(raw)
+  if (!parsed.success) throw new Error(`Invalid ChhobiCut JSON file at ${firstIssue(parsed.error)}`)
+  const doc = parsed.data
   return { version: 1, generator: 'ChhobiCut', transcript: doc.transcript, pages: doc.pages }
 }
