@@ -132,7 +132,7 @@ export function drawCaptionLayers(
       height: plan.height,
     })
   }
-  if (plan.motion) drawMotionGraphics(ctx, plan.motion, editedTime(plan, sourceTime), plan.width, plan.height)
+  if (plan.motion) drawMotionGraphics(ctx, plan.motion, editedTime(plan, sourceTime ?? 0), plan.width, plan.height)
 }
 
 function editedTime(plan: RenderPlan, sourceTime: number): number {
