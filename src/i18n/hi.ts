@@ -897,6 +897,7 @@ export const hi: Partial<Messages> = {
   'agent.stat.censor': 'सेंसर',
   'agent.stat.captionsY': 'कैप्शन की जगह',
   'agent.stat.colors': 'रंग',
+  'agent.stat.broll': 'बी-रोल शॉट',
   'agent.settings.title': 'एजेंट मॉडल',
   'agent.settings.providers': 'AI कहाँ चलता है',
   'agent.settings.detect': 'फिर से खोजें',

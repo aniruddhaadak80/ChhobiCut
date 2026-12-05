@@ -31,9 +31,18 @@ import { censorOf, CENSOR_MODES, type CensorMode } from '../censor'
 import { DEFAULT_REFRAME, type AspectId } from '../render/frame'
 import type { Project } from '../state/project'
 import { validateArgs, type Args, type ObjectSchema } from './schema'
+import { applyAutoBroll, planAutoBroll } from '../footage/autobroll'
+import { frameCount, searchFootage } from '../footage/search'
+import { FOOTAGE_LIMITS, type FootageContext } from '../footage/types'
 
 /** Specialist that owns a tool. The Director plans; the others execute their own tools. */
 export type Role = 'editor' | 'captioner' | 'sound' | 'colorist'
+
+function needFootage(ctx: ToolContext): FootageContext {
+  const f = ctx.footage
+  if (!f || !f.index.clips.length || !frameCount(f.index)) throw new Error('No footage library is indexed yet. Index your clips in the Footage search panel (or pass footage_index).')
+  return f
+}
 export const ROLES: readonly Role[] = ['editor', 'captioner', 'sound', 'colorist']
 
 /** Optional live signals the browser has and Node may not. */
@@ -41,6 +50,8 @@ export interface ToolContext {
   /** Mono 16 kHz samples of the media (energy-based silence detection). */
   samples?: Float32Array | null
   energy?: EnergyTrack | null
+  /** Indexed local footage library + prepared query embeddings (src/footage). */
+  footage?: FootageContext | null
 }
 
 export interface ToolResult {
@@ -478,6 +489,64 @@ export const TOOLS: readonly AgentTool[] = [
       if (a.active_color) brand.activeColor = a.active_color as string
       if (a.emphasis_color) brand.emphasisColor = a.emphasis_color as string
       return { project: { ...p, brand }, note: 'Caption colours updated' }
+    },
+  },
+  // ── Footage: semantic search + auto B-roll from the local library ─────────
+  {
+    name: 'find_footage',
+    role: 'editor',
+    phase: 60,
+    description:
+      'Search the indexed local footage library by meaning ("sunset over the city", "hands typing") and report the best clips with the matching second. With place=true, put the best shot on V2 at at_sec.',
+    parameters: obj(
+      {
+        query: { type: 'string', description: 'What the shot should show', maxLength: FOOTAGE_LIMITS.maxQueryChars },
+        top_k: { type: 'number', description: 'How many matches to report', minimum: 1, maximum: FOOTAGE_LIMITS.maxTopK, integer: true, default: 5 },
+        place: { type: 'boolean', description: 'Also place the best match on the V2 track', default: false },
+        at_sec: { type: 'number', description: 'Sequence time for the placed shot, seconds', minimum: 0, maximum: 86400, default: 0 },
+        length_sec: { type: 'number', description: 'Placed shot length, seconds', minimum: 0.5, maximum: 30, default: 3 },
+      },
+      ['query'],
+    ),
+    touches: ['timeline'],
+    apply: (p, a, ctx) => {
+      const f = needFootage(ctx)
+      const hits = searchFootage(f, a.query as string, { topK: a.top_k as number })
+      const list = hits.map((h) => `${h.name} @ ${fmt(h.t)} (${h.score})`).join('; ')
+      if (!a.place) return { project: p, note: hits.length ? `${hits.length} match(es): ${list}` : `No footage matches "${a.query}"` }
+      const best = hits[0]
+      if (!best) throw new Error(`No footage matches "${a.query}"`)
+      const len = a.length_sec as number
+      const placement = { sentence: a.query as string, mediaId: best.mediaId, name: best.name, start: a.at_sec as number, duration: len, in: Math.max(0, best.t - len / 2), score: best.score, via: best.via }
+      return { project: applyAutoBroll(p, f, [placement]), note: `Placed ${best.name} @ ${fmt(best.t)} on V2 at ${fmt(placement.start)}` }
+    },
+  },
+  {
+    name: 'auto_broll',
+    role: 'editor',
+    phase: 61,
+    description:
+      'Match each transcript sentence to the best shot in the indexed local footage library and lay the shots on a V2 track above the speaker (muted, spaced out, the hook left on the speaker).',
+    parameters: obj({
+      max_shots: { type: 'number', description: 'Most B-roll shots to place', minimum: 1, maximum: 50, integer: true, default: 6 },
+      min_score: { type: 'number', description: 'Weakest match accepted (CLIP cosine; 0.2 loose, 0.3 strict)', minimum: 0, maximum: 1, default: 0.22 },
+      shot_sec: { type: 'number', description: 'Longest shot, seconds', minimum: 1, maximum: 15, default: 4 },
+      skip_intro_sec: { type: 'number', description: 'Keep the opening seconds on the speaker', minimum: 0, maximum: 60, default: 2 },
+      reuse: { type: 'boolean', description: 'Allow the same library clip more than once', default: false },
+    }),
+    touches: ['timeline'],
+    apply: (p, a, ctx) => {
+      needWords(p)
+      const f = needFootage(ctx)
+      const plan = planAutoBroll(p, f, {
+        maxShots: a.max_shots as number,
+        minScore: a.min_score as number,
+        maxShotSec: a.shot_sec as number,
+        skipIntroSec: a.skip_intro_sec as number,
+        reuse: a.reuse as boolean,
+      })
+      if (!plan.length) return { project: p, note: 'No sentence matched a library shot well enough' }
+      return { project: applyAutoBroll(p, f, plan), note: `${plan.length} B-roll shot(s) on V2: ${plan.map((x) => `${x.name} at ${fmt(x.start)}`).join(', ')}` }
     },
   },
 ]

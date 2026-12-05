@@ -11,6 +11,7 @@ import type { TimeRange } from '../engine/types'
 import type { Project } from '../state/project'
 import { keptRanges, removedRanges } from '../timeline/edit'
 import { editedDuration } from './tools'
+import { getSequence } from '../nle/model'
 
 export interface EditStats {
   /** Edited length, seconds. */
@@ -27,6 +28,8 @@ export interface EditStats {
   censor: string
   captionsY: string
   colors: string
+  /** Library shots on video tracks above V1 (B-roll). */
+  broll: number
   /** Kept source ranges as 0..1 fractions of the full media (for the mini timeline). */
   kept: TimeRange[]
 }
@@ -54,12 +57,19 @@ export function editStats(p: Project): EditStats {
     censor: c.enabled ? c.mode : 'off',
     captionsY: y < 0.35 ? 'top' : y < 0.62 ? 'middle' : 'bottom',
     colors: [p.brand?.textColor, p.brand?.activeColor, p.brand?.emphasisColor].map((x) => x ?? '–').join(' / '),
+    broll: brollCount(p),
     kept,
   }
 }
 
+function brollCount(p: Project): number {
+  if (!p.timeline) return 0
+  const video = getSequence(p.timeline).tracks.filter((t) => t.kind === 'video')
+  return video.slice(1).reduce((n, t) => n + t.clips.filter((c) => c.source.type === 'media').length, 0)
+}
+
 export type StatKey = Exclude<keyof EditStats, 'kept'>
-export const STAT_KEYS: readonly StatKey[] = ['length', 'cuts', 'style', 'aspect', 'music', 'zoom', 'sfx', 'cleanup', 'highlights', 'emoji', 'censor', 'captionsY', 'colors']
+export const STAT_KEYS: readonly StatKey[] = ['length', 'cuts', 'style', 'aspect', 'music', 'zoom', 'sfx', 'cleanup', 'highlights', 'emoji', 'censor', 'captionsY', 'colors', 'broll']
 
 export interface StatChange {
   key: StatKey

@@ -897,6 +897,7 @@ export const bn: Partial<Messages> = {
   'agent.stat.censor': 'সেন্সর',
   'agent.stat.captionsY': 'ক্যাপশন অবস্থান',
   'agent.stat.colors': 'রং',
+  'agent.stat.broll': 'বি-রোল শট',
   'agent.settings.title': 'এজেন্ট মডেল',
   'agent.settings.providers': 'AI কোথায় চলে',
   'agent.settings.detect': 'আবার খুঁজুন',

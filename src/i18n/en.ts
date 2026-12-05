@@ -896,6 +896,7 @@ export const en = {
   'agent.stat.censor': 'Censor',
   'agent.stat.captionsY': 'Captions at',
   'agent.stat.colors': 'Colours',
+  'agent.stat.broll': 'B-roll shots',
   'agent.settings.title': 'Agent models',
   'agent.settings.providers': 'Where the AI runs',
   'agent.settings.detect': 'Detect again',
