@@ -266,3 +266,38 @@ export function withLlmTitles(chapters: readonly Chapter[], llmOutput: string): 
   if (!titles) return { chapters: [...chapters], used: false }
   return { chapters: dedupeTitles(chapters.map((c, i) => ({ ...c, title: titles[i] }))), used: true }
 }
+
+/** What a project stores: chapter times on the edited timeline (what viewers see). */
+export interface ProjectChapter {
+  start: number
+  end: number
+  title: string
+}
+
+/**
+ * Move chapters from source time to the edited timeline (after cuts). `toEdited` maps a source
+ * time to edited time, or null inside a cut; chapter starts snap to the next kept word.
+ */
+export function toEditedChapters(
+  chapters: readonly Chapter[],
+  words: readonly Word[],
+  toEdited: (t: number) => number | null,
+  editedDuration: number,
+): ProjectChapter[] {
+  const starts = chapters.map((c, k) => {
+    if (k === 0) return 0
+    for (let i = c.from; i < c.to; i++) {
+      const t = toEdited(words[i].start)
+      if (t !== null) return t
+    }
+    return null
+  })
+  const out: ProjectChapter[] = []
+  chapters.forEach((c, k) => {
+    const s = starts[k]
+    if (s === null || (out.length && s <= out[out.length - 1].start)) return
+    out.push({ start: r3(s), end: 0, title: c.title })
+  })
+  out.forEach((c, k) => (c.end = r3(k + 1 < out.length ? out[k + 1].start : Math.max(c.start, editedDuration))))
+  return out
+}
