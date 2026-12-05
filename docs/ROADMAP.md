@@ -20,7 +20,7 @@ Each track is built on its own branch and lands as a pull request.
 ## ⏭️ Later
 
 - Live collaboration (Yjs / WebRTC, peer to peer) and Git-style branch / review of edits
-- Indic dubbing (IndicTrans2) and lip-sync, with consent and disclosure built in
+- ✅ Local dubbing and voiceover with a consent gate (docs/DUBBING.md). Next: dub mixed into the in-browser export, IndicTrans2 for Indic pairs, Kokoro voices, lip-sync
 - Multicam sync, beat-synced cuts, local music generation
 - Object removal / inpainting, talking-photo avatars (opt-in, disclosed)
 - Screen recorder, AI B-roll from free archives (Archive.org, NASA, Wikimedia)

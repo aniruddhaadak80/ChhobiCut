@@ -17,6 +17,8 @@ import { TOOLS } from '../../../src/agent/tools'
 import type { Project } from '../../../src/state/project'
 import { analyzeFile, planMontageFiles, renderMontage, summarizeAnalysis, syncProjectFile } from './beats'
 import { findClips } from './clips'
+import { dubVideo, type DubModels } from './dub'
+import { DUB_LANGS } from '../../../src/dub/voices'
 import { TRANSITION_TYPES } from '../../../src/nle/schema'
 import { cutMedia, editedTranscript, planCuts } from './cuts'
 import { probe } from './media'
@@ -31,6 +33,8 @@ export interface ServerOptions {
   runnerFactory?: (model: ModelSize) => Promise<WhisperRunner>
   /** Base directory for relative paths (default process.cwd()). */
   cwd?: string
+  /** Dub model overrides (tests inject fakes). */
+  dubModels?: DubModels
 }
 
 type Json = Record<string, unknown>
@@ -422,6 +426,52 @@ export function createServer(opts: ServerOptions = {}): McpServer {
           }
         }
         return ok(result)
+      } catch (e) {
+        return fail(e)
+      }
+    },
+  )
+
+  server.registerTool(
+    'dub',
+    {
+      title: 'Dub or voice-over a video',
+      description:
+        'Translate the speech and re-voice it with an on-device TTS voice (MMS-TTS), each line fitted to the original timing, the original audio ducked underneath. Same language in and out = AI voiceover. Requires consent=true (the user owns the content or has permission and will label it AI-dubbed); MMS voices also need accept_license=true (CC-BY-NC-4.0). Writes the dubbed video plus an .srt of the dubbed lines.',
+      inputSchema: {
+        input: z.string().describe('Path to the source video or audio'),
+        target: z.enum(DUB_LANGS as unknown as [string, ...string[]]).describe('Language to dub into'),
+        output: z.string().optional().describe('Output path (default <input>.<target>.dub.mp4; .wav writes audio only)'),
+        transcript: transcriptArg,
+        voice: z.string().optional().describe('Voice model id (default: first voice for the language)'),
+        duck: z.number().min(0).max(1).optional().describe('Original audio level under the dub (default 0.15)'),
+        max_rate: z.number().min(1).max(2).optional().describe('Fastest speed-up used to fit a line (default 1.35)'),
+        ollama_model: z.string().optional().describe('Translate with this local Ollama model instead of Opus-MT/NLLB'),
+        ollama_url: z.string().optional().describe('Ollama URL, localhost only (default http://localhost:11434)'),
+        consent: z.boolean().describe('Must be true: the user confirmed they own the content (or have permission) and will disclose the AI voice'),
+        accept_license: z.boolean().optional().describe('Must be true for MMS-TTS voices: the user accepted CC-BY-NC-4.0 (non-commercial)'),
+        model,
+        language,
+      },
+    },
+    async (a) => {
+      try {
+        if (a.consent !== true) throw new Error('Dubbing needs consent=true: ask the user to confirm they own the content and will label it AI-dubbed')
+        const t = await transcriptFor(a.input, a.transcript, a.model, a.language)
+        const out = abs(a.output ?? siblingPath(a.input, `.${a.target}.dub${extname(a.input) || '.mp4'}`))
+        const res = await dubVideo({
+          input: abs(a.input),
+          output: out,
+          transcript: t,
+          target: a.target,
+          voice: a.voice,
+          consent: { rights: true, disclose: true, nonCommercial: a.accept_license === true },
+          duck: a.duck,
+          maxRate: a.max_rate,
+          ollama: a.ollama_model ? { url: a.ollama_url ?? 'http://localhost:11434', model: a.ollama_model } : null,
+          models: opts.dubModels,
+        })
+        return ok({ ...res })
       } catch (e) {
         return fail(e)
       }

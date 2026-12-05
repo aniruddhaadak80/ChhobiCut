@@ -38,6 +38,7 @@ Once it is published, `npx chhobicut <command>` will work with no clone.
 | `export <transcript\|media>` | Subtitles: `srt`, `vtt` (optional per-word timestamps), `ass` (karaoke, coloured like the style), `json` |
 | `styles [query]` | List the caption styles (`--category bold\|boxed\|karaoke\|neon\|fun\|clean`) |
 | `clips <transcript\|media>` | Find the best short-form moments (hook, completeness, keywords, pace, energy) |
+| `dub <video>` | Translate and re-voice the speech on-device (MMS-TTS), each line fitted to the original timing, original audio ducked. Needs `--to <lang>` and `--consent` (plus `--accept-license` for MMS voices). See [DUBBING.md](DUBBING.md) |
 | `mcp` | Start the MCP server on stdio (same as `chhobicut-mcp`) |
 
 ### Common options

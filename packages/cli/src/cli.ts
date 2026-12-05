@@ -10,6 +10,7 @@ import type { AspectId } from '../../../src/render/frame'
 import { TRANSITION_TYPES } from '../../../src/nle/schema'
 import { analyzeFile, planMontageFiles, renderMontage, summarizeAnalysis, syncProjectFile } from './beats'
 import { findClips } from './clips'
+import { dubVideo, type DubModels } from './dub'
 import { cutMedia, editedTranscript, planCuts, type CutOptions } from './cuts'
 import { siblingPath, startStdioServer } from './mcp'
 import { ASPECT_IDS, captionVideo } from './render'
@@ -24,6 +25,8 @@ export interface CliIO {
   stderr: (s: string) => void
   /** Whisper backend override (tests). */
   runner?: WhisperRunner
+  /** Dub model overrides (tests). */
+  dubModels?: DubModels
 }
 
 const defaultIO: CliIO = { stdout: (s) => process.stdout.write(s), stderr: (s) => process.stderr.write(s) }
@@ -40,6 +43,7 @@ Commands
   styles [query]              List caption styles
   clips <transcript|media>    Find the best short-form clips
   beat-sync <music>           Detect tempo + beats; snap a project to them or cut a highlight montage
+  dub <video>                 Translate + re-voice on-device (TTS), timed to the original, original ducked
   mcp                         Start the MCP server on stdio (for Claude Desktop, Cursor, …)
 
 Common options
@@ -72,6 +76,17 @@ beat-sync options
   --montage <a.mp4,b.mp4,...>  --length <sec> (30)  --beats-per-shot <n> (4)  --order <chronological|energy>
   --width <px> (1280)  --height <px> (720)  --dry-run (plan only)   --sensitivity <0..1>  --prefer-bpm <n>
 
+dub options
+  --to <lang>                 Dub language (en, hi, bn, es, fr, de, pt, ru, ar, vi, ko, ro); same as source = voiceover
+  --voice <id>                Voice model id (default: first voice for the language)
+  --duck <0..1>               Original audio level under the dub (default 0.15)
+  --max-rate <1..2>           Fastest speed-up used to fit a line (default 1.35)
+  --ollama-model <name>       Translate with a local Ollama model instead of Opus-MT/NLLB
+  --ollama-url <url>          Ollama URL (localhost only, default http://localhost:11434)
+  --consent                   Required: you own the content (or have permission) and will label it AI-dubbed
+  --accept-license            Required for MMS-TTS voices (CC-BY-NC-4.0, non-commercial)
+  --no-srt                    Do not write the dubbed-lines .srt next to the output
+
 Examples
   chhobicut transcribe talk.mp4 -m tiny
   chhobicut caption talk.mp4 -t talk.transcript.json -s beast --aspect 9:16 --cut-all
@@ -79,6 +94,7 @@ Examples
   chhobicut cut talk.mp4 --dry-run --json
   chhobicut beat-sync song.mp3 --project edit.chhobicut.json --pulse --transitions dissolve
   chhobicut beat-sync song.mp3 --montage a.mp4,b.mp4 --length 20 -o reel.mp4
+  chhobicut dub talk.mp4 -t talk.transcript.json --to bn --consent --accept-license
 `
 
 const OPTIONS = {
@@ -128,6 +144,15 @@ const OPTIONS = {
   height: { type: 'string' },
   sensitivity: { type: 'string' },
   'prefer-bpm': { type: 'string' },
+  to: { type: 'string' },
+  voice: { type: 'string' },
+  duck: { type: 'string' },
+  'max-rate': { type: 'string' },
+  'ollama-model': { type: 'string' },
+  'ollama-url': { type: 'string' },
+  consent: { type: 'boolean' },
+  'accept-license': { type: 'boolean' },
+  srt: { type: 'boolean', default: true },
 } as const
 
 export class UsageError extends Error {
@@ -353,6 +378,30 @@ export async function runCli(argv: readonly string[], io: CliIO = defaultIO): Pr
           }
         }
         print(result, human)
+        return 0
+      }
+      case 'dub': {
+        const input = rest[0]
+        if (!input) throw new UsageError('dub: give a video or audio file')
+        if (!o.to) throw new UsageError('dub: give --to <lang>')
+        if (!o.consent) throw new UsageError('dub: pass --consent to confirm you own the content (or have permission) and will label it AI-dubbed')
+        const t = await load(input, o.transcript)
+        const out = o.output ?? siblingPath(input, `.${o.to}.dub${extname(input) || '.mp4'}`)
+        const res = await dubVideo({
+          input,
+          output: out,
+          transcript: t,
+          target: o.to,
+          voice: o.voice,
+          consent: { rights: true, disclose: true, nonCommercial: !!o['accept-license'] },
+          duck: num(o.duck, 'duck', 0, 1),
+          maxRate: num(o['max-rate'], 'max-rate', 1, 2),
+          ollama: o['ollama-model'] ? { url: o['ollama-url'] ?? 'http://localhost:11434', model: o['ollama-model'] } : null,
+          srt: o.srt,
+          models: io.dubModels,
+          onProgress,
+        })
+        print(res, `Wrote ${res.output}${res.srt ? ` and ${res.srt}` : ''} (${res.lines} lines in ${res.target}, ${res.spedUp} sped up, voice ${res.voice}, ${res.licence})`)
         return 0
       }
       case 'mcp':

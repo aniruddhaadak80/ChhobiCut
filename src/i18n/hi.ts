@@ -1,11 +1,13 @@
 import type { Messages } from './en'
 import { nleHi } from './nle'
+import { dubHi } from '../dub/i18n'
 import { motionHi } from '../motion/i18n/hi'
 import { beatHi } from '../beat/i18n'
 
 /** हिन्दी (Hindi). Missing keys fall back to English at runtime; src/i18n/i18n.test.ts fails until every key is translated. */
 export const hi: Partial<Messages> = {
   ...nleHi,
+  ...dubHi,
   'app.tagline': 'लोकल-फ़र्स्ट AI वीडियो एडिटर।',
   'hero.eyebrow': 'ओपन सोर्स · MIT · लोकल-फ़र्स्ट AI वीडियो एडिटर',
   'hero.title.1': 'वह AI वीडियो एडिटर',

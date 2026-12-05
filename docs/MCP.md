@@ -80,6 +80,7 @@ All tools return JSON text (and `structuredContent`). Failures come back as tool
 | `cut_silences` | `input`, `output?`, `transcript?`, `silences?`, `fillers?`, `bad_takes?` (all default true), `min_gap_sec?`, `pad_sec?`, `dry_run?` | The cut plan (stats, kept ranges, bad takes with text) and, unless `dry_run`, the trimmed media plus a re-timed transcript |
 | `export_subtitles` | `format` (srt/vtt/ass/json), `transcript?` or `input?`, `output?`, `style?`, `word_timestamps?`, `cut_*?` | The subtitle file content, also written to `output` when given |
 | `find_clips` | `transcript?` or `input?`, `min_sec?`, `max_sec?`, `max_clips?` | Ranked clips with start/end, score, hook line and reason |
+| `dub` | `input`, `target` (en/bn/hi/es/fr/de/pt/ru/ar/vi/ko/ro), `consent` (must be true), `accept_license?` (MMS voices), `output?`, `transcript?`, `voice?`, `duck?`, `max_rate?`, `ollama_model?`, `ollama_url?` | Dubbed MP4 (or WAV) + SRT and a per-line report (speed-up, trimming). Refuses without consent. See [DUBBING.md](DUBBING.md) |
 
 ### Edit tools (shared with the in-app agent)
 
@@ -102,6 +103,7 @@ Pass `transcript` (the path `transcribe` returned) to skip transcription entirel
 - "Transcribe `~/Videos/talk.mp4`, cut the bad takes and fillers, and make a 9:16 version with the Beast style."
 - "List the neon caption styles, then burn the one you like best into `demo.mov`."
 - "Find the three best 30–45 second clips in `podcast.mp4` and tell me why each one works."
+- "I own `talk.mp4` and will label it AI-dubbed: make a Bengali dub (I accept the MMS licence)."
 
 - "Plan an edit of `talk.mp4`: remove the ums, make it a 30 second vertical short with neon captions. Show me the before/after, then render it."
 
