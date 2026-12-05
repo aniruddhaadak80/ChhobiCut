@@ -39,6 +39,7 @@ import { editedToSourceTime, sourceToEditedTime } from '../../engine/cutlist'
 import { ASPECTS, type AspectId } from '../../render/frame'
 import { toast } from '../../app/toast'
 import { Inspector } from './Inspector'
+import { PeerPlayheads } from '../../collab/ui/CollabUi'
 
 const HEADER_W = 168
 const RULER_H = 24
@@ -412,6 +413,7 @@ export function TracksTimeline() {
                   </div>
                 </div>
               ))}
+              <PeerPlayheads offset={HEADER_W} pps={pps} />
               {/* Playhead and snap guide */}
               <div aria-hidden className="pointer-events-none absolute inset-y-0 z-10 w-px bg-cut" style={{ left: HEADER_W + time * pps }} data-testid="nle-playhead" />
               {drag?.snapAt != null && <div aria-hidden className="pointer-events-none absolute inset-y-0 z-10 w-px bg-sun" style={{ left: HEADER_W + drag.snapAt * pps }} data-testid="nle-snap-guide" />}
