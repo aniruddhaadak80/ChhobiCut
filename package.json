@@ -73,7 +73,7 @@
     "gifenc": "^1.0.3",
     "idb-keyval": "^6.3.0",
     "lucide-react": "^1.87.0",
-    "mediabunny": "^1.66.5",
+    "mediabunny": "^1.66.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "y-indexeddb": "^9.0.12",
